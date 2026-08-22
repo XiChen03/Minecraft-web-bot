@@ -1,0 +1,938 @@
+<div class="container" id="mainContent" style="display:none">
+  <div class="header">
+    <h1 id="adminTitle">星玥未眠</h1>
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="theme-btn-admin" id="themeToggleAdmin" onclick="toggleAdminTheme()" title="切换主题">🌙</button>
+      <span id="userDisplay" style="font-size:13px;color:#888"></span>
+      <button class="btn btn-outline btn-sm" onclick="goToLanding()">🏠 返回主页</button>
+      <div id="statusBadge" class="status-badge offline">
+        <span class="dot"></span>
+        <span id="statusText">未连接</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('dashboard',this)">控制台</div>
+    <div class="tab" onclick="switchTab('ai',this)">AI设置</div>
+    <div class="tab" onclick="switchTab('signin',this)">更多功能</div>
+    <div class="tab" onclick="switchTab('messages',this)">实时消息</div>
+    <div class="tab" id="landingEditorTab" onclick="switchTab('landing',this)" style="display:none">主页布局设置</div>
+    <div class="tab" id="floatBtnsTab" onclick="switchTab('floatBtns',this)" style="display:none">悬浮按钮设置</div>
+    <div class="tab" onclick="switchTab('users',this)">用户配置</div>
+<div class="tab" onclick="switchTab('storage',this)">储存渠道配置</div>
+
+  </div>
+
+  <!-- Dashboard -->
+  <div id="tab-dashboard" class="tab-content active">
+    <div class="grid">
+      <div class="card">
+        <h2><span class="icon">&#9881;</span>QQ Bot 连接</h2>
+        <div class="form-group">
+          <label>连接方式</label>
+            <select id="botMode" onchange="switchBotMode()" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none">
+              <option value="qqbot">QQ 官方 API (q.qq.com)</option>
+              <option value="napcatqq">自部署Bot (OneBot V11)</option>
+            </select>
+        </div>
+        <div id="officialFields">
+          <div class="form-group">
+            <label>AppID</label>
+            <input id="qqBotAppId" placeholder="从 q.qq.com 获取 AppID">
+          </div>
+          <div class="form-group">
+            <label>Token</label>
+            <input id="qqBotToken" type="password" placeholder="从 q.qq.com 获取 Token">
+          </div>
+          <div class="form-group">
+            <label>AppSecret</label>
+            <input id="qqBotAppSecret" type="password" placeholder="从 q.qq.com 获取 AppSecret">
+          </div>
+          <div class="form-group" style="margin-top:14px;padding-top:12px;border-top:1px solid #2a2a3e">
+            <label style="display:flex;align-items:center;gap:8px">
+              <input id="qbotWebhookEnabled" type="checkbox"> 启用事件回调（Webhook 模式，替代 WebSocket 收消息）
+            </label>
+          </div>
+          <div id="qbotWebhookFields">
+            <div class="form-group">
+              <label>回调地址路径</label>
+              <input id="qbotCallbackPath" placeholder="/qbot/callback">
+              <div class="info-note" id="qbotCallbackFull" style="margin-top:6px"></div>
+            </div>
+            <div class="form-group">
+              <label>回调验签（无需配置密钥）</label>
+              <div class="info-note" style="margin-top:2px">QQ 开放平台回调签名使用 <b>AppSecret（Bot Secret）</b>通过 Ed25519 派生密钥自动验签，无需手动配置密钥对。只需确保上方 AppSecret 正确即可。</div>
+            </div>
+          </div>
+          <div class="info-note">前往 <a href="https://q.qq.com/#/apps" target="_blank" style="color:#667eea">QQ开放平台</a> 创建机器人，获取 AppID / Token / AppSecret</div>
+        </div>
+        <div id="napcatqqFields" style="display:none">
+          <div class="form-group">
+            <label>WebSocket 地址</label>
+            <input id="napcatqqWsUrl" value="ws://127.0.0.1:3001" placeholder="ws://你的云服务器IP:3001">
+          </div>
+          <div class="form-group">
+            <label>WebSocket Token（可选）</label>
+            <input id="napcatqqToken" type="password" placeholder="自部署Bot 配置的 WebSocket Token">
+          </div>
+          <div class="form-group">
+            <label>HTTP API 地址</label>
+            <input id="napcatqqHttpUrl" value="http://127.0.0.1:3000" placeholder="http://你的云服务器IP:3000">
+          </div>
+          <div class="form-group">
+            <label>HTTP API Token（可选）</label>
+            <input id="napcatqqHttpToken" type="password" placeholder="自部署Bot 配置的 HTTP Token">
+          </div>
+          <div class="info-note">
+            自部署Bot 需在云服务器上独立运行，配置 OneBot V11 WebSocket 服务端<br>
+            默认 WebSocket 端口 3001，HTTP API 端口 3000，部署完成后在此填入云服务器的公网 IP 和端口<br>
+            参考：<a href="https://snowluma.github.io/" target="_blank" style="color:#667eea">SnowLuma 官方文档</a> / <a href="https://napcat.napneko.icu/" target="_blank" style="color:#667eea">NapCatQQ 官方文档</a>
+          </div>
+        </div>
+        <div class="action-bar">
+          <button class="btn btn-primary" onclick="connect()">连接</button>
+          <button class="btn btn-outline" onclick="disconnect()">断开</button>
+          <button class="btn btn-outline" onclick="saveAll();toast('配置已保存','success')">保存配置</button>
+        </div>
+        <div id="savedConnections" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">&#8505;</span>服务器信息</h2>
+        <div class="form-group">
+          <label>服务器名称</label>
+          <input id="serverName" placeholder="Xingyue Server" oninput="autoSave()">
+        </div>
+        <div class="form-group">
+          <label>MOTD 卡片标题</label>
+          <input id="motdCardTitle" placeholder="星玥未眠查服系统" oninput="autoSave()">
+          <div style="font-size:12px;color:#666;margin-top:4px">显示在 /motd 生成的卡片左上角标题</div>
+        </div>
+        <div class="form-group">
+          <label>Web 面板端口</label>
+          <input id="webPort" type="number" placeholder="8080" min="1024" max="65535" oninput="autoSave()">
+          <div style="font-size:12px;color:#666;margin-top:4px">修改后需重启服务器生效</div>
+        </div>
+        <div class="form-group">
+          <label>连接状态</label>
+          <div id="connectionInfo" style="font-size:13px;color:#888">未连接到 QQ Bot</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">&#128101;</span>QQ 群管理 <span id="qqGroupModeLabel" style="font-size:11px;color:#888;font-weight:normal"></span></h2>
+        <div id="qqGroupHintText" style="font-size:12px;color:#888;margin-bottom:10px">open ID 由 QQ 平台分配，收到消息后自动显示</div>
+        <div id="detectedGroups" style="background:#0f0f1a;border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px">
+          <div style="color:#8888aa;margin-bottom:6px">&#128269; 实时检测到的群</div>
+          <div id="detectedGroupList"><span style="color:#666">等待机器人接收群消息...</span></div>
+        </div>
+        <div id="groupList" class="group-list"><div class="empty-state">尚未绑定任何 QQ 群</div></div>
+        <div class="inline-group">
+          <input id="newGroupId" placeholder="输入open ID">
+          <button class="btn btn-success btn-sm" onclick="addGroup()">添加</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">&#9993;</span>消息格式</h2>
+        <div class="form-group">
+          <label>MC → QQ 格式</label>
+          <input id="mcToQQFormat" placeholder="[MC] {player}: {message}" oninput="saveFormatConfig()">
+          <div class="msg-format-preview">{player} 玩家名 | {message} 消息内容</div>
+        </div>
+        <div class="form-group">
+          <label>QQ → MC 格式</label>
+          <input id="qqToMCFormat" placeholder="§b[QQ] §f{sender}§7: {message}" oninput="saveFormatConfig()">
+          <div class="msg-format-preview">{sender} 发送者昵称 | {message} 消息内容</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">&#128220;</span>QQ 指令设置</h2>
+        <div class="form-group">
+          <label>指令前缀</label>
+          <input id="commandPrefix" value="/" style="max-width:80px" oninput="updateCommandList();autoSave()">
+        </div>
+        <div class="form-group">
+          <label>可用指令列表</label>
+          <div style="background:#0f0f1a;border-radius:8px;padding:10px;font-size:12px;color:#aaa;line-height:1.8;font-family:Consolas,monospace">
+            <div id="commandListContent"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">&#128274;</span>QQ 管理员 <span id="qqAdminModeLabel" style="font-size:11px;color:#888;font-weight:normal"></span></h2>
+        <div id="adminHintText" style="font-size:12px;color:#666;margin-bottom:10px">管理员可使用 /cmd 执行后台指令</div>
+        <div id="detectedMembers" style="background:#0f0f1a;border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px">
+          <div style="color:#8888aa;margin-bottom:6px">&#128269; 实时检测到的成员：</div>
+          <div id="detectedMemberList"><span style="color:#666">等待群成员发送消息...</span></div>
+        </div>
+        <div id="adminList" class="group-list"><div class="empty-state">尚未设置管理员</div></div>
+        <div class="inline-group">
+          <input id="newAdminQQ" placeholder="输入 member_openid">
+          <button class="btn btn-success btn-sm" onclick="addAdmin()">添加</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">&#128640;</span>快捷消息测试 <span id="quickMsgModeLabel" style="font-size:11px;color:#888;font-weight:normal"></span></h2>
+        <div class="form-group">
+          <label>目标 QQ 群</label>
+          <select id="testGroup"><option value="">-- 请先绑定群组 --</option></select>
+        </div>
+        <div class="form-group">
+          <label>测试消息</label>
+          <textarea id="testMessage" placeholder="输入要发送到 QQ 群的消息..." style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:13px;outline:none;resize:vertical;min-height:50px;font-family:inherit">Hello from Minecraft!</textarea>
+        </div>
+        <button class="btn btn-primary" onclick="sendTest()">发送测试消息</button>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">&#128279;</span>QQ-MC 绑定管理</h2>
+        <div style="font-size:12px;color:#666;margin-bottom:10px">群内发 /bind &lt;游戏ID&gt; 或在游戏内 /xingyue confirm &lt;验证码&gt; 完成绑定</div>
+        <div id="bindingList"><div class="empty-state">暂无绑定数据</div></div>
+      </div>
+
+      <div class="card full-width">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <button class="btn btn-primary" onclick="saveAll()">保存所有配置</button>
+            <button class="btn btn-outline" onclick="refresh()" style="margin-left:8px">刷新状态</button>
+          </div>
+          <div style="font-size:12px;color:#666;display:flex;align-items:center;gap:6px">
+            <span>远程访问</span>
+            <span id="localAddr" style="color:#667eea;font-weight:600"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Real-time Messages -->
+  <div id="tab-messages" class="tab-content">
+    <div class="card">
+      <h2><span class="icon">&#128172;</span>实时消息</h2>
+      <div class="msg-controls">
+        <div class="filter-group">
+          <button class="filter-btn active" onclick="setMsgFilter('all',this)">全部</button>
+          <button class="filter-btn" onclick="setMsgFilter('qq',this)">QQ</button>
+          <button class="filter-btn" onclick="setMsgFilter('server',this)">MC</button>
+        </div>
+        <input class="search-input" id="msgSearch" placeholder="搜索消息内容或昵称..." oninput="applyMsgFilter()">
+        <button class="scroll-toggle" id="scrollToggle" onclick="toggleScroll()">自动滚动</button>
+        <button class="btn btn-sm btn-outline" onclick="clearMessages()">清空</button>
+      </div>
+      <div id="messageLog" class="msg-log">
+        <div class="empty-state">等待消息...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign-in Settings -->
+  <div id="tab-signin" class="tab-content">
+    <div class="grid">
+      <div class="card">
+        <h2><span class="icon">&#128197;</span>更多功能</h2>
+        <div class="form-group"><label class="checkbox-label"><input id="signInEnabled" type="checkbox" onchange="saveSignInConfig()"> 启用每日签到</label></div>
+        <div class="form-group">
+          <label>普通签到最少金币（第1-4天）</label>
+          <input id="signInMinCoins" type="number" min="1" max="10000" oninput="saveSignInConfig()">
+        </div>
+        <div class="form-group">
+          <label>普通签到最多金币（第1-4天）</label>
+          <input id="signInMaxCoins" type="number" min="1" max="10000" oninput="saveSignInConfig()">
+        </div>
+        <div class="form-group">
+          <label>Bonus 最少金币（第5天）</label>
+          <input id="signInBonusMinCoins" type="number" min="1" max="10000" oninput="saveSignInConfig()">
+        </div>
+        <div class="form-group">
+          <label>Bonus 最多金币（第5天）</label>
+          <input id="signInBonusMaxCoins" type="number" min="1" max="10000" oninput="saveSignInConfig()">
+        </div>
+        <div class="form-group">
+          <label>签到周期（天数）</label>
+          <input id="signInCycleDays" type="number" min="1" max="30" oninput="saveSignInConfig()">
+        </div>
+        <div class="info-note">
+          签到指令: <code>/sign</code> <code>/签到</code> &nbsp;|&nbsp; 查看信息: <code>/signinfo</code> <code>/签到信息</code><br>
+          需要绑定游戏ID后才能签到，金币通过 SellBox 经济系统发放        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">&#128260;</span>杂类整合</h2>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+          <div class="form-group">
+            <label class="checkbox-label"><input id="motdEnabled" type="checkbox" onchange="saveMiscConfig()"> 启用 MOTD 查询</label>
+          </div>
+          <div class="form-group">
+            <label>MOTD 默认地址</label>
+            <input id="motdDefaultAddress" placeholder="play.xingyueserver.com" oninput="saveMiscConfig()">
+          </div>
+          <div class="form-group" id="kickSettingWrap">
+            <label class="checkbox-label"><input id="kickEnabled" type="checkbox" onchange="saveMiscConfig()"> 启用踢出</label>
+          </div>
+          <div class="form-group" id="likeSettingWrap">
+            <label class="checkbox-label"><input id="likeEnabled" type="checkbox" onchange="saveMiscConfig()"> 启用点赞</label>
+          </div>
+          <div class="form-group" style="grid-column:span 2">
+            <label class="checkbox-label"><input id="forceBindEnabled" type="checkbox" onchange="saveMiscConfig()"> 启用强制绑定（失明/禁止移动）</label>
+          </div>
+          <div style="grid-column:span 2;border-top:1px solid #2a2a3e;padding-top:10px;margin-top:4px"><span style="font-size:13px;color:#a0a0c0">🔌 RCON 互通（连接 Minecraft 服务器）</span></div>
+          <div class="form-group">
+            <label class="checkbox-label"><input id="rconEnabled" type="checkbox" onchange="saveMiscConfig()"> 启用 RCON 互通</label>
+          </div>
+          <div class="form-group">
+            <label>RCON 地址</label>
+            <input id="rconHost" placeholder="127.0.0.1" oninput="saveMiscConfig()">
+          </div>
+          <div class="form-group">
+            <label>RCON 端口</label>
+            <input id="rconPort" type="number" placeholder="25575" oninput="saveMiscConfig()">
+          </div>
+          <div class="form-group" style="grid-column:span 2">
+            <label>RCON 密码</label>
+            <input id="rconPassword" type="password" placeholder="服务器 server.properties 中 rcon.password" oninput="saveMiscConfig()">
+          </div>
+          <div class="form-group" style="grid-column:span 2">
+            <label>服务器日志路径（游戏→QQ 反向）</label>
+            <input id="rconLogPath" placeholder="logs/latest.log" oninput="saveMiscConfig()">
+          </div>
+          <div class="form-group" style="grid-column:span 2">
+            <label>加币指令模板（{player}/{amount} 占位）</label>
+            <input id="rconCoinAddCmd" placeholder="/sellbox add {player} {amount}" oninput="saveMiscConfig()">
+          </div>
+          <div class="form-group" style="grid-column:span 2">
+            <label class="checkbox-label"><input id="rconEventToQQ" type="checkbox" onchange="saveMiscConfig()"> 把游戏内聊天/进出服/死亡推送到 QQ</label>
+          </div>
+          <div class="form-group" style="grid-column:span 2">
+            <label>目标 QQ 群（逗号分隔，留空=所有允许的群）</label>
+            <input id="rconTargetGroups" placeholder="群号/openId" oninput="saveMiscConfig()">
+          </div>
+          <div style="grid-column:span 2;border-top:1px solid #2a2a3e;padding-top:10px;margin-top:4px"></div>
+          <div class="form-group" style="grid-column:span 2">
+            <label style="font-size:13px;color:#a0a0c0">🔔 通知设置</label>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-label"><input id="notifyJoin" type="checkbox" onchange="saveMiscConfig()"> 玩家加入时通知 QQ 群</label>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-label"><input id="notifyLeave" type="checkbox" onchange="saveMiscConfig()"> 玩家离开时通知 QQ 群</label>
+          </div>
+          <div class="form-group" style="grid-column:span 2">
+            <label class="checkbox-label"><input id="notifyDeath" type="checkbox" onchange="saveMiscConfig()"> 玩家死亡时通知 QQ 群</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">&#128176;</span>金币管理</h2>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+          <div class="form-group">
+            <label>玩家名</label>
+            <input id="coinsPlayer" placeholder="输入游戏内玩家名">
+          </div>
+          <div class="form-group">
+            <label>数量</label>
+            <input id="coinsAmount" type="number" value="100" min="1" placeholder="金币数量">
+          </div>
+          <div class="form-group" style="grid-column:span 2;display:flex;gap:8px">
+            <button class="btn btn-sm btn-success" onclick="addCoins()" style="flex:1;background:#27ae60;color:#fff;border:none;padding:10px;border-radius:8px;cursor:pointer;font-size:14px">➕ 增加金币</button>
+            <button class="btn btn-sm btn-danger" onclick="deductCoins()" style="flex:1;background:#c0392b;color:#fff;border:none;padding:10px;border-radius:8px;cursor:pointer;font-size:14px">➖ 扣除金币</button>
+          </div>
+          <div style="grid-column:span 2">
+            <div id="coinsResult" style="font-size:13px;color:#888;text-align:center"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="napcatGroupCard" style="display:none">
+        <h2><span class="icon">&#128101;</span>自部署Bot 群管理 <span style="font-size:11px;color:#888;font-weight:normal">（仅自部署Bot 模式）</span></h2>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+          <div class="form-group" style="grid-column:span 2">
+            <label>选择群组</label>
+            <select id="napcatGroupSelect" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none">
+              <option value="">-- 请先获取群列表 --</option>
+            </select>
+            <button class="btn btn-sm btn-outline" onclick="refreshNapcatGroups()" style="margin-top:6px">🔄 刷新群列表</button>
+          </div>
+          <div class="form-group" style="grid-column:span 2;border-top:1px solid #2a2a3e;padding-top:10px;margin-top:4px">
+            <label style="font-size:13px;color:#a0a0c0">成员操作</label>
+          </div>
+          <div class="form-group">
+            <label>目标 QQ</label>
+            <input id="napcatTargetQQ" placeholder="QQ 号">
+          </div>
+          <div class="form-group">
+            <label>群名片</label>
+            <div style="display:flex;gap:6px">
+              <input id="napcatCardName" placeholder="设置群名片" style="flex:1">
+              <button class="btn btn-sm btn-primary" onclick="setNapcatCard()">设置</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>禁言时长（秒）</label>
+            <div style="display:flex;gap:6px">
+              <input id="napcatBanDuration" type="number" value="60" min="1" placeholder="秒" style="flex:1">
+              <button class="btn btn-sm btn-primary" onclick="setNapcatBan()">禁言</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>踢出</label>
+            <div style="display:flex;gap:6px;align-items:center">
+              <label class="checkbox-label" style="font-size:12px"><input id="napcatRejectAdd" type="checkbox"> 拒绝加群</label>
+              <button class="btn btn-sm" onclick="setNapcatKick()" style="background:#c0392b;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer">踢出</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>点赞</label>
+            <div style="display:flex;gap:6px;align-items:center">
+              <input id="napcatLikeTimes" type="number" value="10" min="1" max="20" placeholder="次数" style="width:70px">
+              <button class="btn btn-sm" onclick="sendNapcatLike()" style="background:#27ae60;color:#fff;border:none;padding:6px 14px;border-radius:6px;cursor:pointer">点赞</button>
+            </div>
+          </div>
+          <div class="form-group" style="grid-column:span 2;border-top:1px solid #2a2a3e;padding-top:10px;margin-top:4px">
+            <label style="font-size:13px;color:#a0a0c0">群设置</label>
+          </div>
+          <div class="form-group" style="grid-column:span 2">
+            <label>修改群名</label>
+            <div style="display:flex;gap:6px">
+              <input id="napcatGroupNameInput" placeholder="新群名" style="flex:1">
+              <button class="btn btn-sm btn-primary" onclick="setNapcatGroupName()">修改</button>
+            </div>
+          </div>
+          <div class="form-group" style="grid-column:span 2;border-top:1px solid #2a2a3e;padding-top:10px;margin-top:4px">
+            <button class="btn btn-sm btn-outline" onclick="toggleNapcatLogs()" style="width:100%;padding:8px">📋 查看机器人日志</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- NapCat 日志弹窗 -->
+      <div id="napcatLogModal" class="modal-overlay">
+        <div class="modal-content" style="max-width:700px;max-height:80vh;display:flex;flex-direction:column">
+          <div class="modal-header" style="display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid #2a2a3e">
+            <h2 style="font-size:16px;color:#e0e0e0">🤖 机器人日志</h2>
+            <span style="font-size:24px;cursor:pointer;color:#888" onclick="closeNapcatLogs()">&times;</span>
+          </div>
+          <div id="napcatLogContent" style="flex:1;overflow-y:auto;padding:12px;font-family:Consolas,monospace;font-size:12px;color:#a0a0c0;background:#0a0a14;white-space:pre-wrap;word-break:break-all;line-height:1.6">加载中...</div>
+          <div style="padding:12px;border-top:1px solid #2a2a3e;display:flex;gap:8px">
+            <button class="btn btn-sm btn-outline" onclick="refreshNapcatLogs()" style="flex:1">🔄 刷新</button>
+            <button class="btn btn-sm" onclick="closeNapcatLogs()" style="flex:1;background:#555;color:#fff;border:none;padding:8px;border-radius:6px;cursor:pointer">关闭</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Settings -->
+  <div id="tab-ai" class="tab-content">
+    <div class="grid">
+      <div class="card">
+        <h2><span class="icon">&#129302;</span>AI 对话设置</h2>
+        <div class="form-group"><label class="checkbox-label"><input id="aiEnabled" type="checkbox" onchange="saveAiConfig()"> 启用 AI 对话（使用所设置的前缀时回复）</label></div>
+        <div class="form-group">
+          <label>接口提供商</label>
+          <select id="aiProvider" onchange="applyAiProvider()" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none">
+            <option value="custom">自定义</option>
+            <option value="siliconflow">硅基流动 (SiliconFlow)</option>
+            <option value="deepseek">DeepSeek 官方</option>
+            <option value="openai">OpenAI</option>
+            <option value="hcnsec">幻城网安公益API</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>API 地址</label>
+          <input id="aiEndpoint" placeholder="https://api.siliconflow.cn/v1/chat/completions" oninput="saveAiConfig()">
+        </div>
+        <div class="form-group">
+          <label>模型名称</label>
+          <input id="aiModel" placeholder="Qwen/Qwen2.5-7B-Instruct" oninput="saveAiConfig()">
+        </div>
+        <div class="form-group">
+          <label>API Key</label>
+          <input id="aiApiKey" type="password" placeholder="sk-..." oninput="saveAiConfig()">
+        </div>
+        <div class="form-group">
+          <label>系统提示</label>
+          <textarea id="aiSystemPrompt" rows="3" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none;resize:vertical;font-family:inherit" oninput="saveAiConfig()">你是一个友好、乐于助人的 Minecraft 服务器助手。</textarea>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span class="icon">&#9881;</span>生成参数</h2>
+        <div class="form-group">
+          <label>温度（Temperature） <span id="aiTemperatureVal">0.7</span></label>
+          <input id="aiTemperature" type="range" min="0" max="200" value="70" style="width:100%" oninput="document.getElementById('aiTemperatureVal').textContent=(this.value/100).toFixed(2);saveAiConfig()">
+        </div>
+        <div class="form-group">
+          <label>最大 Token 数</label>
+          <input id="aiMaxTokens" type="number" min="64" max="8192" value="1024" oninput="saveAiConfig()">
+        </div>
+        <div class="form-group">
+          <label>AI 触发前缀</label>
+          <input id="aiPrefix" value="#" style="width:80px" oninput="saveAiConfig()">
+          <span style="color:#888;font-size:13px;margin-left:10px">QQ 群中以此前缀开头的消息将触发 AI 对话</span>
+        </div>
+        <div class="form-group">
+          <label>AI 回复名称</label>
+          <input id="aiResponseName" value="AI" style="width:120px" oninput="saveAiConfig()">
+          <span style="color:#888;font-size:13px;margin-left:10px">回复消息前面的名称标识</span>
+        </div>
+        <div class="info-note">
+          支持 OpenAI 兼容接口的 API 提供商，如 <a href="https://siliconflow.cn" target="_blank" style="color:#667eea">硅基流动</a>、<a href="https://platform.deepseek.com/sign_in" target="_blank" style="color:#667eea">DeepSeek</a>、OpenAI 等。<br>
+          <a href="https://api.hcnsec.cn" target="_blank" style="color:#667eea">幻城网安公益API</a> 注册获取 API Key 后选择对应提供商即可使用。<br>
+          QQ 群中非指令消息将自动转发给 AI 回复（需启用并绑定 QQ 群）        </div>
+      </div>
+
+      <div class="card full-width">
+        <h2><span class="icon">&#127760;</span>联网搜索</h2>
+        <div class="grid" style="gap:12px">
+          <div class="form-group">
+            <label class="checkbox-label"><input id="aiWebSearch" type="checkbox" onchange="saveAiConfig()"> 启用联网搜索（AI 将自动搜索互联网获取最新信息）</label>
+          </div>
+          <div class="form-group">
+            <label>API Key <span id="searchKeyHint" style="color:#888;font-weight:normal">（一般不需要）</span></label>
+            <input id="aiSearchApiKey" type="password" placeholder="自定义接口需要时填写" oninput="saveAiConfig()">
+          </div>
+          <div class="form-group">
+            <label>搜索引擎</label>
+            <select id="aiSearchMode" onchange="applySearchMode()" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none">
+              <option value="bing">必应搜索（Bing，默认）</option>
+              <option value="baidu">百度搜索</option>
+              <option value="custom">自定义搜索接口</option>
+            </select>
+          </div>
+          <div id="searchCustomUrlField" style="display:none" class="form-group">
+            <label>API 接口地址</label>
+            <input id="aiSearchEngine" placeholder="https://example.com/search" oninput="saveAiConfig()">
+          </div>
+          <div id="searchCustomIdField" style="display:none" class="form-group">
+            <label>搜索引擎 ID（可选）</label>
+            <input id="aiSearchEngineId" placeholder="Google Custom Search Engine ID" oninput="saveAiConfig()">
+          </div>
+        </div>
+        <div class="info-note">
+          <strong>必应搜索</strong>（默认）：使用 cn.bing.com 搜索结果，国内可直连，零配置。<br>
+          <strong>百度搜索</strong>：使用 baidu.com 搜索结果。<br>
+          <strong>自定义接口</strong>：传入 URL 和可选 Key，发送 <code>?key=xxx&amp;q=查询词</code>，返回 JSON 需含 <code>items</code> 数组（每项含 <code>title</code>、<code>snippet</code>、<code>link</code>）。<br>
+          搜索失败后自动降级到备用搜索引擎。<br>
+          DeepSeek 提供商启用搜索时自动使用原生联网搜索能力，不受以上设置影响。        </div>
+      </div>
+
+      <div class="card full-width">
+        <h2><span class="icon">&#128172;</span>AI 对话预览</h2>
+        <div id="aiChatLog" class="msg-log" style="height:300px;margin-bottom:12px">
+          <div class="empty-state">发送消息测试 AI 对话</div>
+        </div>
+        <div class="inline-group">
+          <input id="aiChatInput" placeholder="输入消息测试 AI..." onkeydown="if(event.key==='Enter')sendAiTest()">
+          <button class="btn btn-primary" onclick="sendAiTest()">发送</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Management -->
+  <div id="tab-users" class="tab-content">
+    <div class="card">
+      <h2><span class="icon">&#128101;</span>用户配置</h2>
+      <div style="font-size:12px;color:#888;margin-bottom:16px">管理可以登录 Web 面板的用户。默认账号: admin / admin</div>
+      <div id="userList"></div>
+      <hr style="border-top:1px solid #2a2a3e;margin:16px 0">
+      <h3 style="font-size:14px;color:#a0a0c0;margin-bottom:12px">添加新用户</h3>
+      <div class="grid" style="gap:12px">
+        <div class="form-group">
+          <label>用户名</label>
+          <input id="newUserEmail" placeholder="输入用户名">
+        </div>
+        <div class="form-group">
+          <label>密码</label>
+          <input id="newUserPass" type="password" placeholder="设置密码">
+        </div>
+      </div>
+      <button class="btn btn-success btn-sm" onclick="addWebUser()">添加用户</button>
+      <hr style="border-top:1px solid #2a2a3e;margin:16px 0">
+      <h3 style="font-size:14px;color:#a0a0c0;margin-bottom:12px">修改密码</h3>
+      <div style="display:flex;gap:12px;align-items:end">
+        <div class="form-group" style="flex:1;margin-bottom:0">
+          <label>用户名</label>
+          <input id="changePassUser" value="admin" placeholder="admin">
+        </div>
+        <div class="form-group" style="flex:1;margin-bottom:0">
+          <label>新密码</label>
+          <input id="changePassNew" type="password" placeholder="输入新密码">
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="changePassword()" style="margin-bottom:1px">修改</button>
+      </div>
+      <hr style="border-top:1px solid #2a2a3e;margin:16px 0">
+      <h3 style="font-size:14px;color:#a0a0c0;margin-bottom:12px">修改用户名</h3>
+      <div style="display:flex;gap:12px;align-items:end">
+        <div class="form-group" style="flex:1;margin-bottom:0">
+          <label>当前用户名</label>
+          <input id="changeNameOld" value="admin" placeholder="admin">
+        </div>
+        <div class="form-group" style="flex:1;margin-bottom:0">
+          <label>新用户名</label>
+          <input id="changeNameNew" placeholder="输入新用户名">
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="changeUsername()" style="margin-bottom:1px">修改</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:16px">
+        <button class="btn btn-primary" onclick="saveUserRoles()">💾 保存权限更改</button>
+      </div>
+    </div>
+    <hr style="border-top:1px solid #2a2a3e;margin:16px 0">
+    <div class="card">
+      <h2><span class="icon">&#9993;</span>邮箱设置（用于发送注册验证码）</h2>
+      <div class="form-group">
+        <label>发件人昵称</label>
+        <input id="editSmtpSenderName" placeholder="星玥未眠">
+        <div style="font-size:12px;color:#666;margin-top:4px">显示在收件人看到的发件人名称，如「星玥未眠 <xxx@qq.com>」</div>
+      </div>
+      <div class="form-group">
+        <label>邮件标题</label>
+        <input id="editSmtpSubject" placeholder="Xingyue Bot 验证码">
+        <div style="font-size:12px;color:#666;margin-top:4px">验证码邮件显示的主题，默认「Xingyue Bot 验证码」</div>
+      </div>
+      <div class="form-group">
+        <label>发件服务商</label>
+        <select id="editSmtpProvider" onchange="updateSmtpProviderHint()" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none">
+          <option value="qq">QQ邮箱（smtp.qq.com:465）</option>
+          <option value="163">163邮箱（smtp.163.com:465）</option>
+          <option value="outlook">Outlook / Office365（smtp.office365.com:587）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>SMTP邮箱</label>
+        <input id="editSmtpEmail" placeholder="you@example.com">
+        <div style="font-size:12px;color:#666;margin-top:4px">发件邮箱需与所选服务商一致（如 163 需使用 @163.com 邮箱）</div>
+      </div>
+      <div class="form-group">
+        <label>SMTP授权码</label>
+        <input id="editSmtpAuthCode" type="password" autocomplete="new-password" placeholder="在邮箱服务商处开启 SMTP 后获取">
+        <div id="smtpAuthHint" style="font-size:12px;color:#666;margin-top:4px">QQ邮箱：设置 → 账户 → 开启 SMTP 服务生成授权码，不是 QQ 密码</div>
+      </div>
+      <button class="btn btn-primary" onclick="saveEmailSettings()">💾 保存邮箱设置</button>
+    </div>
+    <div class="card">
+      <h2><span class="icon">&#9881;</span>SSL 安全设置</h2>
+      <div class="form-group"><label class="checkbox-label"><input id="cfgSslEnabled" type="checkbox"> 启用 HTTPS（SSL/TLS）</label></div>
+      <div class="form-group">
+        <label>证书内容（PEM 格式，粘贴整个证书链）</label>
+        <textarea id="cfgSslCertPem" rows="8" placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----&#10;（可包含中间证书）" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:12px;font-family:monospace;resize:vertical"></textarea>
+      </div>
+      <div class="form-group">
+        <label>私钥内容（PEM 格式）</label>
+        <textarea id="cfgSslKeyPem" rows="8" placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:12px;font-family:monospace;resize:vertical"></textarea>
+      </div>
+      <div style="font-size:12px;color:#8888aa;margin-bottom:8px">粘贴 Dynadot / Let's Encrypt 等 CA 签发的证书和私钥代码，保存后写入配置文件。修改后需重启服务器生效。<br><br><b>⚠️ 注意：</b>大部分面板服无法打通 SSL，若启用后无法进入网页，请去配置文件将 <code>sslEnabled</code>: true 改为 <code>sslEnabled</code>: false 后重启服务器。</div>
+      <button class="btn btn-primary" onclick="saveSslSettings()">💾 保存 SSL 设置</button>
+    </div>
+  </div>
+
+  <!-- Storage Channel Tab -->
+  <div id="tab-storage" class="tab-content">
+    <div class="grid">
+      <div class="card">
+        <h2><span class="icon">&#128225;</span>TG 云储存设置</h2>
+        <div class="form-group"><label class="checkbox-label"><input id="tgEnabled" type="checkbox" onchange="saveTgStorage()"> 启用 TG 云储存（文件上传到 Telegram 频道，下载走 CF 边缘，不占服务器带宽）</label></div>
+        <div class="form-group"><label>Worker 地址</label><input id="tgWorkerUrl" placeholder="https://tg.xywm.ltd" oninput="saveTgStorage()"></div>
+        <div class="form-group"><label>存储密钥</label><input id="tgStoreKey" type="password" placeholder="对应 Worker 的 STORE_KEY" oninput="saveTgStorage()"></div>
+        <div style="font-size:12px;color:#8888aa;margin-bottom:8px">开启后新上传的文件走 TG 云储存，已有文件不受影响。下载零消耗服务器带宽。单文件上限 700MB（超 20MB 自动分片）。</div>
+        <button class="btn btn-primary" onclick="testTgStorage()">&#128279; 测试连接</button>
+        <span id="tgTestResult" style="font-size:12px;margin-left:10px;color:#8888aa"></span>
+      </div>
+      <div class="card">
+        <h2><span class="icon">&#128190;</span>储存渠道分配</h2>
+        <div style="font-size:12px;color:#8888aa;margin-bottom:12px">选择哪些模块的文件走 TG 云储存（需先启用上方 TG 云储存）。未启用的模块走本服储存。</div>
+        <div class="form-group"><label class="checkbox-label"><input id="tgImageHostEnabled" type="checkbox" onchange="saveTgStorage()"> 图床文件储存（含公开视频）</label></div>
+        <div class="form-group"><label class="checkbox-label"><input id="tgSkinEnabled" type="checkbox" onchange="saveTgStorage()"> 皮肤站文件储存</label></div>
+        <div class="form-group"><label class="checkbox-label"><input id="tgFileLibraryEnabled" type="checkbox" onchange="saveTgStorage()"> 文件库文件储存</label></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Landing Editor Tab -->
+  <div id="tab-landing" class="tab-content">
+    <div class="grid">
+      <div class="card">
+        <h2><span class="icon">&#9998;</span>首页编辑</h2>
+        <div class="form-group">
+          <label>服务器名称（左上Logo）</label>
+          <input id="editLandingTitle" value="Xingyue 服务器">
+        </div>
+        <div class="form-group">
+          <label>网页标题（浏览器标签栏）</label>
+          <input id="editPageTitle" value="星玥未眠" placeholder="显示在浏览器标签栏">
+        </div>
+        <div class="form-group">
+          <label>网页描述（SEO Meta Description）</label>
+          <textarea id="editMetaDescription" rows="3" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none;resize:vertical;font-family:inherit">星玥未眠（Xingyue）是一个以生存、创造、小游戏为核心的 Minecraft 服务器，与好友一起探索世界、建造家园、挑战副本，欢迎加入我们的社区。</textarea>
+        </div>
+        <div class="form-group">
+          <label>SEO 关键词（逗号分隔）</label>
+          <input id="editKeywords" value="星玥未眠,Minecraft,我的世界,服务器,生存,创造,小游戏,MC服务器,休闲养老" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none">
+        </div>
+        <div class="form-group">
+          <label>主标题</label>
+          <input id="editHeroTitle" value="欢迎来到 Xingyue 服务">
+        </div>
+        <div class="form-group">
+          <label>副标题</label>
+          <textarea id="editHeroSub" rows="3" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none;resize:vertical;font-family:inherit">一个充满冒险与创造的 Minecraft 世界
+与好友一起探索、建造、战斗！</textarea>
+        </div>
+        <div class="form-group">
+          
+        </div>
+        <div class="form-group">
+          <label>公网地址（显示用）</label>
+          <input id="editPublicDomain" placeholder="mc6.cn">
+          <div style="font-size:12px;color:#666;margin-top:4px">填上域名后，面板所有访问地址显示为此域名，不影响实际访问</div>
+        </div>
+        <div class="form-group">
+          <label>后台面板标题</label>
+          <input id="editAdminTitle" value="星玥未眠" placeholder="控制台左上角标题">
+        </div>
+        <div class="form-group">
+          <label>后台网页标题（浏览器标签栏）</label>
+          <input id="editTabTitle" value="星玥未眠" placeholder="浏览器标签栏显示文字">
+        </div>
+        <div class="form-group">
+          <label>底部版权文字</label>
+          <input id="editFooterText" value="星玥未眠 &amp;copy; 2026 | 基于 Minecraft 服务" placeholder="页脚显示文字">
+        </div>
+        <div class="form-group">
+          <label>第一段链接地址（点击版权文字前半段跳转）</label>
+          <input id="editFooterLink1" placeholder="https://example.com/home" value="">
+        </div>
+        <div class="form-group">
+          <label>第二段链接地址（点击版权文字后半段跳转）</label>
+          <input id="editFooterLink2" placeholder="https://example.com/about" value="">
+        </div>
+      </div>
+      <div class="card">
+        <h2><span class="icon">&#127912;</span>特色卡片管理</h2>
+        <div class="form-group">
+          <label>「服务器特色」标题修改</label>
+          <input id="editFeaturesTitle" value="服务器特色" placeholder="特色卡片区域标题">
+        </div>
+        <div id="editFeaturesList"></div>
+        <button class="btn btn-sm btn-primary" onclick="addFeatureCard()" style="margin-top:8px">+ 添加特色卡片</button>
+      </div>
+      <div class="card">
+        <h2><span class="icon">&#128193;</span>如何加入 - 卡片编辑</h2>
+        <div class="form-group">
+          <label>「如何加入」标题修改</label>
+          <input id="editHowToJoinTitle" value="如何加入" placeholder="如何加入区域标题">
+        </div>
+        <div id="editHowToJoinList"></div>
+        <button class="btn btn-sm btn-primary" onclick="addHowToJoinCard()" style="margin-top:8px">+ 添加步骤卡片</button>
+      </div>
+      <div class="card">
+        <h2><span class="icon">&#128230;</span>下载客户端  链接管理</h2>
+        <div style="font-size:12px;color:#666;margin-bottom:10px">可设置一个或多个下载链接。若仅一个则直接跳转，多个则弹出选择页面</div>
+        <div id="editDownloadsList"></div>
+        <button class="btn btn-sm btn-primary" onclick="addDownloadLink()" style="margin-top:8px">+ 添加下载链接</button>
+      </div>
+      <div class="card">
+        <h2><span class="icon">&#127912;</span>页面背景</h2>
+        <div class="form-group">
+          <label>背景主题</label>
+          <select id="editBgTheme" onchange="onBgThemeChange()" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none">
+            <option value="default">默认深色</option>
+            <option value="galaxy">🌌 星空银河</option>
+            <option value="ocean">🌊 深海</option>
+            <option value="forest">🌿 森林</option>
+            <option value="sunset">🌅 日落</option>
+            <option value="custom">自定义图片</option>
+          </select>
+        </div>
+        <div id="bgPreviewWrap" style="display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:10px">
+          <div>
+            <div style="font-size:12px;color:#888;margin-bottom:4px">🖥 电脑预览 16:9</div>
+            <div id="bgPreviewDesktop" style="width:100%;aspect-ratio:16/9;border-radius:8px;background-size:cover;background-position:center;border:1px solid #2a2a3e;display:flex;align-items:center;justify-content:center;color:#555;font-size:11px;overflow:hidden">预览</div>
+            <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px" id="editBgUploadAreas">
+              <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;cursor:pointer;font-size:13px;color:#888;transition:all .2s">
+                <span style="font-size:18px">📁</span> 电脑背景选择
+                <input type="file" id="editBgFileDesktop" accept="image/png,image/jpeg,image/webp" onchange="uploadBgImage(this,'desktop')" style="display:none">
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;cursor:pointer;font-size:13px;color:#888;transition:all .2s">
+                <span style="font-size:18px">📁</span> 手机背景选择
+                <input type="file" id="editBgFileMobile" accept="image/png,image/jpeg,image/webp" onchange="uploadBgImage(this,'mobile')" style="display:none">
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;cursor:pointer;font-size:13px;color:#888;transition:all .2s">
+                <span style="font-size:18px">🔖</span> 网页标签图标（favicon）
+                <input type="file" id="editFaviconFile" accept="image/*" onchange="uploadFavicon(this)" style="display:none">
+              </label>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+              <div id="faviconPreview" style="width:48px;height:48px;border-radius:8px;border:2px solid #2a2a3e;background:#0f0f1a;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0">
+                <img id="faviconPreviewImg" src="/api/favicon?t=0" alt="站点图标预览" style="width:32px;height:32px;image-rendering:pixelated" onerror="this.style.display='none'" onload="this.style.display=''">
+              </div>
+              <div style="font-size:12px;color:#666;line-height:1.5">
+                <div>当前图标预览</div>
+                <div style="font-size:11px">400x400 以下的 PNG/GIF/JPG</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;height:100%">
+            <div style="font-size:12px;color:#888;margin-bottom:4px;align-self:flex-start">📱 手机预览 9:16</div>
+            <div id="bgPreviewMobile" style="flex:1;width:auto;max-width:100%;aspect-ratio:9/16;border-radius:8px;background-size:cover;background-position:center;border:1px solid #2a2a3e;display:flex;align-items:center;justify-content:center;color:#555;font-size:11px;overflow:hidden;min-height:0">预览</div>
+          </div>
+        </div>
+        <div id="editBgCustomArea" style="display:none">
+          <div class="form-group">
+            <label>背景图 URL（直链或随机图 API，启用后优先于上传的背景）</label>
+            <div class="color-row">
+              <input id="editBgUrl" placeholder="https://example.com/bg.jpg" style="flex:1;min-width:0" oninput="onBgUrlChange()">
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#aaa;white-space:nowrap;cursor:pointer;flex-shrink:0"><input type="checkbox" id="editBgUrlEnabled" onchange="onBgUrlChange()"> 启用URL背景</label>
+            </div>
+            <div style="font-size:11px;color:#666;margin-top:4px">填入图片直链并勾选启用；取消勾选则使用上方上传的背景图</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span class="icon">&#127912;</span>文字颜色&amp;大小</h2>
+        <script>function gradToggle(id){const el=document.getElementById(id);el.style.display=el.style.display==='none'?'flex':'none'}
+        function opLabel(id){
+          const val = document.getElementById(id).value;
+          const label = document.getElementById(id+'L');
+          if (label) label.textContent = val+'%';
+          const swatch = document.getElementById(id+'S');
+          if (swatch) {
+            const colorId = id.replace(/Op$/,'');
+            const hex = document.getElementById(colorId).value;
+            swatch.style.backgroundColor = hexToRgba(hex, parseInt(val));
+          }
+          applyThemeSettings();
+        }
+</script>
+        <div class="form-group"><label>左上角Logo颜色</label><div class="color-row"><input id="editColorLogo" type="color" value="#667eea" onchange="applyThemeSettings()"><span style="font-size:12px;color:#888;cursor:pointer;user-select:none" onclick="gradToggle('gradLogoRow')">🌈渐变</span></div><div class="op-row"><input id="editColorLogoOp" type="range" min="0" max="100" value="50" oninput="opLabel('editColorLogoOp')"><span id="editColorLogoOpL">50%</span></div><div class="op-row" style="margin-top:4px"><span style="font-size:10px;color:#666">字号</span><input id="editFontSizeLogo" type="range" min="10" max="60" value="22" oninput="applyFontSize('Logo',this.value);document.getElementById('fsLogo').textContent=this.value+'px'" style="width:70px"><span id="fsLogo" style="font-size:11px;color:#888">22px</span></div><div id="gradLogoRow" style="display:none" class="color-row"><input id="editColorLogoFrom" type="color" value="#667eea" onchange="applyThemeSettings()"><span style="color:#555"></span><input id="editColorLogoTo" type="color" value="#764ba2" onchange="applyThemeSettings()"><input type="checkbox" id="editGradLogo" onchange="applyThemeSettings()" title="启用渐变"><label style="font-size:11px;color:#888">启用</label></div></div>
+        <div class="form-group"><label>顶栏背景颜色</label><div class="color-row"><input id="editHeaderBgColor" type="color" value="#0a0a1a" onchange="applyThemeSettings()" style="width:44px;height:36px;padding:2px;border:1px solid #2a2a3e;border-radius:8px;cursor:pointer;background:none;flex-shrink:0"></div><div class="op-row"><input id="editHeaderBgColorOp" type="range" min="0" max="100" value="50" oninput="opLabel('editHeaderBgColorOp')"><span id="editHeaderBgColorOpL">50%</span></div></div>
+        <div class="form-group"><label>主标题颜色</label><div class="color-row"><input id="editColorTitle" type="color" value="#e0e0e0" onchange="applyThemeSettings()"><select onchange="document.getElementById('editColorTitle').value=this.value;applyThemeSettings()"><option value="">预设</option><option value="#e0e0e0">默认浅色</option><option value="#ffffff">纯白</option><option value="#c8b8ff">淡紫</option><option value="#88ccff">淡蓝</option><option value="#ffd700">淡金</option><option value="#88ff88">淡绿</option></select><span style="font-size:12px;color:#888;cursor:pointer;user-select:none" onclick="gradToggle('gradTitleRow')">🌈渐变</span></div><div class="op-row"><input id="editColorTitleOp" type="range" min="0" max="100" value="50" oninput="opLabel('editColorTitleOp')"><span id="editColorTitleOpL">50%</span></div><div class="op-row" style="margin-top:4px"><span style="font-size:10px;color:#666">字号</span><input id="editFontSizeTitle" type="range" min="16" max="80" value="52" oninput="applyFontSize('Title',this.value);document.getElementById('fsTitle').textContent=this.value+'px'" style="width:70px"><span id="fsTitle" style="font-size:11px;color:#888">52px</span></div><div id="gradTitleRow" style="display:none" class="color-row"><input id="editColorTitleFrom" type="color" value="#667eea" onchange="applyThemeSettings()"><span style="color:#555"></span><input id="editColorTitleTo" type="color" value="#764ba2" onchange="applyThemeSettings()"><input type="checkbox" id="editGradTitle" onchange="applyThemeSettings()"><label style="font-size:11px;color:#888">启用</label></div></div>
+        <div class="form-group"><label>副标说明颜色</label><div class="color-row"><input id="editColorSub" type="color" value="#8888aa" onchange="applyThemeSettings()"><select onchange="document.getElementById('editColorSub').value=this.value;applyThemeSettings()"><option value="">预设</option><option value="#8888aa">默认灰紫</option><option value="#aaaacc">浅灰</option><option value="#cccccc">浅灰</option><option value="#9988cc">紫灰</option><option value="#88aacc">蓝灰</option></select><span style="font-size:12px;color:#888;cursor:pointer;user-select:none" onclick="gradToggle('gradSubRow')">🌈渐变</span></div><div class="op-row"><input id="editColorSubOp" type="range" min="0" max="100" value="50" oninput="opLabel('editColorSubOp')"><span id="editColorSubOpL">50%</span></div><div class="op-row" style="margin-top:4px"><span style="font-size:10px;color:#666">字号</span><input id="editFontSizeSub" type="range" min="10" max="40" value="16" oninput="applyFontSize('Sub',this.value);document.getElementById('fsSub').textContent=this.value+'px'" style="width:70px"><span id="fsSub" style="font-size:11px;color:#888">16px</span></div><div id="gradSubRow" style="display:none" class="color-row"><input id="editColorSubFrom" type="color" value="#8888aa" onchange="applyThemeSettings()"><span style="color:#555"></span><input id="editColorSubTo" type="color" value="#667eea" onchange="applyThemeSettings()"><input type="checkbox" id="editGradSub" onchange="applyThemeSettings()"><label style="font-size:11px;color:#888">启用</label></div></div>
+        <div class="form-group"><label>卡片标签颜色</label><div class="color-row"><input id="editColorCardTag" type="color" value="#667eea" onchange="applyThemeSettings()"><select onchange="document.getElementById('editColorCardTag').value=this.value;applyThemeSettings()"><option value="">预设</option><option value="#667eea">默认紫蓝</option><option value="#88ccff">淡蓝</option><option value="#88ff88">淡绿</option><option value="#ffd700">淡金</option><option value="#ff88aa">粉红</option></select><span style="font-size:12px;color:#888;cursor:pointer;user-select:none" onclick="gradToggle('gradCardTagRow')">🌈渐变</span></div><div class="op-row"><input id="editColorCardTagOp" type="range" min="0" max="100" value="50" oninput="opLabel('editColorCardTagOp')"><span id="editColorCardTagOpL">50%</span></div><div id="gradCardTagRow" style="display:none" class="color-row"><input id="editColorCardTagFrom" type="color" value="#667eea" onchange="applyThemeSettings()"><span style="color:#555"></span><input id="editColorCardTagTo" type="color" value="#764ba2" onchange="applyThemeSettings()"><input type="checkbox" id="editGradCardTag" onchange="applyThemeSettings()"><label style="font-size:11px;color:#888">启用</label></div></div>
+        <div class="form-group"><label>卡片标题颜色</label><div class="color-row"><input id="editColorCardTitle" type="color" value="#e0e0e0" onchange="applyThemeSettings()"><select onchange="document.getElementById('editColorCardTitle').value=this.value;applyThemeSettings()"><option value="">预设</option><option value="#e0e0e0">默认浅色</option><option value="#ffffff">纯白</option><option value="#c8b8ff">淡紫</option><option value="#88ccff">淡蓝</option><option value="#ffd700">淡金</option></select><span style="font-size:12px;color:#888;cursor:pointer;user-select:none" onclick="gradToggle('gradCardTitleRow')">🌈渐变</span></div><div class="op-row"><input id="editColorCardTitleOp" type="range" min="0" max="100" value="50" oninput="opLabel('editColorCardTitleOp')"><span id="editColorCardTitleOpL">50%</span></div><div class="op-row" style="margin-top:4px"><span style="font-size:10px;color:#666">字号</span><input id="editFontSizeCardTitle" type="range" min="10" max="40" value="18" oninput="applyFontSize('CardTitle',this.value);document.getElementById('fsCardTitle').textContent=this.value+'px'" style="width:70px"><span id="fsCardTitle" style="font-size:11px;color:#888">18px</span></div><div id="gradCardTitleRow" style="display:none" class="color-row"><input id="editColorCardTitleFrom" type="color" value="#667eea" onchange="applyThemeSettings()"><span style="color:#555"></span><input id="editColorCardTitleTo" type="color" value="#764ba2" onchange="applyThemeSettings()"><input type="checkbox" id="editGradCardTitle" onchange="applyThemeSettings()"><label style="font-size:11px;color:#888">启用</label></div></div>
+        <div class="form-group"><label>卡片描述颜色</label><div class="color-row"><input id="editColorCardDesc" type="color" value="#8888aa" onchange="applyThemeSettings()"><select onchange="document.getElementById('editColorCardDesc').value=this.value;applyThemeSettings()"><option value="">预设</option><option value="#8888aa">默认灰紫</option><option value="#aaaacc">浅灰</option><option value="#999999">灰色</option></select><span style="font-size:12px;color:#888;cursor:pointer;user-select:none" onclick="gradToggle('gradCardDescRow')">🌈渐变</span></div><div class="op-row"><input id="editColorCardDescOp" type="range" min="0" max="100" value="50" oninput="opLabel('editColorCardDescOp')"><span id="editColorCardDescOpL">50%</span></div><div class="op-row" style="margin-top:4px"><span style="font-size:10px;color:#666">字号</span><input id="editFontSizeCardDesc" type="range" min="8" max="30" value="14" oninput="applyFontSize('CardDesc',this.value);document.getElementById('fsCardDesc').textContent=this.value+'px'" style="width:70px"><span id="fsCardDesc" style="font-size:11px;color:#888">14px</span></div><div id="gradCardDescRow" style="display:none" class="color-row"><input id="editColorCardDescFrom" type="color" value="#8888aa" onchange="applyThemeSettings()"><span style="color:#555"></span><input id="editColorCardDescTo" type="color" value="#667eea" onchange="applyThemeSettings()"><input type="checkbox" id="editGradCardDesc" onchange="applyThemeSettings()"><label style="font-size:11px;color:#888">启用</label></div></div>
+        <div class="form-group"><label>特色区标题颜色</label><div class="color-row"><input id="editColorSectionTitle" type="color" value="#e0e0e0" onchange="applyThemeSettings()"><select onchange="document.getElementById('editColorSectionTitle').value=this.value;applyThemeSettings()"><option value="">预设</option><option value="#e0e0e0">默认浅色</option><option value="#ffffff">纯白</option><option value="#c8b8ff">淡紫</option><option value="#88ccff">淡蓝</option></select><span style="font-size:12px;color:#888;cursor:pointer;user-select:none" onclick="gradToggle('gradSectionTitleRow')">🌈渐变</span></div><div class="op-row"><input id="editColorSectionTitleOp" type="range" min="0" max="100" value="50" oninput="opLabel('editColorSectionTitleOp')"><span id="editColorSectionTitleOpL">50%</span></div><div class="op-row" style="margin-top:4px"><span style="font-size:10px;color:#666">字号</span><input id="editFontSizeSectionTitle" type="range" min="12" max="48" value="24" oninput="applyFontSize('SectionTitle',this.value);document.getElementById('fsSectionTitle').textContent=this.value+'px'" style="width:70px"><span id="fsSectionTitle" style="font-size:11px;color:#888">24px</span></div><div id="gradSectionTitleRow" style="display:none" class="color-row"><input id="editColorSectionTitleFrom" type="color" value="#667eea" onchange="applyThemeSettings()"><span style="color:#555"></span><input id="editColorSectionTitleTo" type="color" value="#764ba2" onchange="applyThemeSettings()"><input type="checkbox" id="editGradSectionTitle" onchange="applyThemeSettings()"><label style="font-size:11px;color:#888">启用</label></div></div>
+        <div class="form-group"><label>底部文字颜色</label><div class="color-row"><input id="editColorFooter" type="color" value="#666666" onchange="applyThemeSettings()"><select onchange="document.getElementById('editColorFooter').value=this.value;applyThemeSettings()"><option value="">预设</option><option value="#666666">默认深灰</option><option value="#888888">灰色</option><option value="#aaaaaa">浅灰</option></select><span style="font-size:12px;color:#888;cursor:pointer;user-select:none" onclick="gradToggle('gradFooterRow')">🌈渐变</span></div><div class="op-row"><input id="editColorFooterOp" type="range" min="0" max="100" value="50" oninput="opLabel('editColorFooterOp')"><span id="editColorFooterOpL">50%</span></div><div class="op-row" style="margin-top:4px"><span style="font-size:10px;color:#666">字号</span><input id="editFontSizeFooter" type="range" min="8" max="30" value="13" oninput="applyFontSize('Footer',this.value);document.getElementById('fsFooter').textContent=this.value+'px'" style="width:70px"><span id="fsFooter" style="font-size:11px;color:#888">13px</span></div><div id="gradFooterRow" style="display:none" class="color-row"><input id="editColorFooterFrom" type="color" value="#666666" onchange="applyThemeSettings()"><span style="color:#555"></span><input id="editColorFooterTo" type="color" value="#888888" onchange="applyThemeSettings()"><input type="checkbox" id="editGradFooter" onchange="applyThemeSettings()"><label style="font-size:11px;color:#888">启用</label></div></div>
+      </div>
+      <div class="card">
+        <h2><span class="icon">&#127912;</span>按钮样式</h2>
+        <div class="form-group"><label>按钮风格</label><select id="editBtnStyle" onchange="applyThemeSettings()" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"><option value="glass">毛玻璃</option><option value="solid">实色</option><option value="gradient">渐变</option><option value="outline">描边</option></select></div>
+        <div class="form-group"><label>登录按钮颜色</label><div class="color-row"><input id="editBtnColorLogin" type="color" value="#ffffff" onchange="applyThemeSettings()" style="width:44px;height:36px;padding:2px;border:1px solid #2a2a3e;border-radius:8px;cursor:pointer;background:none;flex-shrink:0"></div><div class="op-row"><input id="editBtnColorLoginOp" type="range" min="0" max="100" value="50" oninput="opLabel('editBtnColorLoginOp')"><span id="editBtnColorLoginOpL">50%</span></div></div>
+        <div class="form-group"><label>注册按钮颜色</label><div class="color-row"><input id="editBtnColorRegister" type="color" value="#667eea" onchange="applyThemeSettings()" style="width:44px;height:36px;padding:2px;border:1px solid #2a2a3e;border-radius:8px;cursor:pointer;background:none;flex-shrink:0"></div><div class="op-row"><input id="editBtnColorRegisterOp" type="range" min="0" max="100" value="50" oninput="opLabel('editBtnColorRegisterOp')"><span id="editBtnColorRegisterOpL">50%</span></div></div>
+        <div class="form-group"><label>用户菜单按钮颜色</label><div class="color-row"><input id="editBtnColorUserMenu" type="color" value="#ffffff" onchange="applyThemeSettings()" style="width:44px;height:36px;padding:2px;border:1px solid #2a2a3e;border-radius:8px;cursor:pointer;background:none;flex-shrink:0"></div><div class="op-row"><input id="editBtnColorUserMenuOp" type="range" min="0" max="100" value="50" oninput="opLabel('editBtnColorUserMenuOp')"><span id="editBtnColorUserMenuOpL">50%</span></div></div>
+        <div class="form-group"><label>导航按钮不透明度</label><input id="editBtnOpacityHeader" type="range" min="20" max="100" value="50" oninput="applyThemeSettings();document.getElementById('opValHeader').textContent=this.value+'%'" style="width:100%"><span id="opValHeader" style="font-size:12px;color:#888">45%</span></div>
+        <div class="form-group"><label>特色卡片按钮不透明度</label><input id="editBtnOpacityFeatures" type="range" min="20" max="100" value="50" oninput="applyThemeSettings();document.getElementById('opValFeatures').textContent=this.value+'%'" style="width:100%"><span id="opValFeatures" style="font-size:12px;color:#888">45%</span></div>
+        <div class="form-group"><label>如何加入按钮不透明度</label><input id="editBtnOpacityHtj" type="range" min="20" max="100" value="50" oninput="applyThemeSettings();document.getElementById('opValHtj').textContent=this.value+'%'" style="width:100%"><span id="opValHtj" style="font-size:12px;color:#888">45%</span></div>
+        <div class="form-group"><label>悬浮按钮不透明度</label><input id="editBtnOpacityFloat" type="range" min="20" max="100" value="50" oninput="applyThemeSettings();document.getElementById('opValFloat').textContent=this.value+'%'" style="width:100%"><span id="opValFloat" style="font-size:12px;color:#888">45%</span></div>
+        <div class="form-group"><label>特色卡片底色</label><div class="color-row"><input id="editCardBgColor" type="color" value="#1a1a2e" onchange="applyThemeSettings()" style="width:44px;height:36px;padding:2px;border:1px solid #2a2a3e;border-radius:8px;cursor:pointer;background:none;flex-shrink:0"></div><div class="op-row"><input id="editCardBgColorOp" type="range" min="0" max="100" value="50" oninput="opLabel('editCardBgColorOp')"><span id="editCardBgColorOpL">50%</span></div></div>
+        <div class="form-group"><label>如何加入卡片底色</label><div class="color-row"><input id="editCardHtjBgColor" type="color" value="#1a1a2e" onchange="applyThemeSettings()" style="width:44px;height:36px;padding:2px;border:1px solid #2a2a3e;border-radius:8px;cursor:pointer;background:none;flex-shrink:0"></div><div class="op-row"><input id="editCardHtjBgColorOp" type="range" min="0" max="100" value="50" oninput="opLabel('editCardHtjBgColorOp')"><span id="editCardHtjBgColorOpL">50%</span></div></div>
+      </div>
+      <div class="card">
+        <h2><span class="icon">&#128214;</span>字体大小</h2>
+        <div class="form-group"><label>Logo 字号 (px)</label><input id="editFontSizeLogo" type="number" min="12" max="60" value="22" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"></div>
+        <div class="form-group"><label>主标题字号 (px)</label><input id="editFontSizeTitle" type="number" min="20" max="120" value="52" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"></div>
+        <div class="form-group"><label>副标题字号 (px)</label><input id="editFontSizeSub" type="number" min="10" max="40" value="16" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"></div>
+        <div class="form-group"><label>板块标题字号 (px)</label><input id="editFontSizeSectionTitle" type="number" min="12" max="48" value="24" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"></div>
+        <div class="form-group"><label>卡片标题字号 (px)</label><input id="editFontSizeCardTitle" type="number" min="12" max="36" value="18" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"></div>
+        <div class="form-group"><label>卡片描述字号 (px)</label><input id="editFontSizeCardDesc" type="number" min="10" max="24" value="14" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"></div>
+        <div class="form-group"><label>底部文字字号 (px)</label><input id="editFontSizeFooter" type="number" min="10" max="24" value="13" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"></div>
+      </div>
+    </div>
+    <!-- 保存栏：始终在所有卡片最下面，与上面卡片左右对齐 -->
+    <div class="save-bar-card">
+      <span style="font-size:13px;color:var(--text-secondary)">🌐 远程访问：<a id="remoteLinkLanding" href="http://xywm.click" target="_blank" style="color:var(--accent);cursor:pointer">http://xywm.click</a></span>
+      <button class="btn btn-primary" onclick="saveLandingFromEditor()">💾 保存所有设置</button>
+    </div>
+  </div>
+
+  <div id="tab-floatBtns" class="tab-content">
+    <div class="grid">
+      <div class="card">
+        <h2><span class="icon">&#128133;</span>悬浮按钮名称</h2>
+        <div class="form-group">
+          <label>服务器状态按钮</label>
+          <input id="editBtnNameServer" placeholder="🖥">
+        </div>
+        <div class="form-group">
+          <label>服务器IP</label>
+          <input id="editServerIp" value="play.xingyueserver.com" oninput="syncMotdAddress()">
+        </div>
+        <div class="form-group">
+          <label>MOTD 服务器地址</label>
+          <input id="editMotdAddress" placeholder="nop.mc6.cn:33982">
+          <div style="font-size:12px;color:#666;margin-top:4px">用于获取服务器状态信息</div>
+        </div>
+        <div class="form-group">
+          <label>实时消息日志按钮</label>
+          <input id="editBtnNameMsg" placeholder="💬">
+        </div>
+        <div class="form-group">
+          <label>服主链接按钮</label>
+          <input id="editBtnNameOwner" placeholder="👑">
+        </div>
+        <div class="form-group">
+          <label>服主链接</label>
+          <input id="editOwnerLink" placeholder="https://你的链接">
+          <div style="font-size:12px;color:#666;margin-top:4px">留空则不显示服主按钮</div>
+        </div>
+        <div class="form-group">
+          <label>快捷链接按钮</label>
+          <input id="editBtnNameQuick" placeholder="🔗 快捷链接">
+        </div>
+        <div class="form-group">
+          <label>悬浮导航按钮文字</label>
+          <input id="editNavBtnLabel" placeholder="🔗 快速链接">
+        </div>
+        <div id="editHeaderBtnsList"></div>
+        <button class="btn btn-sm btn-primary" onclick="addHeaderBtn()" style="margin-top:8px">+ 添加按钮</button>
+        <button class="btn btn-sm btn-outline" onclick="saveHeaderBtns()" style="margin-top:8px;margin-left:6px">💾 保存链接</button>
+        <div style="font-size:12px;color:#666;margin-bottom:10px;margin-top:8px">首页底部右侧快捷链接面板内的按钮显示文字</div>
+        <div class="info-note">修改后需刷新页面生效</div>
+      </div>
+      <div class="card">
+        <h2><span class="icon">&#128275;</span>按钮显示开关</h2>
+        <div style="font-size:13px;color:#8888aa;margin-bottom:10px;font-weight:600">登录后主页按钮开关</div>
+        <div class="form-group"><label class="checkbox-label"><input id="editBtnShowServer" type="checkbox"> 服务器状态按钮</label></div>
+        <div class="form-group"><label class="checkbox-label"><input id="editBtnShowMsg" type="checkbox"> 实时消息日志按钮</label></div>
+        <div class="form-group"><label class="checkbox-label"><input id="editBtnShowNav" type="checkbox"> 快捷链接按钮</label></div>
+        <div class="form-group"><label class="checkbox-label"><input id="editBtnShowOwner" type="checkbox"> 服主链接按钮</label></div>
+        <div class="form-group"><label class="checkbox-label"><input id="editBtnShowGuide" type="checkbox"> 教程按钮</label></div>
+        <hr style="border-top:1px solid #2a2a3e;margin:12px 0">
+        <div style="font-size:13px;color:#8888aa;margin-bottom:10px;font-weight:600">未登录主页按钮开关</div>
+        <div class="form-group"><label class="checkbox-label"><input id="editBtnShowGuestServer" type="checkbox"> 服务器状态按钮</label></div>
+        <div class="form-group"><label class="checkbox-label"><input id="editBtnShowGuestMsg" type="checkbox"> 实时消息日志按钮</label></div>
+        <div class="form-group"><label class="checkbox-label"><input id="editBtnShowGuestNav" type="checkbox"> 快捷链接按钮</label></div>
+        <div class="form-group"><label class="checkbox-label"><input id="editBtnShowGuestOwner" type="checkbox"> 服主链接按钮</label></div>
+        <div class="form-group"><label class="checkbox-label"><input id="editBtnShowGuestGuide" type="checkbox"> 教程按钮</label></div>
+        <hr style="border-top:1px solid #2a2a3e;margin:12px 0">
+        <div style="font-size:13px;color:#8888aa;margin-bottom:10px;font-weight:600">后台按钮开关</div>
+        <div class="form-group"><label class="checkbox-label"><input id="editBtnShowAdminServer" type="checkbox"> 服务器状态按钮</label></div>
+        <div class="form-group"><label class="checkbox-label"><input id="editBtnShowAdminMsg" type="checkbox"> 实时消息日志按钮</label></div>
+        <div class="form-group"><label class="checkbox-label"><input id="editBtnShowAdminNav" type="checkbox"> 快捷链接按钮</label></div>
+        <div class="form-group"><label class="checkbox-label"><input id="editBtnShowAdminOwner" type="checkbox"> 服主链接按钮</label></div>
+        <div class="form-group"><label class="checkbox-label"><input id="editBtnShowAdminGuide" type="checkbox"> 教程按钮</label></div>
+      </div>
+      <div class="card">
+        <h2><span class="icon">&#128270;</span>按钮悬停提示</h2>
+        <div class="form-group"><label>服务器状态悬停文字</label><input id="editBtnTitleServer" placeholder="服务器状态"></div>
+        <div class="form-group"><label>实时消息日志悬停文字</label><input id="editBtnTitleMsg" placeholder="实时消息日志"></div>
+        <div class="form-group"><label>快捷链接悬停文字</label><input id="editBtnTitleNav" placeholder="快速链接"></div>
+        <div class="form-group"><label>教程悬停文字</label><input id="editBtnTitleGuide" placeholder="教程"></div>
+        <div class="form-group"><label>服主链接悬停文字</label><input id="editBtnTitleOwner" placeholder="服主"></div>
+        <div class="info-note">鼠标悬停在按钮上时显示的提示文字</div>
+      </div>
+    </div>
+    <!-- 保存栏：始终在所有卡片最下面，与上面卡片左右对齐 -->
+    <div class="save-bar-card">
+      <span style="font-size:13px;color:var(--text-secondary)">🌐 远程访问：<a id="remoteLinkFloat" href="http://xywm.click" target="_blank" style="color:var(--accent);cursor:pointer">http://xywm.click</a></span>
+      <button class="btn btn-primary" onclick="saveFloatBtnSettings()">💾 保存所有设置</button>
+    </div>
+  </div>
+
+
+</div>

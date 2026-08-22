@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文件分享</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<style>
+:root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--accent:#667eea;--hover-bg:rgba(255,255,255,.05)}
+.theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#3a2a2a;--text-secondary:#7a6060;--accent:#e080a0;--hover-bg:rgba(224,128,160,.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);min-height:100vh;transition:background .3s,color .3s}
+.container{max-width:800px;margin:0 auto;padding:20px}
+.header{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px;text-align:center;transition:background .3s,border-color .3s}
+.header h1{font-size:20px;margin-bottom:8px}
+.header .folder{font-size:14px;color:var(--text-secondary)}
+.header .expire{font-size:12px;color:var(--text-muted);margin-top:8px}
+.pwd-box{margin:20px 0;text-align:center}
+.pwd-box input{padding:10px 16px;border-radius:8px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-primary);font-size:14px;width:250px;outline:none}
+.pwd-box input:focus{border-color:var(--accent)}
+.pwd-box button{padding:10px 24px;border:none;border-radius:8px;background:linear-gradient(135deg,#e080a0,#d06080);color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-left:8px;transition:opacity .2s}
+.pwd-box button:hover{opacity:.9}
+.file-list{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:background .3s,border-color .3s}
+.file-item{display:flex;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);transition:background .2s}
+.file-item:last-child{border-bottom:none}
+.file-item:hover{background:var(--hover-bg)}
+.file-icon{font-size:20px;margin-right:12px}
+.file-name{flex:1;font-size:14px;word-break:break-all}
+.file-size{font-size:12px;color:var(--text-secondary);margin:0 16px;white-space:nowrap}
+.file-dl{padding:6px 16px;border:1px solid var(--accent);border-radius:6px;color:var(--accent);font-size:12px;text-decoration:none;cursor:pointer;transition:all .2s;background:transparent}
+.file-dl:hover{background:var(--accent);color:#fff}
+.empty{text-align:center;padding:40px;color:var(--text-secondary);font-size:14px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:8px;font-size:14px;z-index:9999;color:#fff;background:#f44336;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1 id="shareTitle">⏳ 加载中...</h1>
+    <div class="folder" id="shareFolder"></div>
+    <div class="expire" id="shareExpire"></div>
+  </div>
+  <div class="pwd-box" id="pwdBox" style="display:none">
+    <input id="pwdInput" type="password" placeholder="请输入提取密码" onkeydown="if(event.key==='Enter')authPwd()">
+    <button onclick="authPwd()">验证</button>
+  </div>
+  <div class="file-list" id="fileList" style="display:none"></div>
+  <div class="empty" id="emptyState" style="display:none">暂无文件</div>
+</div>
+<div class="toast" id="toast" style="display:none"></div>
+<script>
+// 默认亮色主题
+document.body.classList.add('theme-light');
+const SHARE_ID = location.pathname.split('/')[2];
+const BASE = '/s/' + SHARE_ID;
+let shareInfo = null;
+let password = '';
+
+function fmtSize(b) {
+  if (!b || b <= 0) return '0 B';
+  const u = ['B','KB','MB','GB'];
+  let i = 0; let v = b;
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+  return v.toFixed(i > 0 ? 1 : 0) + ' ' + u[i];
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+function iconOf(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  if (['png','jpg','jpeg','gif','webp','svg','bmp'].includes(ext)) return '🖼️';
+  if (['mp4','webm','mov'].includes(ext)) return '🎬';
+  if (['mp3','wav','ogg','flac'].includes(ext)) return '🎵';
+  if (ext === 'pdf') return '📄';
+  if (['zip','rar','7z','tar','gz'].includes(ext)) return '📦';
+  if (['txt','md','log','json','xml','yml','yaml','ini','cfg','conf','java','js','ts','py','php','html','css','c','cpp','h','sh','bat','gradle','toml'].includes(ext)) return '📝';
+  return '📎';
+}
+
+async function loadInfo() {
+  try {
+    let url = BASE + '/info';
+    if (password) url += '?password=' + encodeURIComponent(password);
+    const r = await fetch(url);
+    const d = await r.json();
+    if (d.error) { toast(d.error); return; }
+    if (d.needPassword) {
+      document.getElementById('pwdBox').style.display = 'block';
+      document.getElementById('shareTitle').textContent = '🔒 ' + d.name;
+      return;
+    }
+    shareInfo = d;
+    document.getElementById('pwdBox').style.display = 'none';
+    document.getElementById('shareTitle').textContent = '📁 ' + d.name;
+    if (d.expireAt > 0) {
+      const left = Math.max(0, Math.ceil((d.expireAt - Date.now()) / 86400000));
+      document.getElementById('shareExpire').textContent = left > 0 ? '⏰ 剩余 ' + left + ' 天过期' : '⚠️ 已过期';
+    }
+    renderFiles(d.files || []);
+  } catch(e) { toast('加载失败'); }
+}
+function authPwd() {
+  password = document.getElementById('pwdInput').value;
+  loadInfo();
+}
+function renderFiles(files) {
+  const el = document.getElementById('fileList');
+  const emp = document.getElementById('emptyState');
+  if (!files.length) { el.style.display = 'none'; emp.style.display = 'block'; return; }
+  emp.style.display = 'none'; el.style.display = 'block';
+  el.innerHTML = files.map(f => {
+    const dlUrl = BASE + '/dl/' + encodeURIComponent(f.name) + (password ? '?password=' + encodeURIComponent(password) : '');
+    return '<div class="file-item">'
+      + '<span class="file-icon">' + iconOf(f.name) + '</span>'
+      + '<span class="file-name">' + esc(f.name) + '</span>'
+      + '<span class="file-size">' + fmtSize(f.size) + '</span>'
+      + '<a class="file-dl" href="' + dlUrl + '">下载</a>'
+      + '</div>';
+  }).join('');
+}
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+loadInfo();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+function uploadFavicon(input) {
+  var file = input.files[0];
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) { toast('文件大小不能超过 10MB', 'error'); return; }
+  var img = new Image();
+  img.onload = function() {
+    if (img.width > 600 || img.height > 600) { toast('图片尺寸不能超过 600x600', 'error'); return; }
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var dataUrl = e.target.result;
+      document.getElementById('faviconPreview').innerHTML = '<img src="' + dataUrl + '" style="width:48px;height:48px;border-radius:6px;display:block">';
+      document.querySelector('link[rel="icon"]').href = dataUrl;
+      api('/landing').then(function(data) {
+        var c = typeof data === 'object' ? data : {};
+        c.favicon = dataUrl;
+        api('/landing', {method: 'PUT', body: JSON.stringify(c)}).catch(function(){});
+      }).catch(function(){});
+    };
+    reader.readAsDataURL(file);
+  };
+  img.src = URL.createObjectURL(file);
+}
+function resetFavicon() {
+  document.getElementById('faviconPreview').innerHTML = '\u2b50';
+  document.querySelector('link[rel="icon"]').href = 'favicon.png';
+  api('/landing').then(function(data) {
+    if (typeof data === 'object') { delete data.favicon; api('/landing', {method: 'PUT', body: JSON.stringify(data)}).catch(function(){}); }
+  }).catch(function(){});
+}

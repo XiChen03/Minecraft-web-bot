@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="/favicon.png">
+<title>星玥未眠 - 文件库</title>
+<style>
+:root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--accent:#667eea;--accent2:#764ba2;--hover-bg:rgba(255,255,255,.05);--btn-outline-border:#2a2a3e;--text-muted:#555;--danger:#f44336;--title-color:#e0e0e0;--gradient:linear-gradient(135deg,#667eea,#764ba2)}
+.theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#3a2a2a;--text-secondary:#7a6060;--accent:#e080a0;--accent2:#d06080;--hover-bg:rgba(224,128,160,.08);--btn-outline-border:#f0e0e0;--text-muted:#b09898;--danger:#f44336;--title-color:#e080a0;--gradient:linear-gradient(135deg,#e080a0,#d06080)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+button{cursor:pointer;font-family:inherit}
+input,select{font-family:inherit;background:var(--bg-input);border:1px solid var(--border);color:var(--text-primary);border-radius:8px;padding:9px 12px;font-size:13px;outline:none}
+input:focus,select:focus{border-color:var(--accent)!important}
+.page-header{background:var(--bg-card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.header-inner{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:52px}
+.header-logo{font-size:17px;font-weight:700;white-space:nowrap;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;display:flex;align-items:center;gap:8px}
+.header-logo .logo-icon{background:none;-webkit-background-clip:initial;-webkit-text-fill-color:initial;color:var(--text-primary)}
+.header-nav{display:flex;align-items:center;gap:8px}
+.header-nav a{padding:6px 14px;border-radius:8px;font-size:13px;color:var(--text-secondary);transition:all .2s}
+.header-nav a:hover{color:var(--accent);background:var(--hover-bg)}
+.theme-toggle-btn{background:none;border:1px solid var(--border);border-radius:20px;padding:4px 10px;cursor:pointer;font-size:14px;color:var(--text-secondary);transition:all .2s}
+.theme-toggle-btn:hover{background:var(--hover-bg);color:var(--accent);border-color:var(--accent)}
+.container{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.btn{padding:9px 16px;border-radius:8px;border:none;font-size:13px;font-weight:500;background:var(--gradient);color:#fff;transition:all .2s}
+.btn:hover{opacity:.88}
+.btn-outline{background:transparent;border:1px solid var(--btn-outline-border);color:var(--text-primary)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);opacity:1}
+.btn-danger{background:var(--danger)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:4px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--text-secondary)}
+.breadcrumb a{cursor:pointer;color:var(--accent)}
+.breadcrumb a:hover{opacity:.8}
+.breadcrumb .sep{color:var(--text-muted)}
+.breadcrumb .cur{color:var(--accent);font-weight:600}
+.usage-bar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text-secondary);margin-bottom:14px;flex-wrap:wrap}
+.usage-track{flex:1;max-width:320px;height:6px;background:var(--bg-input);border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.usage-limit{margin-left:auto;font-size:11px;color:var(--text-muted);white-space:nowrap}
+.usage-fill{height:100%;background:var(--gradient);border-radius:3px;transition:width .3s}
+.file-list{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.frow{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);transition:background .15s}
+.frow:last-child{border-bottom:none}
+.frow:hover{background:var(--hover-bg)}
+.frow.head{font-size:11px;color:var(--text-secondary);background:var(--bg-input);user-select:none;border-bottom:1px solid var(--border)}
+.frow .cell-name{flex:1;display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer}
+.frow .cell-name .fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.frow .ficon{font-size:20px;width:26px;text-align:center;flex-shrink:0}
+.frow .cell-size,.frow .cell-time{width:90px;font-size:12px;color:var(--text-secondary);flex-shrink:0}
+.frow .cell-time{width:150px}
+.frow input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;flex-shrink:0;cursor:pointer}
+.row-actions{display:flex;gap:4px;flex-shrink:0}
+.row-actions button{padding:4px 9px;border-radius:6px;font-size:11px;border:1px solid var(--btn-outline-border);background:transparent;color:var(--text-secondary);transition:all .2s}
+.row-actions button:hover{border-color:var(--accent);color:var(--accent);opacity:1}
+.row-actions button.del:hover{border-color:var(--danger);color:var(--danger)}
+.batchbar{display:flex;gap:8px;align-items:center;background:var(--bg-card);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;flex-wrap:wrap;backdrop-filter:blur(10px)}
+.empty{text-align:center;padding:70px 20px;color:var(--text-secondary);display:flex;flex-direction:column;gap:10px;align-items:center}
+.empty .icon{font-size:44px;opacity:.6}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:900;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal-box{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:22px;width:420px;max-width:calc(100vw - 40px);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal-box h3{font-size:15px;margin-bottom:14px}
+.modal-box .form-group{margin-bottom:12px}
+.modal-box label{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:5px}
+.modal-box select,.modal-box input{width:100%}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#previewArea img{max-width:100%;max-height:64vh;display:block;margin:0 auto;border-radius:8px}
+#previewArea video{max-width:100%;max-height:64vh;display:block;margin:0 auto;border-radius:8px;background:#000}
+#previewArea audio{width:100%;margin:30px 0}
+#previewArea iframe{width:100%;height:64vh;border:none;border-radius:8px;background:#fff}
+#previewArea pre{max-height:64vh;overflow:auto;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:12px;white-space:pre-wrap;word-break:break-all}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--bg-card);border:1px solid var(--accent);color:var(--text-primary);padding:10px 22px;border-radius:10px;font-size:13px;z-index:2000;box-shadow:0 8px 30px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+.toast.error{border-color:var(--danger);background:rgba(244,67,54,.15)}
+@media(max-width:700px){
+  .page-header{padding:10px 14px;gap:8px}
+  .page-header h1{font-size:15px}
+  .header-right{gap:6px}
+  .header-nav a{padding:4px 8px;font-size:12px}
+  .container{padding:12px 10px 60px}
+  .toolbar{gap:6px}
+  .toolbar .btn{padding:7px 10px;font-size:12px;white-space:nowrap}
+  .toolbar input[type=text],.toolbar select{font-size:12px;padding:7px 8px;min-width:0}
+  .toolbar #searchInput{min-width:100px;flex:1}
+  .breadcrumb{font-size:12px;padding:8px 10px}
+  .usage-bar{font-size:11px}
+  .usage-track{max-width:180px}
+  .file-list{border-radius:8px}
+  .frow{padding:10px 10px;gap:8px}
+  .frow .ficon{font-size:18px;width:22px}
+  .frow .cell-name .fname{font-size:12px}
+  .frow .cell-size{width:60px;font-size:11px}
+  .frow .cell-time{display:none}
+  .frow input[type=checkbox]{width:13px;height:13px}
+  .row-actions{gap:3px}
+  .row-actions button{padding:3px 6px;font-size:10px}
+  .batchbar{font-size:12px;padding:8px 10px;gap:6px}
+  .batchbar .btn-sm{padding:5px 10px;font-size:11px}
+  .modal-box{width:100%;max-width:100%;padding:16px;border-radius:12px}
+  #previewArea img,#previewArea video{max-height:50vh}
+  .overlay{padding:10px}
+}
+@media(max-width:400px){
+  .toolbar{flex-direction:column;align-items:stretch}
+  .toolbar .btn{width:100%;text-align:center}
+  .toolbar>#searchInput{width:100%}
+  .row-actions button:not(.del){display:none}
+}
+</style>
+</head>
+<body>
+<header class="page-header">
+  <div class="header-inner">
+    <div class="header-logo" id="pageLogo" onclick="logoHome()"><span class="logo-icon">📁</span> 文件库</div>
+    <div class="header-nav">
+      <a href="/">🏠 主页</a>
+      <a id="settingsBtn" href="/file-library-settings" style="display:none">⚙️ 设置</a>
+      <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toolbar" id="toolbar">
+    <button class="btn" id="uploadBtn" onclick="document.getElementById('fileInput').click()">⬆ 上传文件</button>
+    <button class="btn btn-outline" id="mkdirBtn" onclick="showMkdirModal()">📁 新建文件夹</button>
+    <input id="searchInput" placeholder="搜索全部文件（回车）" autocomplete="off" style="flex:1;min-width:140px">
+    <select id="sortSel" onchange="loadList()">
+      <option value="name-asc">名称 ↑</option>
+      <option value="name-desc">名称 ↓</option>
+      <option value="time-desc">时间 新→旧</option>
+      <option value="time-asc">时间 旧→新</option>
+      <option value="size-desc">大小 大→小</option>
+      <option value="size-asc">大小 小→大</option>
+    </select>
+    <input type="file" id="fileInput" multiple style="display:none">
+  </div>
+  <div id="upProgress" style="display:none;margin:8px 0;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px 14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;color:var(--text-secondary)">
+      <span id="upProgLabel">☁ 上传中...</span>
+      <span id="upProgText">0 B / 0 B</span>
+    </div>
+    <div style="width:100%;height:6px;background:var(--bg-input);border-radius:3px;overflow:hidden">
+      <div id="upProgBar" style="width:0%;height:100%;background:var(--gradient);border-radius:3px;transition:width .3s"></div>
+    </div>
+  </div>
+
+  <div class="breadcrumb" id="breadcrumb"></div>
+  <div class="usage-bar"><span id="usageText">统计中...</span><div class="usage-track"><div class="usage-fill" id="usageFill" style="width:0"></div></div><span class="usage-limit">每次上传文件最大总和 900MB</span></div>
+
+  <div class="batchbar" id="batchBar" style="display:none">
+    <span>已选 <b id="selCount">0</b> 项</span>
+    <button class="btn btn-sm" onclick="downloadZip()">📦 打包下载</button>
+    <button class="btn btn-outline btn-sm" onclick="showMoveModal()">📂 移动</button>
+    <button class="btn btn-danger btn-sm" onclick="deleteSelected()">🗑 删除</button>
+    <button class="btn btn-outline btn-sm" onclick="clearSelection()">取消</button>
+  </div>
+
+  <div class="file-list" id="fileList"></div>
+  <div class="empty" id="emptyState" style="display:none"><span class="icon">📭</span><span>这个文件夹是空的，上传点东西吧</span></div>
+</div>
+
+<input type="file" id="moveTargetDummy" style="display:none">
+
+<!-- 新建文件夹 -->
+<div class="overlay" id="mkdirModal" style="display:none">
+  <div class="modal-box">
+    <h3>新建文件夹</h3>
+    <div class="form-group"><label>文件夹名称</label><input id="mkdirName" placeholder="输入名称"></div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('mkdirModal')">取消</button><button class="btn" onclick="doMkdir()">创建</button></div>
+  </div>
+</div>
+
+<!-- 重命名 -->
+<div class="overlay" id="renameModal" style="display:none">
+  <div class="modal-box">
+    <h3>重命名</h3>
+    <div class="form-group"><label>新名称</label><input id="renameInput"></div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('renameModal')">取消</button><button class="btn" onclick="doRename()">确定</button></div>
+  </div>
+</div>
+
+<!-- 移动 -->
+<div class="overlay" id="moveModal" style="display:none">
+  <div class="modal-box">
+    <h3>移动到...</h3>
+    <div class="form-group"><label>目标文件夹</label><select id="moveSelect"></select></div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('moveModal')">取消</button><button class="btn" onclick="doMove()">移动</button></div>
+  </div>
+</div>
+
+<!-- 分享 -->
+<div class="overlay" id="shareModal" style="display:none">
+  <div class="modal-box">
+    <h3>🔗 分享文件夹</h3>
+    <div class="form-group"><label>分享名称</label><input id="shareName" placeholder="自动使用文件夹名"></div>
+    <div class="form-group"><label>提取密码（可选，留空=无密码）</label><input id="sharePwd" type="password" placeholder="不填则无需密码"></div>
+    <div class="form-group">
+      <label>有效期</label>
+      <select id="shareExpire">
+        <option value="7">7 天</option>
+        <option value="30">30 天</option>
+        <option value="90">90 天</option>
+        <option value="365">365 天</option>
+        <option value="0">永不过期</option>
+      </select>
+    </div>
+    <div id="shareResult" style="display:none;margin:12px 0">
+      <label>分享链接</label>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <input id="shareLink" readonly style="flex:1;padding:8px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--accent);font-size:13px">
+        <button class="btn btn-outline" onclick="copyShareLink()" style="padding:8px 16px">复制</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('shareModal')">关闭</button>
+      <button class="btn" onclick="doShare()">生成链接</button>
+    </div>
+  </div>
+</div>
+
+<!-- 预览 -->
+<div class="overlay" id="previewModal" style="display:none" onclick="if(event.target===this)closePreview()">
+  <div class="modal-box" style="width:min(860px,100%)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px">
+      <b id="pvName" style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b>
+      <div style="display:flex;gap:8px;flex-shrink:0">
+        <button class="btn btn-outline btn-sm" id="pvDownload">⬇ 下载</button>
+        <button class="btn btn-outline btn-sm" onclick="closePreview()">✕</button>
+      </div>
+    </div>
+    <div id="previewArea"></div>
+  </div>
+</div>
+
+<script>
+const API = '/api';
+let TOKEN = '';
+try { TOKEN = localStorage.getItem('xingyue_token') || ''; } catch(e) {}
+let curPath = '';
+let items = {folders:[], files:[]};
+const selected = new Set();
+let renameOld = null;
+let renamePath = '';
+let currentUser = null;
+let isAdmin = false;
+
+try { currentUser = JSON.parse(localStorage.getItem('xingyue_user') || '{}'); } catch(e) {}
+isAdmin = currentUser && currentUser.role === 'admin';
+
+if (!TOKEN) { location.href = '/'; }
+
+function headers() { return {'Content-Type': 'application/json', 'X-Auth-Token': TOKEN}; }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function toast(msg, type) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type ? ' ' + type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {headers: headers(), ...opts});
+  if (res.status === 401) { try { localStorage.removeItem('xingyue_token'); } catch(e) {} location.href = '/'; throw new Error('unauthorized'); }
+  return res.json();
+}
+function formatBytes(b) {
+  if (!b || b <= 0) return '0 B';
+  const u = ['B','KB','MB','GB','TB'];
+  let i = 0;
+  while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+  return b.toFixed(i ? 1 : 0) + ' ' + u[i];
+}
+function fmtTime(ms) {
+  if (!ms) return '-';
+  const d = new Date(ms);
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('theme-light');
+  try { localStorage.setItem('imagehost_theme', isLight ? 'light' : 'dark'); } catch(e) {}
+  document.getElementById('themeToggleBtn').textContent = isLight ? '☀️' : '🌙';
+}
+let _thm = null; try { _thm = localStorage.getItem('imagehost_theme'); } catch(e) {}
+if (_thm !== 'dark') { document.body.classList.add('theme-light'); document.getElementById('themeToggleBtn').textContent = '☀️'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+// ====== 图标 ======
+function iconOf(name) {
+  const ext = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
+  if (['png','jpg','jpeg','gif','webp','svg','bmp'].includes(ext)) return '🖼️';
+  if (['mp4','webm','mov','avi','mkv'].includes(ext)) return '🎬';
+  if (['mp3','wav','ogg','flac','m4a'].includes(ext)) return '🎵';
+  if (ext === 'pdf') return '📕';
+  if (['zip','rar','7z','tar','gz'].includes(ext)) return '🗜️';
+  if (['txt','md','log','json','xml','yml','yaml','ini','cfg','conf'].includes(ext)) return '📄';
+  if (['java','js','ts','py','php','html','css','c','cpp','h','sh','bat','gradle','toml'].includes(ext)) return '📜';
+  if (['jar','class'].includes(ext)) return '☕';
+  if (['doc','docx'].includes(ext)) return '📘';
+  if (['xls','xlsx','csv'].includes(ext)) return '📊';
+  if (['ppt','pptx'].includes(ext)) return '📙';
+  if (['exe','msi','apk','bat','cmd'].includes(ext)) return '⚙️';
+  return '📦';
+}
+
+// ====== 加载 ======
+async function loadUsage() {
+  try {
+    const d = await api('/file-library/usage');
+    const pct = Math.min(100, d.quota ? d.used / d.quota * 100 : 0);
+    document.getElementById('usageText').textContent = '已用 ' + formatBytes(d.used) + ' / ' + formatBytes(d.quota);
+    document.getElementById('usageFill').style.width = pct + '%';
+  } catch(e) {}
+}
+async function loadList() {
+  try {
+    const sv = document.getElementById('sortSel').value.split('-');
+    const q = document.getElementById('searchInput').value.trim();
+    let url = '/file-library/list?path=' + encodeURIComponent(curPath) + '&sort=' + sv[0] + '&order=' + sv[1] + '&_=' + Date.now();
+    if (q) url += '&q=' + encodeURIComponent(q);
+    const d = await Promise.race([
+      api(url),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('请求超时，请检查网络后下拉重试')), 20000))
+    ]);
+    items = d;
+    selected.clear();
+    renderBreadcrumb();
+    renderList();
+    loadUsage();
+  } catch(e) { toast(e.message === 'unauthorized' ? '请重新登录' : (e.error || '加载失败'), 'error'); }
+}
+function renderBreadcrumb() {
+  const el = document.getElementById('breadcrumb');
+  let html = '<a onclick="navTo(\'\')">🏠 根目录</a>';
+  let acc = '';
+  for (const seg of curPath.split('/').filter(Boolean)) {
+    acc += (acc ? '/' : '') + seg;
+    html += '<span class="sep">›</span><a onclick="navTo(\'' + esc(acc) + '\')">' + esc(seg) + '</a>';
+  }
+  el.innerHTML = html;
+}
+function navTo(p) {
+  curPath = String(p == null ? '' : p).replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  // 切换目录时清空搜索词，避免停留在搜索模式导致目录看起来是空的
+  const si = document.getElementById('searchInput');
+  if (si && si.value) si.value = '';
+  // 立即显示加载态
+  document.getElementById('fileList').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-secondary)">⏳ 加载中...</div>';
+  document.getElementById('fileList').style.display = 'block';
+  document.getElementById('emptyState').style.display = 'none';
+  loadList();
+}
+function logoHome() {
+  if (curPath) { navTo(''); }
+  else { location.reload(); }
+}
+function renderList() {
+  const list = document.getElementById('fileList');
+  const empty = document.getElementById('emptyState');
+  const folders = items.folders || [], files = items.files || [];
+  const total = folders.length + files.length;
+  if (!total) {
+    list.style.display = 'none';
+    empty.style.display = 'flex';
+    updateBatchBar();
+    return;
+  }
+  list.style.display = 'block';
+  empty.style.display = 'none';
+  const actW = isAdmin ? 'width:150px' : 'width:100px';
+  let html = '<div class="frow head">' + (isAdmin ? '<input type="checkbox" id="checkAll" onchange="toggleAll(this.checked)">' : '') + '<span style="flex:1">名称</span><span class="cell-size">大小</span><span class="cell-time">修改时间</span><span style="' + actW + ';text-align:right">操作</span></div>';
+  for (const f of folders) {
+    html += '<div class="frow">'
+      + (isAdmin ? '<input type="checkbox" data-n="' + esc(f) + '" onchange="updateSelection()" data-kind="folder">' : '')
+      + '<div class="cell-name" onclick="navTo(\'' + esc(joinPath(f)) + '\')"><span class="ficon">📁</span><span class="fname">' + esc(f) + '</span></div>'
+      + '<span class="cell-size">—</span><span class="cell-time">—</span>'
+      + '<div class="row-actions">'
+        + (isAdmin ? '<button onclick="showShareModal(\'' + esc(f) + '\')" title="分享">🔗</button><button onclick="showRenameModal(\'' + esc(f) + '\')">重命名</button><button class="del" onclick="deleteOne(\'' + esc(f) + '\')">删除</button>' : '<button onclick="downloadZip()" style="font-size:11px">打包</button>')
+      + '</div></div>';
+  }
+  for (const f of files) {
+    const tgBadge = f.tg ? ' <span style="font-size:11px;color:#8899ff" title="TG 云储存">☁</span>' : '';
+    const folderTag = f.folder ? ' <span style="font-size:11px;color:#666" title="' + esc(f.folder) + '">📂' + esc(f.folder) + '</span>' : '';
+    const thumbUrl = f.thumbUrl || '';
+    const previewClick = thumbUrl
+      ? 'onclick="openPreview(\'' + esc(f.name) + '\',\'' + esc(thumbUrl) + '\')"'
+      : 'onclick="openPreview(\'' + esc(f.name) + '\')"';
+    html += '<div class="frow">'
+      + (isAdmin ? '<input type="checkbox" data-n="' + esc(f.name) + '" onchange="updateSelection()" data-kind="file">' : '')
+      + '<div class="cell-name" ' + previewClick + '><span class="ficon">' + iconOf(f.name) + '</span><span class="fname">' + esc(f.name) + '</span>' + tgBadge + folderTag + '</div>'
+      + '<span class="cell-size">' + formatBytes(f.size) + '</span><span class="cell-time">' + fmtTime(f.mtime) + '</span>'
+      + '<div class="row-actions">'
+        + '<button ' + previewClick + '>预览</button>'
+        + '<button onclick="downloadOne(\'' + esc(f.name) + '\',\'' + esc(f.folder || '') + '\')">下载</button>'
+        + (isAdmin ? '<button onclick="showRenameModal(\'' + esc(f.name) + '\',\'' + esc(f.folder || '') + '\')">重命名</button><button class="del" onclick="deleteOne(\'' + esc(f.name) + '\',\'' + esc(f.folder || '') + '\')">删除</button>' : '')
+      + '</div></div>';
+  }
+  list.innerHTML = html;
+  updateBatchBar();
+}
+function joinPath(name) { return curPath ? curPath + '/' + name : name; }
+
+// ====== 选择/批量 ======
+function updateSelection() {
+  selected.clear();
+  document.querySelectorAll('#fileList input[type=checkbox][data-n]:checked').forEach(cb => selected.add(cb.dataset.n));
+  updateBatchBar();
+}
+function toggleAll(on) {
+  document.querySelectorAll('#fileList input[type=checkbox][data-n]').forEach(cb => cb.checked = on);
+  updateSelection();
+}
+function clearSelection() {
+  document.querySelectorAll('#fileList input[type=checkbox]').forEach(cb => cb.checked = false);
+  updateSelection();
+}
+function updateBatchBar() {
+  const bar = document.getElementById('batchBar');
+  if (!isAdmin) { bar.style.display = 'none'; return; }
+  bar.style.display = selected.size ? 'flex' : 'none';
+  document.getElementById('selCount').textContent = selected.size;
+}
+
+// ====== 操作 ======
+function showMkdirModal() { document.getElementById('mkdirName').value = ''; document.getElementById('mkdirModal').style.display = 'flex'; document.getElementById('mkdirName').focus(); }
+document.getElementById('mkdirName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doMkdir(); } });
+async function doMkdir() {
+  const name = document.getElementById('mkdirName').value.trim();
+  if (!name) return;
+  try {
+    const d = await api('/file-library/mkdir', {method:'POST', body: JSON.stringify({path: curPath, name})});
+    if (d && d.error) { toast(d.error, 'error'); return; }
+    closeModal('mkdirModal'); toast('已创建');
+    // 清空搜索词确保新文件夹一定出现在列表中
+    const si = document.getElementById('searchInput');
+    if (si && si.value) si.value = '';
+    loadList();
+  }
+  catch(e) { toast(e.error || '创建失败', 'error'); }
+}
+function showRenameModal(oldName, folder) {
+  renameOld = oldName;
+  renamePath = folder || curPath;
+  document.getElementById('renameInput').value = oldName;
+  document.getElementById('renameModal').style.display = 'flex';
+  document.getElementById('renameInput').focus();
+}
+async function doRename() {
+  const nn = document.getElementById('renameInput').value.trim();
+  if (!nn || nn === renameOld) { closeModal('renameModal'); return; }
+  try { await api('/file-library/rename', {method:'POST', body: JSON.stringify({path: renamePath, old: renameOld, new: nn})}); closeModal('renameModal'); toast('已重命名'); loadList(); }
+  catch(e) { toast(e.error || '失败', 'error'); }
+}
+async function deleteOne(name, folder) {
+  if (!confirm('确定删除「' + name + '」吗？')) return;
+  const path = folder || curPath;
+  try {
+    const d = await api('/file-library/delete', {method:'POST', body: JSON.stringify({path: path, paths: [name]})});
+    if (d && d.error) { toast(d.error, 'error'); return; }
+    toast('已删除'); selected.clear(); loadList();
+  }
+  catch(e) { toast(e.error || '删除失败', 'error'); }
+}
+async function deleteSelected() {
+  if (!confirm('确定删除选中的 ' + selected.size + ' 项吗？')) return;
+  const paths = [...selected];
+  try {
+    const d = await api('/file-library/delete', {method:'POST', body: JSON.stringify({path: curPath, paths})});
+    if (d && d.error) { toast(d.error, 'error'); return; }
+    toast('已删除 ' + (d.deleted || 0) + ' 个文件'); selected.clear(); loadList();
+  }
+  catch(e) { toast(e.error || '删除失败', 'error'); }
+}
+async function showMoveModal() {
+  if (!selected.size) return;
+  try {
+    const d = await api('/file-library/folders');
+    const sel = document.getElementById('moveSelect');
+    sel.innerHTML = '<option value="">根目录</option>' + d.folders
+      .filter(f => f !== curPath)
+      .map(f => '<option value="' + esc(f) + '">' + esc(f) + '</option>').join('');
+    document.getElementById('moveModal').style.display = 'flex';
+  } catch(e) { toast('加载文件夹失败', 'error'); }
+}
+async function doMove() {
+  const target = document.getElementById('moveSelect').value;
+  try { const d = await api('/file-library/move', {method:'POST', body: JSON.stringify({path: curPath, paths: [...selected], target})}); closeModal('moveModal'); toast('已移动 ' + (d.moved || 0) + ' 项'); loadList(); }
+  catch(e) { toast(e.error || '移动失败', 'error'); }
+}
+function findItem(name) { return (items.files || []).find(f => f.name === name) || null; }
+
+// ====== 分享 ======let shareFolderPath = '';
+function showShareModal(folder) {
+  shareFolderPath = joinPath(folder);
+  document.getElementById('shareName').value = folder;
+  document.getElementById('sharePwd').value = '';
+  document.getElementById('shareExpire').value = '7';
+  document.getElementById('shareResult').style.display = 'none';
+  document.getElementById('shareModal').style.display = 'flex';
+}
+async function doShare() {
+  const name = document.getElementById('shareName').value.trim();
+  const pwd = document.getElementById('sharePwd').value.trim() || null;
+  const expireDays = parseInt(document.getElementById('shareExpire').value) || 0;
+  try {
+    const d = await api('/file-library/share/create', {method:'POST', body: JSON.stringify({path: shareFolderPath, name, password: pwd, expireDays})});
+    if (d.url) {
+      document.getElementById('shareLink').value = d.url;
+      document.getElementById('shareResult').style.display = 'block';
+      toast('分享链接已生成');
+    } else {
+      toast(d.error || '生成失败', 'error');
+    }
+  } catch(e) { toast(e.error || '生成失败', 'error'); }
+}
+function copyShareLink() {
+  const input = document.getElementById('shareLink');
+  const text = input.value;
+  if (!text) { toast('没有可复制的链接', 'error'); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast('已复制'), () => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text) {
+  input = document.createElement('textarea');
+  input.value = text;
+  input.style.position = 'fixed';
+  input.style.left = '-9999px';
+  document.body.appendChild(input);
+  input.select();
+  try { document.execCommand('copy'); toast('已复制'); } catch(e) { toast('复制失败', 'error'); }
+  document.body.removeChild(input);
+}
+
+function downloadOne(name, folder) {
+  const it = findItem(name);
+  const path = folder || curPath;
+  if (it && it.url && it.size > SEG_WIN) { segDownload(it, name); return; }
+  const a = document.createElement('a');
+  a.href = (it && it.url) ? it.url : API + '/file-library/download?path=' + encodeURIComponent(path) + '&name=' + encodeURIComponent(name) + '&t=' + TOKEN;
+  a.download = name;
+  if ((it && it.url)) a.target = '_blank';
+  a.click();
+}
+// ====== 分段下载：直连 Worker 发 Range 请求，浏览器内存拼装，零服务器带宽 ======
+const SEG_WIN = 64 * 1024 * 1024;
+async function fetchRange(url, pos, end, tries) {
+  const maxT = tries || 4;
+  for (let t = 1; t <= maxT; t++) {
+    try {
+      const r = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'seg=' + pos, { headers: { Range: 'bytes=' + pos + '-' + end } });
+      if (!r.ok && r.status !== 206) throw new Error('HTTP ' + r.status);
+      const b = new Uint8Array(await r.arrayBuffer());
+      if (b.length !== end - pos + 1) throw new Error('数据不完整(' + formatBytes(b.length) + '/' + formatBytes(end - pos + 1) + ')');
+      return b;
+    } catch (e) {
+      if (t >= maxT) throw e;
+      await sleep(800 * t);
+    }
+  }
+}
+async function segDownload(it, name) {
+  const total = it.size, wins = Math.ceil(total / SEG_WIN);
+  let writer = null; const parts = [];
+  showUpProgress('⬇ 分段下载：' + name, total);
+  try {
+    if (window.showSaveFilePicker) {
+      let h;
+      try { h = await window.showSaveFilePicker({ suggestedName: name }); }
+      catch (e) { hideUpProgress(); if (e && e.name === 'AbortError') return; throw e; }
+      writer = await h.createWritable();
+    }
+    for (let i = 0; i < wins; i++) {
+      const pos = i * SEG_WIN, end = Math.min(pos + SEG_WIN, total) - 1;
+      setUpLabel('⬇ 分段下载：' + name + '（第' + (i + 1) + '/' + wins + '段）');
+      let buf = await fetchRange(it.url, pos, end);
+      if (writer) await writer.write(buf); else parts.push(buf);
+      buf = null;
+      setUpBar(Math.min(pos + SEG_WIN, total), total);
+    }
+    if (writer) await writer.close();
+    else {
+      const blob = new Blob(parts, { type: 'application/octet-stream' });
+      parts.length = 0;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
+    hideUpProgress();
+    toast('✅ 下载完成：' + name);
+  } catch (e) {
+    parts.length = 0;
+    if (writer) { try { await writer.abort(); } catch (_) {} }
+    hideUpProgress();
+    toast('下载失败：' + (e.message || e), 'error');
+  }
+}
+// ====== 浏览器端 ZIP 打包（TG 文件直连 Worker，零服务器带宽）======
+const CRC_TABLE = new Uint32Array(256);
+for (let i = 0; i < 256; i++) { let c = i; for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); CRC_TABLE[i] = c; }
+function crc32(buf) { let crc = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) crc = CRC_TABLE[(crc ^ buf[i]) & 0xFF] ^ (crc >>> 8); return (crc ^ 0xFFFFFFFF) >>> 0; }
+function zipStr(s) { return new TextEncoder().encode(s); }
+async function downloadZip() {
+  const names = [...selected].filter(n => (items.files || []).some(f => f.name === n));
+  if (!names.length) { toast('请选择文件（文件夹不支持打包）', 'error'); return; }
+  toast('正在打包（直连云储存）...');
+  try {
+    const parts = []; const cd = []; let offset = 0;
+    for (const name of names) {
+      const it = findItem(name);
+      const fileUrl = (it && it.url) ? it.url : API + '/file-library/download?path=' + encodeURIComponent(curPath) + '&name=' + encodeURIComponent(name) + '&t=' + TOKEN;
+      let data;
+      if (it && it.url && it.size > SEG_WIN) {
+        data = new Uint8Array(it.size);
+        const w2 = Math.ceil(it.size / SEG_WIN);
+        for (let i = 0; i < w2; i++) { const p = i * SEG_WIN; data.set(await fetchRange(fileUrl, p, Math.min(p + SEG_WIN, it.size) - 1), p); }
+      } else {
+        const res = await fetch(fileUrl); if (!res.ok) throw new Error(name + ' 下载失败');
+        data = new Uint8Array(await res.blob().then(b => b.arrayBuffer()));
+      }
+      const nb = zipStr(name), crc = crc32(data);
+      // Local file header
+      const lh = new Uint8Array(30 + nb.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true);
+      lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nb.length, true); lh.set(nb, 30);
+      // Central directory entry
+      const ce = new Uint8Array(46 + nb.length);
+      const cv = new DataView(ce.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true); ce.set(nb, 46);
+      parts.push(lh, data); cd.push(ce); offset += lh.length + data.length;
+    }
+    const cdOffset = offset; let cdSize = 0;
+    for (const c of cd) { parts.push(c); cdSize += c.length; }
+    const eocd = new Uint8Array(22); const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, names.length, true); ev.setUint16(10, names.length, true);
+    ev.setUint32(12, cdSize, true); ev.setUint32(16, cdOffset, true); parts.push(eocd);
+    const totalLen = parts.reduce((s, p) => s + p.length, 0);
+    const zip = new Uint8Array(totalLen); let pos = 0;
+    for (const p of parts) { zip.set(p, pos); pos += p.length; }
+    const blob = new Blob([zip], { type: 'application/zip' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'library_' + Date.now() + '.zip'; a.click(); URL.revokeObjectURL(a.href);
+    toast('打包完成');
+  } catch(e) { toast(e.message || '打包失败', 'error'); }
+}
+
+// ====== 预览 ======
+function openPreview(name) {
+  const ext = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
+  const it = findItem(name);
+  const base = (it && it.url) ? it.url : API + '/file-library/raw?path=' + encodeURIComponent(curPath) + '&name=' + encodeURIComponent(name) + '&t=' + TOKEN;
+  const area = document.getElementById('previewArea');
+  document.getElementById('pvName').textContent = name;
+  document.getElementById('pvDownload').onclick = () => downloadOne(name);
+  if (['png','jpg','jpeg','gif','webp','svg','bmp'].includes(ext)) area.innerHTML = '<img src="' + esc(base) + '">';
+  else if (['mp4','webm','mov'].includes(ext)) area.innerHTML = '<video src="' + esc(base) + '" controls autoplay></video>';
+  else if (['mp3','wav','ogg','flac','m4a'].includes(ext)) area.innerHTML = '<audio src="' + esc(base) + '" controls autoplay></audio>';
+  else if (ext === 'pdf') area.innerHTML = '<iframe src="' + esc(base) + '"></iframe>';
+  else if (['txt','md','log','json','xml','yml','yaml','ini','cfg','conf','java','js','ts','py','php','html','css','c','cpp','h','sh','bat','gradle','toml'].includes(ext)) {
+    area.innerHTML = '<pre>加载中...</pre>';
+    fetch(base).then(r => r.text()).then(t => { area.innerHTML = '<pre>' + esc(t.length > 200000 ? t.substring(0, 200000) + '\n...（过大截断）' : t) + '</pre>'; });
+  } else { toast('该类型不支持预览，请下载查看'); return; }
+  document.getElementById('previewModal').style.display = 'flex';
+}
+function closePreview() {
+  document.getElementById('previewModal').style.display = 'none';
+  document.getElementById('previewArea').innerHTML = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePreview(); closeModal('mkdirModal'); closeModal('renameModal'); closeModal('moveModal'); } });
+
+// ====== 上传 ======
+document.getElementById('fileInput').addEventListener('change', e => { if (e.target.files.length) uploadFiles([...e.target.files]); e.target.value = ''; });
+let fileTgInfo = null;
+async function loadFileTgInfo() {
+  try { fileTgInfo = await api('/file-library/tg-info'); } catch(e) { fileTgInfo = {enabled:false}; }
+}
+function setUpLabel(t) { document.getElementById('upProgLabel').textContent = t; }
+function setUpBar(loaded, total) {
+  const pct = total > 0 ? Math.min(100, Math.round(loaded / total * 100)) : 0;
+  document.getElementById('upProgBar').style.width = pct + '%';
+  document.getElementById('upProgText').textContent = formatBytes(loaded) + ' / ' + formatBytes(total) + ' (' + pct + '%)';
+}
+function showUpProgress(label, total) {
+  const el = document.getElementById('upProgress');
+  el.style.display = 'block';
+  setUpLabel(label);
+  setUpBar(0, total);
+}
+function hideUpProgress() { document.getElementById('upProgress').style.display = 'none'; }
+function setUploadProgress(t) { if (t == null) hideUpProgress(); else setUpLabel(t); }
+const CHUNK_SIZE = 19.5 * 1024 * 1024;      // 19.5MB 分片（TG 下载接口上限 20MB，留余量）
+const CHUNK_THRESHOLD = 20 * 1024 * 1024;
+const MAX_TG_FILE = 900 * 1024 * 1024;      // 单文件上限：免费版 Worker 每请求 50 子请求，48 片 × 19.5MB ≈ 936MB
+function uploadToWorker(blob, name, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', fileTgInfo.workerUrl.replace(/\/$/, '') + '/upload', true);
+    xhr.setRequestHeader('X-Store-Key', fileTgInfo.storeKey);
+    xhr.upload.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(e.loaded, e.total); };
+    xhr.onload = () => { try { const d = JSON.parse(xhr.responseText); if (xhr.status === 200 && d.ok) resolve(d); else reject(new Error(d.error || 'HTTP ' + xhr.status)); } catch(err) { reject(new Error('响应解析失败')); } };
+    xhr.onerror = () => reject(new Error('网络错误'));
+    const fd = new FormData(); fd.append('file', blob, name);
+    xhr.send(fd);
+  });
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+async function tgCleanup(msgIds) {
+  if (!fileTgInfo || !msgIds || !msgIds.length) return;
+  try {
+    const workerUrl = fileTgInfo.workerUrl.replace(/\/$/, '');
+    await fetch(workerUrl + '/del/cleanup?msgIds=' + msgIds.join(','), {
+      method: 'DELETE', headers: { 'X-Store-Key': fileTgInfo.storeKey }
+    });
+  } catch(e) {}
+}
+async function registerTg(payload) {
+  const d = await api('/file-library/register-tg', {method:'POST', body: JSON.stringify(payload)});
+  if (!d || d.error) throw new Error(d && d.error ? d.error : '登记失败');
+  return d;
+}
+async function tgUploadOne(f) {
+  const uploadedMsgIds = [];
+  try {
+    if (f.size <= CHUNK_THRESHOLD) {
+      showUpProgress('☁ 直传云储存: ' + f.name, f.size);
+      const up = await uploadToWorker(f, f.name, (l, t) => setUpBar(l, t));
+      if (up.message_id) uploadedMsgIds.push(up.message_id);
+      setUpLabel('☁ ' + f.name + ': 登记中...');
+      const d = await registerTg({
+        path: curPath, name: f.name, size: f.size,
+          fileId: up.file_id || up.fileId, filePath: up.file_path || up.filePath || null, messageId: up.message_id || up.messageId,
+          thumb_fid: up.thumb_fid || null, thumb_fp: up.thumb_fp || null
+      });
+      hideUpProgress();
+      return d;
+    }
+    // 大文件分片：19.5MB/片；片间隔自适应——上传本身耗时≥3s 则不再额外等待（TG 防洪泛 ≈20 条/分钟）
+    const total = Math.ceil(f.size / CHUNK_SIZE);
+    showUpProgress('☁ 直传云储存: ' + f.name + '（分片 1/' + total + '）', f.size);
+    let done = 0;
+    const chunks = [];
+    for (let i = 0; i < total; i++) {
+      setUpLabel('☁ 直传云储存: ' + f.name + '（分片 ' + (i + 1) + '/' + total + '）');
+      const blob = f.slice(i * CHUNK_SIZE, Math.min((i + 1) * CHUNK_SIZE, f.size));
+      const t0 = Date.now();
+      const up = await uploadToWorker(blob, f.name + '.part' + i, l => setUpBar(done + l, f.size));
+      done += blob.size;
+      setUpBar(done, f.size);
+      if (up.message_id) uploadedMsgIds.push(up.message_id);
+      chunks.push({fileId: up.file_id || up.fileId, filePath: up.file_path || up.filePath || null, messageId: up.message_id || up.messageId, size: blob.size});
+      if (i < total - 1) {
+        const remain = 3000 - (Date.now() - t0);
+        if (remain > 0) await sleep(remain);
+      }
+    }
+    setUpLabel('☁ ' + f.name + ': 登记中...');
+    const d = await registerTg({path: curPath, name: f.name, size: f.size, chunks});
+    hideUpProgress();
+    return d;
+  } catch(e) {
+    hideUpProgress();
+    if (uploadedMsgIds.length) { toast('正在清理云端残余...'); await tgCleanup(uploadedMsgIds); }
+    throw e;
+  }
+}
+async function uploadFiles(files) {
+  const useTg = fileTgInfo && fileTgInfo.enabled && fileTgInfo.workerUrl && fileTgInfo.storeKey;
+  if (useTg) {
+    const totalSize = files.reduce((s, f) => s + f.size, 0);
+    if (totalSize > MAX_TG_FILE) { toast('❌ 单次上传总大小 ' + formatBytes(totalSize) + '，超过900MB限制，请分批上传', 'error'); return; }
+  }
+  for (const f of files) {
+    try {
+      if (useTg && f.size > MAX_TG_FILE) { toast('❌ ' + f.name + ': 超过单文件900MB限制', 'error'); continue; }
+      if (useTg) {
+        const d = await tgUploadOne(f);
+        toast('✅ ' + (d.name || f.name) + ' (' + formatBytes(d.size || f.size) + ')');
+      } else {
+        const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+        const d = await api('/file-library/upload', {method:'POST', body: JSON.stringify({path: curPath, name: f.name, data: dataUrl})});
+        if (d && d.error) throw new Error(d.error);
+        toast('✅ ' + (d.name || f.name) + ' (' + formatBytes(d.size || f.size) + ')');
+      }
+    } catch(err) { setUploadProgress(null); toast('❌ ' + f.name + ': ' + (err.error || err.message || '上传失败'), 'error'); }
+  }
+  loadList();
+}
+
+// ====== 搜索 ======
+document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') loadList(); });
+
+// bfcache/会话恢复：从历史记录返回或系统还原页面时，重置回根目录并重新加载，
+// 避免残留的搜索词/目录导致列表空白
+window.addEventListener('pageshow', e => {
+  if (e.persisted) {
+    try {
+      curPath = '';
+      const si = document.getElementById('searchInput');
+      if (si) si.value = '';
+    } catch(err) {}
+    navTo('');
+  }
+});
+
+// ====== init ======
+(async function init() {
+  // 强制初始状态：根目录 + 清空搜索框
+  // （Edge 等浏览器恢复会话/bfcache 时会还原上次的表单值和路径，导致打开即处于旧搜索模式）
+  try {
+    curPath = '';
+    const si0 = document.getElementById('searchInput');
+    if (si0) si0.value = '';
+  } catch(e) {}
+  // 权限：非 admin 隐藏上传/新建/删除/重命名
+  if (!isAdmin) {
+    const ub = document.getElementById('uploadBtn'); if (ub) ub.style.display = 'none';
+    const mb = document.getElementById('mkdirBtn'); if (mb) mb.style.display = 'none';
+  } else {
+    const sb = document.getElementById('settingsBtn'); if (sb) sb.style.display = '';
+  }
+  // 加载 Logo 和标题（来自 landing 配置）
+  try {
+    const landing = await (await fetch(API + '/landing')).json();
+    const title = landing.fileLibraryTitle || '文件库';
+    document.getElementById('pageLogo').innerHTML = '<span class="logo-icon">📁</span> ' + esc(title);
+    document.title = landing.fileLibraryPageTitle || '星玥未眠 - 文件库';
+  } catch(e) {}
+  loadFileTgInfo();
+  loadList();
+})();
+</script>
+</body>
+</html>

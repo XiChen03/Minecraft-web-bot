@@ -1,0 +1,14 @@
+{
+    "xingyuebot.configuration.qqBotAppId": "QQ Bot AppID",
+    "xingyuebot.configuration.qqBotToken": "QQ Bot Token",
+    "xingyuebot.configuration.qqBotGroupIds": "Bound QQ Group IDs",
+    "xingyuebot.configuration.webPort": "Web Panel Port",
+    "xingyuebot.configuration.mcToQQFormat": "MC -> QQ Message Format",
+    "xingyuebot.configuration.qqToMCFormat": "QQ -> MC Message Format",
+    "xingyuebot.configuration.notifyPlayerJoin": "Notify QQ on Player Join",
+    "xingyuebot.configuration.notifyPlayerLeave": "Notify QQ on Player Leave",
+    "xingyuebot.configuration.notifyPlayerDeath": "Notify QQ on Player Death",
+    "xingyuebot.configuration.serverName": "Server Name",
+    "xingyuebot.configuration.commandPrefix": "QQ Command Prefix",
+    "xingyuebot.configuration.qqAdmins": "QQ Admins"
+}

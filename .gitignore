@@ -1,0 +1,40 @@
+# eclipse
+bin
+*.launch
+.settings
+.metadata
+.classpath
+.project
+
+# idea
+out
+*.ipr
+*.iws
+*.iml
+.idea
+
+# gradle
+build
+.gradle
+
+# other
+eclipse
+run
+
+# Files from Forge MDK
+forge*changelog.txt
+
+tg-storage/.env
+
+# runtime data & deploy output (contains tokens, keypairs, user data)
+standalone-dist/
+xingyueblog/
+
+# local tool state
+.reasonix/
+
+# crash dumps & debug leftovers
+hs_err_pid*
+replay_pid*
+*.mdmp
+build-errors*.txt

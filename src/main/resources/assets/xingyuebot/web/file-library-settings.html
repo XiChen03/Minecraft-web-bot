@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>文件库设置 - 星玥未眠</title>
+<style>
+:root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--gradient:linear-gradient(135deg,#667eea,#764ba2);--hover-bg:rgba(255,255,255,.05)}
+.theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#3a2a2a;--text-secondary:#7a6060;--text-muted:#b09898;--accent:#e080a0;--accent2:#d06080;--gradient:linear-gradient(135deg,#e080a0,#d06080);--hover-bg:rgba(224,128,160,.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);min-height:100vh;transition:background .3s,color .3s}
+a{cursor:pointer;color:inherit;text-decoration:none}
+.header{background:var(--bg-card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;transition:background .3s,border-color .3s}
+.header-inner{max-width:900px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px}
+.header h1{font-size:18px;font-weight:700;color:var(--text-primary);cursor:pointer}
+.header-nav{display:flex;gap:4px;align-items:center}
+.header-nav a{padding:8px 16px;border-radius:8px;font-size:14px;color:var(--text-secondary);transition:all .2s}
+.header-nav a:hover{color:var(--text-primary);background:var(--hover-bg)}
+.body{max-width:900px;margin:0 auto;padding:30px 20px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px;transition:background .3s,border-color .3s}
+.card h2{font-size:16px;color:var(--text-secondary);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:13px;color:var(--text-secondary);margin-bottom:4px}
+.form-group input{width:100%;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:14px;outline:none;font-family:inherit;transition:background .3s,border-color .3s,color .3s}
+.form-group input:focus{border-color:var(--accent)}
+.btn{border:none;border-radius:8px;padding:9px 20px;font-size:13px;font-weight:600;transition:all .2s;cursor:pointer;font-family:inherit}
+.btn-primary{background:var(--gradient);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text-secondary)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.save-bar{position:sticky;bottom:0;background:var(--bg-card);border-top:1px solid var(--border);padding:16px 20px;display:flex;justify-content:center;gap:12px;transition:background .3s,border-color .3s}
+.info-note{font-size:12px;color:var(--text-muted);margin-top:4px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:8px;font-size:14px;z-index:9999;color:#fff;background:#4caf50;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+@media(max-width:768px){.header-inner{padding:0 12px}.header h1{font-size:15px}.body{padding:16px 12px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <h1 style="cursor:pointer" onclick="location.href='/files'">⚙️ 文件库设置</h1>
+    <div class="header-nav">
+      <button class="btn btn-outline" style="font-size:12px;padding:4px 10px" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
+      <a onclick="location.href='/files'">返回文件库</a>
+    </div>
+  </div>
+</div>
+<div class="body">
+  <div class="card">
+    <h2>🎨 文件库 Logo 设置</h2>
+    <div class="form-group"><label>主页用户菜单文件库按钮名称</label><input id="cfgBtnLabel" placeholder="📁 文件库"></div>
+    <div class="form-group"><label>文件库左上角 Logo</label><input id="cfgTitle" placeholder="文件库"></div>
+    <div class="form-group"><label>网页标签（浏览器标签页标题）</label><input id="cfgPageTitle" placeholder="星玥未眠 - 文件库"></div>
+    <div class="info-note">修改后点击下方「保存」生效</div>
+  </div>
+  <div class="card">
+    <h2>💾 文件库配额</h2>
+    <div class="form-group"><label>文件库总容量</label><input id="cfgQuota" placeholder="10GB"></div>
+    <div class="info-note">支持单位：B / KB / MB / GB（如 512MB、10GB）。当前已用：<span id="cfgUsed">计算中...</span></div>
+  </div>
+</div>
+
+<div class="save-bar">
+  <button class="btn btn-primary" onclick="saveAll()">💾 保存</button>
+</div>
+
+<div class="toast" id="toast" style="display:none"></div>
+
+<script>
+const API = '/api';
+const TOKEN = localStorage.getItem('xingyue_token') || '';
+let _landingData = {};
+
+if (localStorage.getItem('imagehost_theme') !== 'dark') { document.body.classList.add('theme-light'); document.getElementById('themeToggleBtn').textContent = '☀️'; }
+function toggleTheme() { const l = document.body.classList.toggle('theme-light'); localStorage.setItem('imagehost_theme', l ? 'light' : 'dark'); document.getElementById('themeToggleBtn').textContent = l ? '☀️' : '🌙'; }
+
+(function() {
+  if (!TOKEN) { location.href = '/'; return; }
+  try {
+    const u = JSON.parse(localStorage.getItem('xingyue_user') || '{}');
+    if (u.role !== 'admin') { toast('无权限'); setTimeout(() => location.href = '/files', 1200); }
+  } catch(e) { location.href = '/files'; }
+})();
+
+function headers() { return {'Content-Type': 'application/json', 'X-Auth-Token': TOKEN}; }
+function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block'; setTimeout(() => { el.style.display = 'none'; }, 2500); }
+function fmtBytes(n) { if (!n || n <= 0) return '0 B'; const u = ['B','KB','MB','GB','TB']; let i = 0; let v = n; while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; } return v.toFixed(i > 0 ? 1 : 0) + ' ' + u[i]; }
+
+async function loadData() {
+  try {
+    const landing = await (await fetch(API + '/landing')).json();
+    _landingData = landing;
+    document.getElementById('cfgTitle').value = landing.fileLibraryTitle || '';
+    document.getElementById('cfgBtnLabel').value = landing.fileLibraryBtnLabel || '';
+    document.getElementById('cfgPageTitle').value = landing.fileLibraryPageTitle || '';
+  } catch(e) {}
+  try {
+    const q = await (await fetch(API + '/image-host/quota', {headers: headers()})).json();
+    if (q && !q.error) {
+      document.getElementById('cfgQuota').value = fmtBytes(q.fileLibraryQuota || 0);
+      document.getElementById('cfgUsed').textContent = fmtBytes(q.fileLibraryUsed || 0);
+    }
+  } catch(e) {}
+}
+
+async function saveAll() {
+  _landingData.fileLibraryTitle = document.getElementById('cfgTitle').value.trim() || '文件库';
+  _landingData.fileLibraryBtnLabel = document.getElementById('cfgBtnLabel').value.trim() || '📁 文件库';
+  _landingData.fileLibraryPageTitle = document.getElementById('cfgPageTitle').value.trim() || '星玥未眠 - 文件库';
+  try {
+    await fetch(API + '/landing', {method:'PUT', headers: headers(), body: JSON.stringify(_landingData)});
+  } catch(e) {}
+  const quotaVal = document.getElementById('cfgQuota').value.trim();
+  if (quotaVal) {
+    try {
+      const q = await (await fetch(API + '/image-host/quota', {headers: headers()})).json();
+      q.fileLibraryQuota = quotaVal;
+      await fetch(API + '/image-host/quota', {method:'POST', headers: headers(), body: JSON.stringify(q)});
+    } catch(e) {}
+  }
+  toast('✅ 设置已保存');
+}
+
+loadData();
+</script>
+</body>
+</html>

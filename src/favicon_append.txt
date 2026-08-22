@@ -1,0 +1,8 @@
+  renderFloatingNav(window._landingHeaderButtons);
+  // Load favicon
+  if (c.favicon) {
+    document.querySelector('link[rel="icon"]').href = c.favicon;
+    var fp = document.getElementById('faviconPreview');
+    if (fp) fp.innerHTML = '<img src="' + c.favicon + '" style="width:48px;height:48px;border-radius:6px;display:block">';
+  }
+  // Apply theme - use live preview values if available, else saved config

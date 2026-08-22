@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>图床设置 - 星玥未眠</title>
+<style>
+/* Theme variables - sync with image hosting (independent key: imagehost_theme) */
+:root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--gradient:linear-gradient(135deg,#667eea,#764ba2);--hover-bg:rgba(255,255,255,.05);--tag-bg:#2a1a3e;--tag-border:#3a2a5e}
+.theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#3a2a2a;--text-secondary:#7a6060;--text-muted:#b09898;--accent:#e080a0;--accent2:#d06080;--gradient:linear-gradient(135deg,#e080a0,#d06080);--hover-bg:rgba(224,128,160,.08);--tag-bg:#f5e8ec;--tag-border:#f0d0d8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);min-height:100vh}
+a{cursor:pointer;color:inherit;text-decoration:none}
+.header{background:var(--bg-card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.header-inner{max-width:900px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px}
+.header h1{font-size:18px;font-weight:700;color:var(--text-primary);cursor:pointer}
+.header-nav{display:flex;gap:4px;align-items:center}
+.header-nav a{padding:8px 16px;border-radius:8px;font-size:14px;color:var(--text-secondary);transition:all .2s}
+.header-nav a:hover{color:var(--text-primary);background:var(--hover-bg)}
+.body{max-width:900px;margin:0 auto;padding:30px 20px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px}
+.card h2{font-size:16px;color:var(--text-secondary);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:13px;color:var(--text-secondary);margin-bottom:4px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:14px;outline:none;font-family:inherit}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent)}
+.checkbox-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px}
+.btn{border:none;border-radius:8px;padding:9px 20px;font-size:13px;font-weight:600;transition:all .2s;cursor:pointer;font-family:inherit}
+.btn-primary{background:var(--gradient);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text-secondary)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm{font-size:12px;padding:6px 14px}
+.save-bar{position:sticky;bottom:0;background:var(--bg-card);border-top:1px solid var(--border);padding:16px 20px;display:flex;justify-content:center;gap:12px}
+.action-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.result-msg{font-size:13px;margin-top:10px}
+.result-msg.ok{color:#4caf50}
+.result-msg.err{color:#f44336}
+.info-note{font-size:12px;color:var(--text-muted);margin-top:4px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:8px;font-size:14px;z-index:9999;color:#fff;background:#4caf50;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.toast.error{background:#f44336}
+@media(max-width:768px){
+  .header-inner{padding:0 12px}
+  .header h1{font-size:15px}
+  .header-nav a{padding:6px 10px;font-size:13px}
+  .body{padding:16px 12px}
+  .card{padding:16px}
+  .form-group input,.form-group textarea,.form-group select{font-size:13px;padding:8px 10px}
+  .save-bar{padding:12px;flex-wrap:wrap}
+  .btn{padding:8px 14px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <h1 style="cursor:pointer" onclick="location.href='/image-hosting'">⚙️ 图床设置</h1>
+    <div class="header-nav">
+      <button class="btn btn-outline" style="font-size:12px;padding:4px 10px" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
+      <a onclick="location.href='/image-hosting'">返回图床</a>
+    </div>
+  </div>
+</div>
+<div class="body">
+
+  <!-- 图床 Logo（仅 admin/blogadmin 可见） -->
+  <div class="card" id="logoCard">
+    <h2>🎨 图床 Logo 设置</h2>
+    <div class="form-group"><label>主页用户菜单图床按钮名称</label><input id="cfgImageHostBtnLabel" placeholder="🖼️ 图床"></div>
+    <div class="form-group"><label>图床左上角 Logo</label><input id="cfgImageHostTitle" placeholder="星玥未眠·图床"></div>
+    <div class="form-group"><label>网页标签（浏览器标签页标题）</label><input id="cfgImageHostPageTitle" placeholder="星玥未眠 - 图床"></div>
+    <div class="info-note">修改后点击下方「保存全部」生效，按钮名称显示在主页右上角用户菜单中，Logo 显示在图床页面左上角</div>
+  </div>
+
+  <!-- WebDAV 存储设置（仅 admin/blogadmin 可见） -->
+  <div class="card">
+    <h2>☁️ WebDAV 存储设置</h2>
+    <div class="checkbox-row">
+      <input type="checkbox" id="wdEnabled">
+      <label for="wdEnabled">启用 WebDAV 远程存储（图片保存到远程服务器，不占本机空间）</label>
+    </div>
+    <div class="form-group"><label>WebDAV 服务器地址</label><input id="wdUrl" placeholder="https://dav.jianguoyun.com/dav/"></div>
+    <div class="form-group"><label>用户名</label><input id="wdUsername" placeholder="账号/邮箱"></div>
+    <div class="form-group"><label>密码/应用密码</label><input id="wdPassword" type="password" placeholder="应用密码（非登录密码）"></div>
+    <div class="form-group"><label>图片存储目录</label><input id="wdImgDir" placeholder="imagehost"></div>
+    <div class="action-row">
+      <button class="btn btn-outline btn-sm" onclick="testWebDav()">🔗 测试连接</button>
+    </div>
+    <div class="result-msg" id="wdResult"></div>
+  </div>
+
+  <!-- 容量配置 -->
+  <div class="card">
+    <h2>📊 容量配置</h2>
+    <div class="form-group"><label>公开图床总容量（所有用户共享）</label><input id="qPublicTotal" placeholder="5GB"><div class="info-note">当前已用：<span id="qPublicUsed">0 B</span></div></div>
+<div class="form-group"><label>公开视频总容量（所有用户共享）</label><input id="qVideoTotal" placeholder="5GB"><div class="info-note">当前已用：<span id="qVideoUsed">0 B</span></div></div>
+    <div class="form-group"><label>user / blogadmin 组每人可用容量</label><input id="qUserQuota" placeholder="512MB"></div>
+    <div class="form-group"><label>admin 组每人可用容量</label><input id="qAdminQuota" placeholder="1GB"></div>
+    <div class="info-note">支持单位：B / KB / MB / GB（如 512MB、1GB、2G）</div>
+  </div>
+
+</div>
+<div class="save-bar">
+  <button class="btn btn-primary" onclick="saveAll()">💾 保存全部</button>
+  <button class="btn btn-outline" onclick="location.href='/image-hosting'">取消</button>
+</div>
+
+<script>
+const API = '/api';
+let TOKEN = localStorage.getItem('xingyue_token') || '';
+if (!TOKEN) { location.href = '/'; }
+
+function toast(msg, type) {
+  const t = document.createElement('div'); t.className = 'toast' + (type === 'error' ? ' error' : ''); t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+// 主题：独立于博客（imagehost_theme）
+(function() {
+  if (localStorage.getItem('imagehost_theme') === 'dark') {
+    document.getElementById('themeToggleBtn').textContent = '🌙';
+  } else {
+    document.body.classList.add('theme-light');
+    document.getElementById('themeToggleBtn').textContent = '☀️';
+  }
+})();
+function toggleTheme() { const l = document.body.classList.toggle('theme-light'); localStorage.setItem('imagehost_theme', l ? 'light' : 'dark'); document.getElementById('themeToggleBtn').textContent = l ? '☀️' : '🌙'; }
+
+// 权限检查：仅 admin/blogadmin 可进入，user 隐藏并跳回
+(function checkRole() {
+  try {
+    const stored = localStorage.getItem('xingyue_user');
+    if (stored) {
+      const u = JSON.parse(stored);
+      if (u.role !== 'admin' && u.role !== 'blogadmin') {
+        toast('无权限访问图床设置', 'error');
+        setTimeout(() => location.href = '/image-hosting', 1200);
+      }
+    } else {
+      location.href = '/image-hosting';
+    }
+  } catch(e) { location.href = '/image-hosting'; }
+})();
+
+function authHeaders() {
+  return {'Content-Type': 'application/json', 'X-Auth-Token': TOKEN};
+}
+
+async function loadData() {
+  // 加载图床 Logo 和按钮名称（来自 landing 配置）
+  try {
+    const landing = await (await fetch(API + '/landing')).json();
+    document.getElementById('cfgImageHostTitle').value = landing.imageHostTitle || '星玥未眠·图床';
+    document.getElementById('cfgImageHostBtnLabel').value = landing.imageHostBtnLabel || '🖼️ 图床';
+    document.getElementById('cfgImageHostPageTitle').value = landing.imageHostPageTitle || '';
+    window._landingData = landing;
+  } catch(e) {}
+  // 加载 WebDAV 配置
+  try {
+    const d = await (await fetch(API + '/image-host/webdav-config', {headers: authHeaders()})).json();
+    if (d) {
+      document.getElementById('wdEnabled').checked = !!d.enabled;
+      document.getElementById('wdUrl').value = d.url || '';
+      document.getElementById('wdUsername').value = d.username || '';
+      document.getElementById('wdPassword').value = d.password || '';
+      document.getElementById('wdImgDir').value = d.imgDir || 'imagehost';
+    }
+  } catch(e) {}
+  // 加载容量配置
+  try {
+    const q = await (await fetch(API + '/image-host/quota', {headers: authHeaders()})).json();
+    if (q) {
+      document.getElementById('qPublicTotal').value = formatQuotaInput(q.publicTotalLimit);
+      document.getElementById('qVideoTotal').value = formatQuotaInput(q.videoPublicTotalLimit);
+      document.getElementById('qUserQuota').value = formatQuotaInput(q.userQuota);
+      document.getElementById('qAdminQuota').value = formatQuotaInput(q.adminQuota);
+      document.getElementById('qPublicUsed').textContent = formatBytes(q.publicUsed || 0);
+      document.getElementById('qVideoUsed').textContent = formatBytes(q.videoPublicUsed || 0);
+    }
+  } catch(e) {}
+}
+
+function formatBytes(n) {
+  if (!n) return '0 B';
+  if (n < 1024) return n + ' B';
+  if (n < 1024*1024) return (n/1024).toFixed(1) + ' KB';
+  if (n < 1024*1024*1024) return (n/1024/1024).toFixed(1) + ' MB';
+  return (n/1024/1024/1024).toFixed(2) + ' GB';
+}
+function formatQuotaInput(n) {
+  if (!n) return '';
+  if (n >= 1024*1024*1024 && n % (1024*1024*1024) === 0) return (n / (1024*1024*1024)) + 'GB';
+  if (n >= 1024*1024 && n % (1024*1024) === 0) return (n / (1024*1024)) + 'MB';
+  if (n >= 1024 && n % 1024 === 0) return (n / 1024) + 'KB';
+  return String(n);
+}
+
+async function testWebDav() {
+  const res = document.getElementById('wdResult');
+  res.className = 'result-msg';
+  res.textContent = '⏳ 测试中...';
+  try {
+    const r = await fetch(API + '/image-host/test-webdav', {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({
+        url: document.getElementById('wdUrl').value.trim(),
+        username: document.getElementById('wdUsername').value.trim(),
+        password: document.getElementById('wdPassword').value.trim(),
+        imgDir: document.getElementById('wdImgDir').value.trim() || 'imagehost'
+      })
+    });
+    const d = await r.json();
+    if (d.ok) { res.className = 'result-msg ok'; res.textContent = '✅ ' + d.message; }
+    else { res.className = 'result-msg err'; res.textContent = '❌ ' + (d.error || '连接失败'); }
+  } catch(e) {
+    res.className = 'result-msg err';
+    res.textContent = '❌ 连接失败';
+  }
+}
+
+
+async function saveAll() {
+  // 保存图床 Logo 和按钮名称
+  const imageHostTitle = document.getElementById('cfgImageHostTitle').value.trim() || '星玥未眠·图床';
+  const imageHostBtnLabel = document.getElementById('cfgImageHostBtnLabel').value.trim() || '🖼️ 图床';
+  try {
+    const landing = window._landingData || {};
+    landing.imageHostTitle = imageHostTitle;
+    landing.imageHostBtnLabel = imageHostBtnLabel;
+    landing.imageHostPageTitle = document.getElementById('cfgImageHostPageTitle').value.trim() || '星玥未眠 - 图床';
+    await fetch(API + '/landing', {method:'PUT', headers: authHeaders(), body: JSON.stringify(landing)});
+  } catch(e) {}
+
+  // 保存 WebDAV 配置
+  const wdPayload = {
+    enabled: document.getElementById('wdEnabled').checked,
+    url: document.getElementById('wdUrl').value.trim(),
+    username: document.getElementById('wdUsername').value.trim(),
+    password: document.getElementById('wdPassword').value.trim(),
+    imgDir: document.getElementById('wdImgDir').value.trim() || 'imagehost'
+  };
+  try {
+    const r = await fetch(API + '/image-host/webdav-config', {method:'POST', headers: authHeaders(), body: JSON.stringify(wdPayload)});
+    const d = await r.json();
+    if (!d.ok) toast('WebDAV 配置保存失败', 'error');
+  } catch(e) { toast('WebDAV 配置保存失败', 'error'); }
+
+  // 保存容量配置
+  const qPayload = {
+    publicTotalLimit: document.getElementById('qPublicTotal').value.trim(),
+    videoPublicTotalLimit: document.getElementById('qVideoTotal').value.trim(),
+    userQuota: document.getElementById('qUserQuota').value.trim(),
+    adminQuota: document.getElementById('qAdminQuota').value.trim()
+  };
+  try {
+    const r = await fetch(API + '/image-host/quota', {method:'POST', headers: authHeaders(), body: JSON.stringify(qPayload)});
+    const d = await r.json();
+    if (!d.ok) toast('容量配置保存失败', 'error');
+  } catch(e) { toast('容量配置保存失败', 'error'); }
+
+  toast('✅ 全部设置已保存', 'success');
+}
+
+loadData();
+</script>
+</body>
+</html>
