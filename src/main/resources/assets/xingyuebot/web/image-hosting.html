@@ -108,6 +108,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)!important}
 .vm-close{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);font-size:16px;cursor:pointer;z-index:1100;line-height:1;display:flex;align-items:center;justify-content:center;transition:all .2s}
 .vm-close:hover{border-color:#f44336;color:#f44336}
 .vm-stage{position:relative}
+#vmMui{width:100%!important;height:auto!important;aspect-ratio:16/9!important;max-height:70vh;background:#000;border-radius:8px;overflow:hidden}
 
 /* Empty state */
 .empty-state{text-align:center;padding:60px 20px;color:var(--text-muted);font-size:14px}
@@ -1078,7 +1079,7 @@ async function initSettings() {
   <div class="vm-box">
     <button class="vm-close" onclick="closeVideoPlayer()" title="关闭 (Esc)">✕</button>
     <div class="vm-stage">
-      <div id="vmMui" style="width:100%;aspect-ratio:16/9;max-height:70vh;background:#000;border-radius:8px;overflow:hidden"></div>
+      <div id="vmMui"></div>
     </div>
     <div class="vm-info">
       <div style="min-width:0">
