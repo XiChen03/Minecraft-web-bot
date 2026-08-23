@@ -88,7 +88,6 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)!important}
 /* ===== 视频播放弹窗 ===== */
 .vm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px}
 .vm-box{position:relative;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;width:min(960px,100%);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.vm-box video{width:100%;max-height:70vh;background:#000;display:block}
 .vm-info{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
 .vm-title{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .vm-meta{font-size:11px;color:var(--text-secondary);margin-top:3px;white-space:nowrap}
@@ -100,7 +99,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)!important}
 .vm-actions button{padding:6px 14px;border-radius:8px;font-size:12px;border:1px solid var(--btn-outline-border);background:transparent;color:var(--text-primary);cursor:pointer}
 .vm-actions button:hover{border-color:var(--accent);color:var(--accent)}
 .vm-actions button.del:hover{border-color:#f44336;color:#f44336}
-.vm-close{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);font-size:16px;cursor:pointer;z-index:2;line-height:1;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.vm-close{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);font-size:16px;cursor:pointer;z-index:1100;line-height:1;display:flex;align-items:center;justify-content:center;transition:all .2s}
 .vm-close:hover{border-color:#f44336;color:#f44336}
 .vm-stage{position:relative}
 
@@ -570,6 +569,7 @@ function openVideoPlayer(id) {
     title: v.name,
     autoplay: true,
     height: '100%',
+    autoFit: false,
     objectFit: 'contain',
     plugins: [typeof MuiPlayerDesktopPlugin === 'function' ? new MuiPlayerDesktopPlugin({ leaveHiddenControls: false }) : null].filter(Boolean)
   };
