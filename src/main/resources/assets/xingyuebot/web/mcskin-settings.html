@@ -60,7 +60,8 @@ a{cursor:pointer;color:inherit;text-decoration:none}
 
 <div class="toast" id="toast" style="display:none"></div>
 
-<script>
+<script>function hasRole(role,name){return(' '+role+' ').indexOf(' '+name+' ')>-1}
+
 const API = '/api';
 const TOKEN = localStorage.getItem('xingyue_token') || '';
 let _landingData = {};
@@ -72,7 +73,7 @@ function toggleTheme() { const l = document.body.classList.toggle('theme-light')
   if (!TOKEN) { location.href = '/'; return; }
   try {
     const u = JSON.parse(localStorage.getItem('xingyue_user') || '{}');
-    if (u.role !== 'admin') { toast('无权限'); setTimeout(() => location.href = '/mcskin', 1200); }
+    if (!hasRole(u.role,'admin')) { toast('无权限'); setTimeout(() => location.href = '/mcskin', 1200); }
   } catch(e) { location.href = '/mcskin'; }
 })();
 

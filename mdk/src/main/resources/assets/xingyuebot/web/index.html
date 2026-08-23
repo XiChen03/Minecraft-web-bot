@@ -515,9 +515,11 @@ async function showMain(username, role) {
   if (!msgPollTimer) startMsgPoll();
 }
 
+function hasRole(role, name) { return (' ' + role + ' ').includes(' ' + name + ' '); }
+
 function renderUserMenu(username, role) {
   const items = document.getElementById('userDropdownItems');
-  if (role === 'admin') {
+  if (hasRole(role, 'admin')) {
     items.innerHTML = '<div class="dropdown-item" onclick="window.location.href=\'/blog\'">📝 博客</div><div class="dropdown-item" onclick="window.location.href=\'/image-hosting\'" id="imgHostMenuItem">' + (window._landingImageHostLabel || '🖼️ 图床') + '</div><div class="dropdown-item" onclick="window.location.href=\'/files\'">' + (window._landingFileLibraryLabel || '📁 文件库') + '</div><div class="dropdown-item" onclick="window.location.href=\'/mcskin\'">' + (window._landingMcskinLabel || '🎨 皮肤站') + '</div><div class="dropdown-item" onclick="showAdminPanel();closeUserDropdown()">🖥 控制台</div><div class="dropdown-item" onclick="showChangePassModal();closeUserDropdown()">🔑 修改密码</div><div class="dropdown-item danger" onclick="showDeleteAccountConfirm()">⚠️ 注销账号</div><div class="dropdown-item danger" onclick="doLogout()">🚪 退出登录</div>';
   } else {
     items.innerHTML = '<div class="dropdown-item" onclick="window.location.href=\'/blog\'">📝 博客</div><div class="dropdown-item" onclick="window.location.href=\'/image-hosting\'" id="imgHostMenuItem">' + (window._landingImageHostLabel || '🖼️ 图床') + '</div><div class="dropdown-item" onclick="window.location.href=\'/files\'">' + (window._landingFileLibraryLabel || '📁 文件库') + '</div><div class="dropdown-item" onclick="window.location.href=\'/mcskin\'">' + (window._landingMcskinLabel || '🎨 皮肤站') + '</div><div class="dropdown-item" onclick="showChangePassModal();closeUserDropdown()">🔑 修改密码</div><div class="dropdown-item danger" onclick="showDeleteAccountConfirm()">⚠️ 注销账号</div><div class="dropdown-item danger" onclick="doLogout()">🚪 退出登录</div>';
@@ -549,7 +551,7 @@ async function showAdminPanel() {
   if (stored) {
     try {
       const u = JSON.parse(stored);
-      if (u.role !== 'admin') { toast('仅管理员可访问控制台', 'error'); return; }
+      if (!hasRole(u.role, 'admin')) { toast('仅管理员可访问控制台', 'error'); return; }
     } catch(e) {}
   }
   // 后台面板已从首页分离，未加载时从服务器按需拉取（需管理员 token）
@@ -580,7 +582,7 @@ async function showAdminPanel() {
   if (stored) {
     try {
       const u = JSON.parse(stored);
-      if (u.role === 'admin') fetch('/api/landing').then(c => c.json()).then(c => { if (c.tabTitle) document.title = c.tabTitle; }).catch(() => {});
+      if (hasRole(u.role, 'admin')) fetch('/api/landing').then(c => c.json()).then(c => { if (c.tabTitle) document.title = c.tabTitle; }).catch(() => {});
     } catch(e) {}
   }
   if (!statusPollTimer) statusPollTimer = setInterval(fetchStatus, 5000);
@@ -3610,7 +3612,7 @@ function sendWebMsg() {
   let username = '网页用户';
   let role = 'user';
   if (stored) { try { const u = JSON.parse(stored); if (u.username) username = u.username; if (u.role) role = u.role; } catch(e) {} }
-  const isAdmin = role === 'admin';
+  const isAdmin = hasRole(role, 'admin');
   // 非管理员限制每日3次
   if (!isAdmin) {
     const today = new Date().toISOString().slice(0, 10);
@@ -3858,7 +3860,7 @@ if (_initialPath === '/admin') {
     api('/status').then(() => {
       const saved = localStorage.getItem('xingyue_user');
       const user = saved ? JSON.parse(saved) : {username: 'admin', role: 'admin'};
-      if (user.role === 'admin') { showAdminPanel(); return; }
+      if (hasRole(user.role, 'admin')) { showAdminPanel(); return; }
       showMain(user.username, user.role).catch(() => {});
     }).catch(() => { showLanding().catch(() => {}); });
   } else {
@@ -3894,7 +3896,7 @@ window.addEventListener('popstate', function(e) {
   if (location.pathname === '/admin') {
     const stored = localStorage.getItem('xingyue_user');
     if (stored) {
-      try { const u = JSON.parse(stored); if (u.role === 'admin') { showAdminPanel(); return; } } catch(e) {}
+      try { const u = JSON.parse(stored); if (hasRole(u.role, 'admin')) { showAdminPanel(); return; } } catch(e) {}
     }
     goToLanding();
   } else if (location.pathname === '/') {

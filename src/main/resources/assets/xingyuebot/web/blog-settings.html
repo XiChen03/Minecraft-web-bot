@@ -90,7 +90,8 @@ a{cursor:pointer;color:inherit;text-decoration:none}
   <button class="btn btn-outline" onclick="location.href='/blog'">取消</button>
 </div>
 
-<script>
+<script>function hasRole(role,name){return(' '+role+' ').indexOf(' '+name+' ')>-1}
+
 const API = '/api';
 let TOKEN = localStorage.getItem('xingyue_token') || '';
 if (!TOKEN) { location.href = '/'; }
@@ -114,7 +115,7 @@ function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.
     const stored = localStorage.getItem('xingyue_user');
     if (stored) {
       const u = JSON.parse(stored);
-      if (u.role !== 'admin') document.getElementById('brandingCard').style.display = 'none';
+      if (!hasRole(u.role,'admin')) document.getElementById('brandingCard').style.display = 'none';
     }
   } catch(e) {}
 })();

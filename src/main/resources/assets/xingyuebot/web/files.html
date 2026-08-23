@@ -233,7 +233,8 @@ input:focus,select:focus{border-color:var(--accent)!important}
   </div>
 </div>
 
-<script>
+<script>function hasRole(role,name){return(' '+role+' ').indexOf(' '+name+' ')>-1}
+
 const API = '/api';
 let TOKEN = '';
 try { TOKEN = localStorage.getItem('xingyue_token') || ''; } catch(e) {}
@@ -246,7 +247,7 @@ let currentUser = null;
 let isAdmin = false;
 
 try { currentUser = JSON.parse(localStorage.getItem('xingyue_user') || '{}'); } catch(e) {}
-isAdmin = currentUser && currentUser.role === 'admin';
+isAdmin = currentUser && hasRole(currentUser.role,'admin');
 
 if (!TOKEN) { location.href = '/'; }
 

@@ -261,7 +261,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)!important}
 </div>
 
 <!-- Bottom nav -->
-<script>
+<script>function hasRole(role,name){return(' '+role+' ').indexOf(' '+name+' ')>-1}
+
 // ====== Constants ======
 const API = '/api';
 let TOKEN = localStorage.getItem('xingyue_token') || '';
@@ -422,7 +423,7 @@ async function loadFolders() {
     const folders = d.folders || [];
     window._currentFolders = folders;
     const list = document.getElementById('folderList');
-    const isAdmin = currentUser.role === 'admin';
+    const isAdmin = hasRole(currentUser.role,'admin');
     let html = '<div class="folder-item' + (currentFolder === '' ? ' active' : '') + '" data-folder="" id="folderRoot" onclick="openFolder(\'\')">📁 未分类图片</div>';
     html += folders.map(f => {
       const canManage = isAdmin || f.owner === currentUser.username;
@@ -510,7 +511,7 @@ async function loadVideos(query, retries = 3) {
     gallery.classList.add('video-mode');
     currentVideos = videos;
     gallery.innerHTML = videos.map(v => {
-      const isAdmin = currentUser.role === 'admin';
+      const isAdmin = hasRole(currentUser.role,'admin');
       const canDelete = isAdmin || v.uploader === currentUser.username;
       const storageLabel = v.storage === 'tg' ? '<div style="padding:0 10px 4px;font-size:10px;color:#4caf50">☁️ 云储存</div>' : '<div style="padding:0 10px 4px;font-size:10px;color:var(--text-muted)">💾 本服</div>';
       return '<div class="img-card video-card" onclick="openVideoPlayer(\'' + v.id + '\')">'
@@ -543,7 +544,7 @@ function openVideoPlayer(id) {
   const v = currentVideos.find(x => x.id === id);
   if (!v) return;
   modalVideoId = id;
-  const isAdmin = currentUser.role === 'admin';
+  const isAdmin = hasRole(currentUser.role,'admin');
   const canDelete = isAdmin || v.uploader === currentUser.username;
   document.getElementById('vmTitle').textContent = v.name;
   const _metaBase = formatBytes(v.size) + ' · 👤 ' + v.uploader + ' · ' + (v.storage === 'tg' ? '☁️ 云储存' : '💾 本服') + ' · ' + (v.time || '');
@@ -956,7 +957,7 @@ async function loadImages() {
     gallery.style.display = 'grid';
     empty.style.display = 'none';
     gallery.innerHTML = images.map(img => {
-      const isAdmin = currentUser.role === 'admin';
+      const isAdmin = hasRole(currentUser.role,'admin');
       const isOwner = img.uploader === currentUser.username;
       const canDelete = isAdmin || isOwner;
       return '<div class="img-card">'
@@ -1050,7 +1051,7 @@ async function loadStats() {
 async function initSettings() {
   // 齿轮按钮仅 admin/blogadmin 可见
   const settingsBtn = document.getElementById('settingsBtn');
-  if (settingsBtn && (currentUser.role === 'admin' || currentUser.role === 'blogadmin')) {
+  if (settingsBtn && (hasRole(currentUser.role,'admin') || hasRole(currentUser.role,'blogadmin'))) {
     settingsBtn.style.display = 'inline-block';
   }
   // 加载图床 Logo（保留🖼️图标不染色，只替换文字）
