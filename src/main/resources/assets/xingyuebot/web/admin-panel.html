@@ -784,12 +784,14 @@
         </div>
         <div id="editBgCustomArea" style="display:none">
           <div class="form-group">
-            <label>背景图 URL（直链或随机图 API，启用后优先于上传的背景）</label>
-            <div class="color-row">
-              <input id="editBgUrl" placeholder="https://example.com/bg.jpg" style="flex:1;min-width:0" oninput="onBgUrlChange()">
-              <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#aaa;white-space:nowrap;cursor:pointer;flex-shrink:0"><input type="checkbox" id="editBgUrlEnabled" onchange="onBgUrlChange()"> 启用URL背景</label>
-            </div>
-            <div style="font-size:11px;color:#666;margin-top:4px">填入图片直链并勾选启用；取消勾选则使用上方上传的背景图</div>
+            <label>电脑端背景图 URL（直链或随机图 API，启用后优先于上传的背景）</label>
+            <input id="editBgUrl" placeholder="https://example.com/bg-desktop.jpg" style="width:100%" oninput="onBgUrlChange()">
+          </div>
+          <div class="form-group">
+            <label>手机端背景图 URL（留空则沿用电脑端的）</label>
+            <input id="editBgUrlM" placeholder="https://example.com/bg-mobile.jpg" style="width:100%" oninput="onBgUrlChange()">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#aaa;margin-top:8px;cursor:pointer"><input type="checkbox" id="editBgUrlEnabled" onchange="onBgUrlChange()"> 启用URL背景</label>
+            <div style="font-size:11px;color:#666;margin-top:4px">取消勾选则使用上方上传的背景图</div>
           </div>
         </div>
       </div>

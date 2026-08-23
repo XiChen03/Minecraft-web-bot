@@ -1048,6 +1048,8 @@ function applyLandingContent(c) {
   document.querySelectorAll('.landing-hidden').forEach(el => el.classList.remove('landing-hidden'));
   // Then apply visual customizations
   window._landingBackground = c.background || 'default';
+  window._landingBgImage = (c.bgUrlEnabled && c.bgUrl) ? c.bgUrl : null;
+  window._landingBgImageM = (c.bgUrlEnabled && c.bgUrlM) ? c.bgUrlM : null;
   applyBackground(c.background || 'default');
   window._motdEnabled = true;
   window._motdAddress = c.motdAddress || '';
@@ -1231,10 +1233,12 @@ function applyBackground(bg) {
   page.className = 'landing bg-' + bg;
   if (bg === 'custom') {
     const isMobile = window.matchMedia('(max-width: 768px)').matches;
-    const img = window._landingBgImage || '/api/bg-image';
-    const sep = img.indexOf('?') >= 0 ? '&' : '?';
-    const suffix = (isMobile ? 'type=mobile' : 'type=desktop');
-    page.style.background = 'url(' + img + sep + suffix + ') center/cover fixed';
+    const imgD = window._landingBgImage || '/api/bg-image';
+    const imgM = window._landingBgImageM || imgD;
+    const sepD = imgD.indexOf('?') >= 0 ? '&' : '?';
+    const sepM = imgM.indexOf('?') >= 0 ? '&' : '?';
+    const suffix = isMobile ? (imgM + sepM + 'type=mobile') : (imgD + sepD + 'type=desktop');
+    page.style.background = 'url(' + suffix + ') center/cover fixed';
   } else {
     page.style.background = '';
   }
@@ -1370,8 +1374,9 @@ async function loadLandingEditor() {
     renderHeaderBtnsEditor(c.headerButtons || []);
     const bg = c.background || 'default';
     document.getElementById('editBgTheme').value = bg;
-    document.getElementById('editBgUrl').value = c.bgUrl || '';
-    document.getElementById('editBgUrlEnabled').checked = !!c.bgUrlEnabled;
+  document.getElementById('editBgUrl').value = c.bgUrl || '';
+  document.getElementById('editBgUrlM').value = c.bgUrlM || '';
+  document.getElementById('editBgUrlEnabled').checked = !!c.bgUrlEnabled;
     onBgThemeChange();
     const t = c.theme || {};
     if (t.colorLogo) document.getElementById('editColorLogo').value = t.colorLogo;
@@ -1697,9 +1702,10 @@ function onBgThemeChange() {
 }
 function onBgUrlChange() {
   const url = document.getElementById('editBgUrl').value.trim();
+  const urlM = document.getElementById('editBgUrlM').value.trim();
   const enabled = document.getElementById('editBgUrlEnabled').checked;
-  if (enabled && url) { window._landingBgImage = url; }
-  else { window._landingBgImage = null; }
+  window._landingBgImage = enabled && url ? url : null;
+  window._landingBgImageM = enabled && urlM ? urlM : null;
   applyBackground(window._landingBackground || 'custom');
   updateBgPreview();
 }
@@ -1709,9 +1715,12 @@ function updateBgPreview() {
   if (!themeEl) return; // 后台面板未加载时无需预览
   const theme = themeEl.value;
   const isCustom = theme === 'custom';
-  const sep = window._landingBgImage && window._landingBgImage.indexOf('?') >= 0 ? '&' : '?';
-  const bgPreview = isCustom ? (window._landingBgImage || '/api/bg-image') + sep + 'type=desktop' : '';
-  const bgPreviewM = isCustom ? (window._landingBgImage || '/api/bg-image') + sep + 'type=mobile' : '';
+  const imgD = window._landingBgImage || '/api/bg-image';
+  const imgM = window._landingBgImageM || imgD;
+  const sepD = imgD.indexOf('?') >= 0 ? '&' : '?';
+  const sepM = imgM.indexOf('?') >= 0 ? '&' : '?';
+  const bgPreview = isCustom ? imgD + sepD + 'type=desktop' : '';
+  const bgPreviewM = isCustom ? imgM + sepM + 'type=mobile' : '';
   const d = document.getElementById('bgPreviewDesktop');
   const m = document.getElementById('bgPreviewMobile');
   if (d) {
@@ -2031,6 +2040,7 @@ async function saveLandingFromEditor() {
     howToJoinTitle: document.getElementById('editHowToJoinTitle').value,
     background: document.getElementById('editBgTheme').value,
     bgUrl: document.getElementById('editBgUrl').value.trim(),
+    bgUrlM: document.getElementById('editBgUrlM').value.trim(),
     bgUrlEnabled: document.getElementById('editBgUrlEnabled').checked,
     theme: {
       colorLogo: document.getElementById('editColorLogo').value,
