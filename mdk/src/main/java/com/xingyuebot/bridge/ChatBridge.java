@@ -352,7 +352,8 @@ public class ChatBridge {
                                 + "                   - 给予金币\n"
                                 + p + "扣钱 [id] [数量]\n"
                                 + "                   - 扣除金币\n" : "")
-                        + "消息前加" + p + "即可使用指令";
+                        + "消息前加" + p + "即可使用指令"
+                        + (Config.aiEnabled && Config.aiPrefix != null && !Config.aiPrefix.isEmpty() ? "\n§7消息前加 " + Config.aiPrefix + " 可触发 AI 对话" : "");
                 reply(groupOpenId, help);
             }
             case "list", "在线" -> {
