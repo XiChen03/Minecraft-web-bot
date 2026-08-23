@@ -92,17 +92,17 @@ body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-bod
 .guide-table code{color:var(--accent);background:var(--bg-body);padding:1px 6px;border-radius:4px;font-size:12px}
 .guide-section a{color:var(--accent)}
 /* 覆盖遗留硬编码颜色 - 后台页面 */
-[style*="background:#0f0f1a"]{background:var(--bg-body)!important}
+[style*="background:var(--bg-input)"]{background:var(--bg-body)!important}
 [style*="background:#0a0a14"]{background:var(--bg-body)!important}
 [style*="background:#1a1a2e"]{background:var(--bg-card)!important}
-[style*="background:#16162a"]{background:var(--bg-input)!important}
+[style*="background:var(--bg-input)"]{background:var(--bg-input)!important}
 [style*="color:#a0a0c0"]{color:var(--text-secondary)!important}
 [style*="color:#8888aa"]{color:var(--text-secondary)!important}
-[style*="color:#e0e0e0"]{color:var(--text-primary)!important}
+[style*="color:var(--text-primary)"]{color:var(--text-primary)!important}
 [style*="color:#667eea"][style*="font-weight:600"]{color:var(--accent)!important}
 [style*="color:#888"]{color:var(--text-muted)!important}
 [style*="color:#aaa"]{color:var(--text-muted)!important}
-[style*="border:1px solid #2a2a3e"]{border-color:var(--border)!important}
+[style*="border:1px solid var(--border)"]{border-color:var(--border)!important}
 [style*="border:2px solid #2a2a3e"]{border-color:var(--border)!important}
 [style*="color:#555"]{color:var(--text-muted)!important}
 [style*="color:#666"]{color:var(--text-muted)!important}
@@ -122,7 +122,7 @@ body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-bod
 .user-menu-trigger{display:flex;align-items:center;gap:6px;padding:6px 16px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;user-select:none;transition:all .2s}
 .user-menu-trigger:hover{opacity:.9}
 .user-menu-arrow{font-size:10px;transition:transform .2s}
-.user-dropdown{position:absolute;top:calc(100% + 6px);right:0;min-width:160px;background:#1a1a2e;border:1px solid #2a2a3e;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:400;display:none;overflow:hidden}
+.user-dropdown{position:absolute;top:calc(100% + 6px);right:0;min-width:160px;background:#1a1a2e;border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:400;display:none;overflow:hidden}
 .user-dropdown .dropdown-item{display:flex;align-items:center;gap:8px;padding:10px 16px;color:#ccc;font-size:13px;cursor:pointer;transition:all .15s}
 .user-dropdown .dropdown-item:hover{background:#2a2a3e;color:#fff}
 .user-dropdown .dropdown-item.danger{color:#f44336}
@@ -134,13 +134,13 @@ body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-bod
 .landing-hero .server-ip:hover{background:rgba(102,126,234,.25)}
 .landing-hero .server-ip .copy-hint{font-size:12px;color:#888;font-weight:400}
 .landing-section{padding:60px 40px;max-width:1100px;margin:0 auto}
-.landing-section h2{font-size:var(--font-section-title,28px);text-align:center;margin-bottom:40px;color:#e0e0e0}
+.landing-section h2{font-size:var(--font-section-title,28px);text-align:center;margin-bottom:40px;color:var(--text-primary)}
 .feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
-.feature-card{background:#1a1a2e;border:1px solid #2a2a3e;border-radius:16px;padding:32px;text-align:center;transition:all .3s}
+.feature-card{background:#1a1a2e;border:1px solid var(--border);border-radius:16px;padding:32px;text-align:center;transition:all .3s}
 .landing-hidden{display:none}
 .feature-card:hover{transform:translateY(-4px);border-color:#667eea;box-shadow:0 8px 32px rgba(102,126,234,.15)}
 .feature-card .icon{font-size:40px;margin-bottom:16px}
-.feature-card h3{font-size:var(--font-card-title,18px);color:#e0e0e0;margin-bottom:8px}
+.feature-card h3{font-size:var(--font-card-title,18px);color:var(--text-primary);margin-bottom:8px}
 .feature-card p{font-size:var(--font-card-desc,14px);color:#8888aa;line-height:1.6}
 .landing-footer{text-align:center;padding:40px;color:var(--text-footer);font-size:var(--font-footer,13px);border-top:1px solid #2a2a3e}
 .landing-section .section-title-wrap{text-align:center;margin-bottom:40px}.landing-section .section-title-wrap h2{display:inline-block;padding:8px 24px;background:var(--glass-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--glass-border);border-radius:12px;margin:0}
@@ -175,14 +175,14 @@ body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-bod
 .floating-btn-sm:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(0,0,0,.4)}
 .floating-panel{position:fixed;bottom:90px;right:90px;width:min(420px,calc(100vw - 40px));height:auto;max-height:min(520px,calc(100vh - 160px));background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;z-index:290;display:none;flex-direction:column;box-shadow:0 8px 40px rgba(0,0,0,.5);overflow:hidden;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .floating-panel .panel-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--card-border);background:var(--card-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.floating-panel .panel-header span{font-size:clamp(12px,2vw,16px);font-weight:600;color:#e0e0e0}
+.floating-panel .panel-header span{font-size:clamp(12px,2vw,16px);font-weight:600;color:var(--text-primary)}
 .floating-panel .panel-header button{background:none;color:#888;font-size:20px;cursor:pointer;padding:0 4px}
 .floating-panel .panel-header button:hover{color:#f44336}
 .floating-panel .msg-controls{padding:10px 12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #2a2a3e}
 .floating-panel .msg-controls .filter-group{display:flex;gap:3px}
-.floating-panel .msg-controls .filter-btn{padding:3px 10px;border:1px solid #2a2a3e;background:transparent;color:#888;border-radius:5px;cursor:pointer;font-size:clamp(9px,1.6vw,12px)}
+.floating-panel .msg-controls .filter-btn{padding:3px 10px;border:1px solid var(--border);background:transparent;color:#888;border-radius:5px;cursor:pointer;font-size:clamp(9px,1.6vw,12px)}
 .floating-panel .msg-controls .filter-btn.active{background:#667eea;color:#fff;border-color:#667eea}
-.floating-panel .msg-controls .search-input{flex:1;min-width:80px;padding:4px 8px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:5px;color:#e0e0e0;font-size:clamp(9px,1.6vw,12px);outline:none}
+.floating-panel .msg-controls .search-input{flex:1;min-width:80px;padding:4px 8px;background:var(--bg-input);border:1px solid var(--border);border-radius:5px;color:var(--text-primary);font-size:clamp(9px,1.6vw,12px);outline:none}
 .floating-panel .msg-log{flex:1;overflow-y:auto;background:var(--card-bg);font-size:clamp(10px,1.8vw,13px);font-family:Consolas,monospace;padding:4px}
 .floating-panel .msg-log .empty-state{text-align:center;padding:30px 0;color:#666;font-size:12px}
 .floating-panel .msg-log .msg-entry{border-bottom:1px solid var(--card-border);padding:4px 6px;display:flex;gap:6px;align-items:flex-start}
@@ -213,7 +213,7 @@ body{--glass-bg:rgba(255,255,255,.08);--glass-border:rgba(255,255,255,.12);--gla
 .landing.bg-ocean{--glass-bg:rgba(80,180,255,.1);--glass-border:rgba(80,180,255,.18);--glass-hover:rgba(80,180,255,.2);--tag-bg:rgba(80,180,255,.2);--tag-color:#6ab0ff;--tag-border:rgba(80,180,255,.3);--card-bg:rgba(0,20,40,.85);--card-border:rgba(80,180,255,.2)}
 .landing.bg-forest{--glass-bg:rgba(80,200,80,.1);--glass-border:rgba(80,200,80,.18);--glass-hover:rgba(80,200,80,.2);--tag-bg:rgba(80,200,80,.2);--tag-color:#6ae86a;--tag-border:rgba(80,200,80,.3);--card-bg:rgba(10,30,10,.85);--card-border:rgba(80,200,80,.2)}
 .landing.bg-sunset{--glass-bg:rgba(255,150,80,.1);--glass-border:rgba(255,150,80,.18);--glass-hover:rgba(255,150,80,.2);--tag-bg:rgba(255,150,80,.2);--tag-color:#ff9966;--tag-border:rgba(255,150,80,.3);--card-bg:rgba(30,10,10,.85);--card-border:rgba(255,150,80,.2)}
-.landing.bg-custom{--glass-bg:rgba(255,255,255,.12);--glass-border:rgba(255,255,255,.18);--glass-hover:rgba(255,255,255,.22);--tag-bg:rgba(255,255,255,.18);--tag-color:#e0e0e0;--tag-border:rgba(255,255,255,.28);--card-bg:rgba(0,0,0,.45);--card-border:rgba(255,255,255,.18)}
+.landing.bg-custom{--glass-bg:rgba(255,255,255,.12);--glass-border:rgba(255,255,255,.18);--glass-hover:rgba(255,255,255,.22);--tag-bg:rgba(255,255,255,.18);--tag-color:var(--text-primary);--tag-border:rgba(255,255,255,.28);--card-bg:rgba(0,0,0,.45);--card-border:rgba(255,255,255,.18)}
 
 .btn-glass{background:var(--btn-style-bg);backdrop-filter:blur(var(--btn-style-blur));-webkit-backdrop-filter:blur(var(--btn-style-blur));border:var(--btn-style-border);color:#fff;transition:all .3s}
 .btn-glass:hover{background:var(--glass-hover);border-color:rgba(255,255,255,.3);transform:translateY(-1px)}
@@ -286,7 +286,7 @@ body{--glass-bg:rgba(255,255,255,.08);--glass-border:rgba(255,255,255,.12);--gla
       </div>
       <div id="floatPlayerList" style="display:none;margin-top:8px;background:rgba(0,0,0,.2);border-radius:8px;padding:6px;max-height:140px;overflow-y:auto;text-align:left"></div>
     </div>
-    <button onclick="refreshMotd()" style="margin-top:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#e0e0e0;border-radius:16px;padding:5px 16px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px">🔄 刷新状态</button>
+    <button onclick="refreshMotd()" style="margin-top:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:var(--text-primary);border-radius:16px;padding:5px 16px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px">🔄 刷新状态</button>
   </div>
 </div>
 <div id="floatingGuidePanel" class="floating-panel" style="bottom:72px">
@@ -312,7 +312,7 @@ body{--glass-bg:rgba(255,255,255,.08);--glass-border:rgba(255,255,255,.12);--gla
   </div>
   <div id="floatingMsgLog" class="msg-log"><div class="empty-state">等待消息...</div></div>
   <div id="floatingMsgInputArea" style="display:none;padding:8px 12px;border-top:1px solid var(--card-border);gap:6px;align-items:center">
-    <input id="webMsgInput" placeholder="发送消息到游戏..." style="flex:1;padding:8px 10px;background:#16162a;border:1px solid var(--card-border);border-radius:6px;color:#e0e0e0;font-size:13px;outline:none" onkeydown="if(event.key==='Enter')sendWebMsg()">
+    <input id="webMsgInput" placeholder="发送消息到游戏..." style="flex:1;padding:8px 10px;background:var(--bg-input);border:1px solid var(--card-border);border-radius:6px;color:var(--text-primary);font-size:13px;outline:none" onkeydown="if(event.key==='Enter')sendWebMsg()">
     <button onclick="sendWebMsg()" style="padding:8px 14px;background:#667eea;border:none;border-radius:6px;color:#fff;font-size:13px;cursor:pointer;white-space:nowrap">发送</button>
   </div>
 </div>
@@ -1459,13 +1459,13 @@ async function loadLandingEditor() {
 function renderFeatureEditor(features) {
   const list = document.getElementById('editFeaturesList');
   list.innerHTML = features.map((f, i) =>
-    '<div style="background:#16162a;border-radius:8px;padding:12px;margin-bottom:8px">' +
+    '<div style="background:var(--bg-input);border-radius:8px;padding:12px;margin-bottom:8px">' +
     '<div style="display:grid;grid-template-columns:60px 1fr 1fr;gap:8px;margin-bottom:8px">' +
-    '<input id="featIcon' + i + '" value="' + (f.icon || '🎮') + '" style="text-align:center;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:16px">' +
-    '<input id="featTag' + i + '" value="' + escapeAttr(f.tag || '') + '" placeholder="小标签" style="padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
-    '<input id="featTitle' + i + '" value="' + escapeAttr(f.title || '') + '" placeholder="标题" style="padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
+    '<input id="featIcon' + i + '" value="' + (f.icon || '🎮') + '" style="text-align:center;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:16px">' +
+    '<input id="featTag' + i + '" value="' + escapeAttr(f.tag || '') + '" placeholder="小标签" style="padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
+    '<input id="featTitle' + i + '" value="' + escapeAttr(f.title || '') + '" placeholder="标题" style="padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
     '</div>' +
-    '<input id="featDesc' + i + '" value="' + escapeAttr(f.desc || '') + '" placeholder="描述" style="width:100%;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px;box-sizing:border-box">' +
+    '<input id="featDesc' + i + '" value="' + escapeAttr(f.desc || '') + '" placeholder="描述" style="width:100%;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px;box-sizing:border-box">' +
     '<button class="btn btn-danger btn-sm" onclick="removeFeatureCard(' + i + ')" style="margin-top:6px;padding:3px 10px;font-size:11px">删除</button>' +
     '</div>'
   ).join('');
@@ -1475,13 +1475,13 @@ function addFeatureCard() {
   const list = document.getElementById('editFeaturesList');
   const count = list.children.length;
   list.insertAdjacentHTML('beforeend',
-    '<div style="background:#16162a;border-radius:8px;padding:12px;margin-bottom:8px">' +
+    '<div style="background:var(--bg-input);border-radius:8px;padding:12px;margin-bottom:8px">' +
     '<div style="display:grid;grid-template-columns:60px 1fr 1fr;gap:8px;margin-bottom:8px">' +
-    '<input id="featIcon' + count + '" value="🎮" style="text-align:center;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:16px">' +
-    '<input id="featTag' + count + '" value="" placeholder="小标签" style="padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
-    '<input id="featTitle' + count + '" value="" placeholder="标题" style="padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
+    '<input id="featIcon' + count + '" value="🎮" style="text-align:center;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:16px">' +
+    '<input id="featTag' + count + '" value="" placeholder="小标签" style="padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
+    '<input id="featTitle' + count + '" value="" placeholder="标题" style="padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
     '</div>' +
-    '<input id="featDesc' + count + '" value="" placeholder="描述" style="width:100%;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px;box-sizing:border-box">' +
+    '<input id="featDesc' + count + '" value="" placeholder="描述" style="width:100%;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px;box-sizing:border-box">' +
     '<button class="btn btn-danger btn-sm" onclick="removeFeatureCard(' + count + ')" style="margin-top:6px;padding:3px 10px;font-size:11px">删除</button>' +
     '</div>');
 }
@@ -1508,13 +1508,13 @@ function removeFeatureCard(index) {
 function renderHowToJoinEditor(list) {
   const container = document.getElementById('editHowToJoinList');
   container.innerHTML = list.map((h, i) =>
-    '<div style="background:#16162a;border-radius:8px;padding:12px;margin-bottom:8px">' +
+    '<div style="background:var(--bg-input);border-radius:8px;padding:12px;margin-bottom:8px">' +
     '<div style="display:grid;grid-template-columns:40px 1fr 1fr;gap:8px;margin-bottom:8px">' +
-    '<input id="htIcon' + i + '" value="' + (h.icon || '📥') + '" style="text-align:center;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:16px">' +
-    '<input id="htTag' + i + '" value="' + escapeAttr(h.tag || '') + '" placeholder="小标签" style="padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
-    '<input id="htTitle' + i + '" value="' + escapeAttr(h.title || '') + '" placeholder="标题" style="padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
+    '<input id="htIcon' + i + '" value="' + (h.icon || '📥') + '" style="text-align:center;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:16px">' +
+    '<input id="htTag' + i + '" value="' + escapeAttr(h.tag || '') + '" placeholder="小标签" style="padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
+    '<input id="htTitle' + i + '" value="' + escapeAttr(h.title || '') + '" placeholder="标题" style="padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
     '</div>' +
-    '<input id="htDesc' + i + '" value="' + escapeAttr(h.desc || '') + '" placeholder="描述" style="width:100%;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px;box-sizing:border-box;margin-bottom:6px">' +
+    '<input id="htDesc' + i + '" value="' + escapeAttr(h.desc || '') + '" placeholder="描述" style="width:100%;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px;box-sizing:border-box;margin-bottom:6px">' +
     '<label class="checkbox-label" style="font-size:12px"><input type="checkbox" id="htDownload' + i + '"' + (h.download ? ' checked' : '') + ' onchange="onDownloadCheckboxChange(' + i + ')"> 设为「下载客户端」卡片（点击触发下载链接选择</label>' +
     '<button class="btn btn-danger btn-sm" onclick="removeHowToJoinCard(' + i + ')" style="margin-top:6px;padding:3px 10px;font-size:11px;display:block">删除</button>' +
     '</div>'
@@ -1525,13 +1525,13 @@ function addHowToJoinCard() {
   const container = document.getElementById('editHowToJoinList');
   const i = container.children.length;
   container.insertAdjacentHTML('beforeend',
-    '<div style="background:#16162a;border-radius:8px;padding:12px;margin-bottom:8px">' +
+    '<div style="background:var(--bg-input);border-radius:8px;padding:12px;margin-bottom:8px">' +
     '<div style="display:grid;grid-template-columns:40px 1fr 1fr;gap:8px;margin-bottom:8px">' +
-    '<input id="htIcon' + i + '" value="🔗" style="text-align:center;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:16px">' +
-    '<input id="htTag' + i + '" value="" placeholder="小标签" style="padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
-    '<input id="htTitle' + i + '" value="" placeholder="标题" style="padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
+    '<input id="htIcon' + i + '" value="🔗" style="text-align:center;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:16px">' +
+    '<input id="htTag' + i + '" value="" placeholder="小标签" style="padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
+    '<input id="htTitle' + i + '" value="" placeholder="标题" style="padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
     '</div>' +
-    '<input id="htDesc' + i + '" value="" placeholder="描述" style="width:100%;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px;box-sizing:border-box;margin-bottom:6px">' +
+    '<input id="htDesc' + i + '" value="" placeholder="描述" style="width:100%;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px;box-sizing:border-box;margin-bottom:6px">' +
     '<label class="checkbox-label" style="font-size:12px"><input type="checkbox" id="htDownload' + i + '" onchange="onDownloadCheckboxChange(' + i + ')"> 设为「下载客户端」卡片</label>' +
     '<button class="btn btn-danger btn-sm" onclick="removeHowToJoinCard(' + i + ')" style="margin-top:6px;padding:3px 10px;font-size:11px;display:block">删除</button>' +
     '</div>');
@@ -1569,9 +1569,9 @@ function onDownloadCheckboxChange(changedIdx) {
 function renderDownloadsEditor(dls) {
   const container = document.getElementById('editDownloadsList');
   container.innerHTML = dls.map((d, i) =>
-    '<div style="background:#16162a;border-radius:8px;padding:12px;margin-bottom:8px;display:flex;gap:8px;align-items:center">' +
-    '<input id="dlName' + i + '" value="' + escapeAttr(d.name || '') + '" placeholder="名称（如 百度网盘）" style="flex:1;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
-    '<input id="dlUrl' + i + '" value="' + escapeAttr(d.url || '') + '" placeholder="下载链接" style="flex:2;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
+    '<div style="background:var(--bg-input);border-radius:8px;padding:12px;margin-bottom:8px;display:flex;gap:8px;align-items:center">' +
+    '<input id="dlName' + i + '" value="' + escapeAttr(d.name || '') + '" placeholder="名称（如 百度网盘）" style="flex:1;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
+    '<input id="dlUrl' + i + '" value="' + escapeAttr(d.url || '') + '" placeholder="下载链接" style="flex:2;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
     '<button class="btn btn-danger btn-sm" onclick="removeDownloadLink(' + i + ')" style="padding:3px 10px;font-size:11px">删除</button>' +
     '</div>'
   ).join('');
@@ -1581,9 +1581,9 @@ function addDownloadLink() {
   const container = document.getElementById('editDownloadsList');
   const i = container.children.length;
   container.innerHTML +=
-    '<div style="background:#16162a;border-radius:8px;padding:12px;margin-bottom:8px;display:flex;gap:8px;align-items:center">' +
-    '<input id="dlName' + i + '" value="" placeholder="名称（如 百度网盘）" style="flex:1;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
-    '<input id="dlUrl' + i + '" value="" placeholder="下载链接" style="flex:2;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
+    '<div style="background:var(--bg-input);border-radius:8px;padding:12px;margin-bottom:8px;display:flex;gap:8px;align-items:center">' +
+    '<input id="dlName' + i + '" value="" placeholder="名称（如 百度网盘）" style="flex:1;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
+    '<input id="dlUrl' + i + '" value="" placeholder="下载链接" style="flex:2;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
     '<button class="btn btn-danger btn-sm" onclick="removeDownloadLink(' + i + ')" style="padding:3px 10px;font-size:11px">删除</button>' +
     '</div>';
 }
@@ -1607,9 +1607,9 @@ function removeDownloadLink(index) {
 function renderHeaderBtnsEditor(btns) {
   const container = document.getElementById('editHeaderBtnsList');
   container.innerHTML = btns.map((b, i) =>
-    '<div style="background:#16162a;border-radius:8px;padding:12px;margin-bottom:8px;display:flex;gap:8px;align-items:center">' +
-    '<input id="hdrLabel' + i + '" value="' + escapeAttr(b.label || '') + '" placeholder="按钮文字" style="flex:1;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
-    '<input id="hdrUrl' + i + '" value="' + escapeAttr(b.url || '') + '" placeholder="链接URL" style="flex:2;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
+    '<div style="background:var(--bg-input);border-radius:8px;padding:12px;margin-bottom:8px;display:flex;gap:8px;align-items:center">' +
+    '<input id="hdrLabel' + i + '" value="' + escapeAttr(b.label || '') + '" placeholder="按钮文字" style="flex:1;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
+    '<input id="hdrUrl' + i + '" value="' + escapeAttr(b.url || '') + '" placeholder="链接URL" style="flex:2;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
     '<button class="btn btn-danger btn-sm" onclick="removeHeaderBtn(' + i + ')" style="padding:3px 10px;font-size:11px">删除</button>' +
     '</div>'
   ).join('');
@@ -1621,9 +1621,9 @@ function addHeaderBtn() {
   const i = container.children.length;
   if (i >= 8) { toast('最多8个按钮', 'error'); return; }
   container.insertAdjacentHTML('beforeend',
-    '<div style="background:#16162a;border-radius:8px;padding:12px;margin-bottom:8px;display:flex;gap:8px;align-items:center">' +
-    '<input id="hdrLabel' + i + '" value="" placeholder="按钮文字" style="flex:1;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
-    '<input id="hdrUrl' + i + '" value="" placeholder="链接URL" style="flex:2;padding:6px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:13px">' +
+    '<div style="background:var(--bg-input);border-radius:8px;padding:12px;margin-bottom:8px;display:flex;gap:8px;align-items:center">' +
+    '<input id="hdrLabel' + i + '" value="" placeholder="按钮文字" style="flex:1;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
+    '<input id="hdrUrl' + i + '" value="" placeholder="链接URL" style="flex:2;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
     '<button class="btn btn-danger btn-sm" onclick="removeHeaderBtn(' + i + ')" style="padding:3px 10px;font-size:11px">删除</button>' +
     '</div>');
 }
@@ -1688,7 +1688,7 @@ function renderFloatingNav(btns) {
   if (btns && btns.length) {
     if (navBtn && document.getElementById('landingPage').style.display !== 'none') navBtn.style.display = 'flex';
     list.innerHTML = btns.map(b =>
-      '<a class="nav-btn" href="' + (b.url || '#').replace(/"/g, '&quot;') + '" target="_blank" style="display:block;padding:10px 14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#e0e0e0;border-radius:8px;text-decoration:none;font-size:14px;transition:all .2s">' + (b.label || '链接') + '</a>'
+      '<a class="nav-btn" href="' + (b.url || '#').replace(/"/g, '&quot;') + '" target="_blank" style="display:block;padding:10px 14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--text-primary);border-radius:8px;text-decoration:none;font-size:14px;transition:all .2s">' + (b.label || '链接') + '</a>'
     ).join('');
   } else {
     if (navBtn) navBtn.style.display = 'none';
@@ -2261,7 +2261,7 @@ async function fetchStatus() {
         return '<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #1a1a2e">' +
           '<span style="color:' + (bound ? '#888' : '#4caf50') + ';font-size:10px">&#9679;</span>' +
           '<span style="font-size:10px;color:#888;margin-right:4px">' + groupLabel + ':</span>' +
-          '<code style="color:#e0e0e0;background:#1a1a2e;padding:2px 8px;border-radius:4px;font-size:11px;font-family:Consolas,monospace;flex:1">' + g + '</code>' +
+          '<code style="color:var(--text-primary);background:#1a1a2e;padding:2px 8px;border-radius:4px;font-size:11px;font-family:Consolas,monospace;flex:1">' + g + '</code>' +
           (bound
             ? '<span style="color:#888;font-size:11px;padding:3px 8px">&#10003; 已绑</span>'
             : '<button class="btn btn-sm btn-success" onclick="document.getElementById(\'newGroupId\').value=\'' + escapeAttr(g) + '\';document.getElementById(\'newGroupId\').focus();toast(\'已填入添加框，点击「添加」即可绑定\',\'success\')" style="padding:3px 8px;font-size:11px">绑定</button>'
@@ -2281,7 +2281,7 @@ async function fetchStatus() {
         return '<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #1a1a2e">' +
           '<span style="color:' + (bound ? '#888' : '#66b0ff') + ';font-size:10px">&#9679;</span>' +
           '<span style="font-size:10px;color:#888;margin-right:4px">' + memberLabel + ':</span>' +
-          '<code style="color:#e0e0e0;background:#1a1a2e;padding:2px 8px;border-radius:4px;font-size:11px;font-family:Consolas,monospace;flex:1">' + m + '</code>' +
+          '<code style="color:var(--text-primary);background:#1a1a2e;padding:2px 8px;border-radius:4px;font-size:11px;font-family:Consolas,monospace;flex:1">' + m + '</code>' +
           (bound
             ? '<span style="color:#888;font-size:11px;padding:3px 8px">&#10003; 已添</span>'
             : '<button class="btn btn-sm btn-primary" onclick="document.getElementById(\'newAdminQQ\').value=\'' + escapeAttr(m) + '\';document.getElementById(\'newAdminQQ\').focus();toast(\'已填入添加框，点击「添加」即可设为管理员\',\'success\')" style="padding:3px 8px;font-size:11px">设为管理员</button>'
@@ -2406,7 +2406,7 @@ async function fetchWebUsers() {
     const el = document.getElementById('userList');
     if (!data.users || data.users.length === 0) { el.innerHTML = '<div class="empty-state">暂无用户</div>'; return; }
     el.innerHTML = data.users.map(u => '<div class="user-row"><span style="flex:1;font-size:13px">' + u.username + '</span>' +
-      '<select class="role-select" data-user="' + (u.username || '').replace(/"/g, '&quot;') + '" data-orig="' + u.role + '" onchange="markRoleChanged(this)" style="padding:4px 8px;background:#16162a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:12px;outline:none;margin:0 8px">' +
+      '<select class="role-select" data-user="' + (u.username || '').replace(/"/g, '&quot;') + '" data-orig="' + u.role + '" onchange="markRoleChanged(this)" style="padding:4px 8px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:12px;outline:none;margin:0 8px">' +
       '<option value="user"' + (u.role === 'user' ? ' selected' : '') + '>user</option>' +
       '<option value="blogadmin"' + (u.role === 'blogadmin' ? ' selected' : '') + '>blogadmin</option>' +
       '<option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>admin</option>' +
@@ -2460,7 +2460,7 @@ async function fetchBindings() {
         const openId = b.openid || '-';
         const nick = b.nickname || '-';
         return '<tr style="border-bottom:1px solid #1a1a2e">' +
-          '<td style="padding:8px 12px;font-size:12px;color:#e0e0e0">' + escapeHtml(qq) + '</td>' +
+          '<td style="padding:8px 12px;font-size:12px;color:var(--text-primary)">' + escapeHtml(qq) + '</td>' +
           '<td style="padding:8px 12px;font-size:10px;color:#666">' + escapeHtml(openId) + '</td>' +
           '<td style="padding:8px 12px;font-size:12px;color:#aaa">' + escapeHtml(nick) + '</td>' +
           '<td style="padding:8px 12px;color:#667eea">' + escapeHtml(b.mc) + '</td>' +
@@ -2539,7 +2539,7 @@ async function loadSavedConnections() {
     const el = document.getElementById('savedConnections');
     if (!arr.length) { el.innerHTML = ''; return; }
     el.innerHTML = '<div style="font-size:12px;color:#888;margin-bottom:6px">已保存的连接</div>' +
-      arr.map((c, i) => '<div style="display:flex;align-items:center;gap:6px;padding:6px 8px;margin-bottom:4px;background:#1a1a2e;border-radius:6px;cursor:pointer;font-size:13px" onclick="loadSavedConnection(' + i + ')" title="点击填入"><span style="flex:1;color:#e0e0e0">' +
+      arr.map((c, i) => '<div style="display:flex;align-items:center;gap:6px;padding:6px 8px;margin-bottom:4px;background:#1a1a2e;border-radius:6px;cursor:pointer;font-size:13px" onclick="loadSavedConnection(' + i + ')" title="点击填入"><span style="flex:1;color:var(--text-primary)">' +
         escapeHtml(c.appId || '') +
         '</span><span style="font-size:11px;color:#666">' + (c.token ? 'Token ' : '') + (c.appSecret ? 'AppSecret ' : '') + '</span>' +
         '<span style="color:#e74c3c;cursor:pointer;font-size:16px;padding:0 4px" onclick="event.stopPropagation();deleteSavedConnection(' + i + ')" title="删除">&times;</span></div>'
@@ -3153,7 +3153,7 @@ function toggleFloatPlayerList() {
   if (el.style.display === 'block') { el.style.display = 'none'; return; }
   if (!list.length) return;
   el.innerHTML = '<div style="padding:4px 8px;font-size:10px;color:#8888aa;border-bottom:1px solid rgba(255,255,255,.05)">在线玩家 (' + list.length + ')</div>' +
-    list.map(p => '<div style="padding:5px 8px;font-size:11px;color:#e0e0e0;display:flex;align-items:center;gap:6px"><span style="width:5px;height:5px;border-radius:50%;background:#4caf50;display:inline-block"></span>' + (p.name || p) + '</div>').join('');
+    list.map(p => '<div style="padding:5px 8px;font-size:11px;color:var(--text-primary);display:flex;align-items:center;gap:6px"><span style="width:5px;height:5px;border-radius:50%;background:#4caf50;display:inline-block"></span>' + (p.name || p) + '</div>').join('');
   el.style.display = 'block';
 }
 
