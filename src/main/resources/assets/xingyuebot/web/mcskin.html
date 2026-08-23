@@ -470,9 +470,9 @@ function openTexModal(hash,type,name,uploader,size,isPublic){
   texModalData={hash,type,name:parseName(name),uploader,size:fmtSize(size),isPublic};
   document.getElementById('texModal').classList.add('show');
   document.getElementById('texModalNameText').textContent=texModalData.name||texModalData.hash.substring(0,8);
-  document.getElementById('texModalRenameBtn').style.display=(currentUser&&currentUser.username===uploader)?'inline':'none';
-  // 删除按钮：admin 可删任何人的皮肤，普通用户只能删自己的
-  const canDel=currentUser&&(currentUser.role==='admin'||currentUser.username===uploader);
+  document.getElementById('texModalRenameBtn').style.display=(currentUser&&(currentUser.role==='admin'||hasRole(currentUser.role,'skinadmin')||currentUser.username===uploader))?'inline':'none';
+  // 删除按钮：admin/skinadmin 可删任何人的皮肤，普通用户只能删自己的
+  const canDel=currentUser&&(currentUser.role==='admin'||hasRole(currentUser.role,'skinadmin')||currentUser.username===uploader);
   document.getElementById('texModalDelBtn').style.display=canDel?'inline-flex':'none';
   const kind=type==='skin'?'皮肤':'披风';
   let info='<div><strong>类型：</strong>'+kind+'</div>';

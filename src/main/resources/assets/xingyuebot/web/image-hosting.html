@@ -514,7 +514,7 @@ async function loadVideos(query, retries = 3) {
     currentVideos = videos;
     gallery.innerHTML = videos.map(v => {
       const isAdmin = hasRole(currentUser.role,'admin');
-      const canDelete = isAdmin || v.uploader === currentUser.username;
+      const canDelete = isAdmin || hasRole(currentUser.role,'videoadmin') || v.uploader === currentUser.username;
       const storageLabel = v.storage === 'tg' ? '<div style="padding:0 10px 4px;font-size:10px;color:#4caf50">☁️ 云储存</div>' : '<div style="padding:0 10px 4px;font-size:10px;color:var(--text-muted)">💾 本服</div>';
       return '<div class="img-card video-card" onclick="openVideoPlayer(\'' + v.id + '\')">'
         + '<div class="video-thumb-wrap">'
@@ -547,7 +547,7 @@ function openVideoPlayer(id) {
   if (!v) return;
   modalVideoId = id;
   const isAdmin = hasRole(currentUser.role,'admin');
-  const canDelete = isAdmin || v.uploader === currentUser.username;
+  const canDelete = isAdmin || hasRole(currentUser.role,'videoadmin') || v.uploader === currentUser.username;
   document.getElementById('vmTitle').textContent = v.name;
   const _metaBase = formatBytes(v.size) + ' · 👤 ' + v.uploader + ' · ' + (v.storage === 'tg' ? '☁️ 云储存' : '💾 本服') + ' · ' + (v.time || '');
   document.getElementById('vmMeta').textContent = _metaBase;
@@ -557,6 +557,8 @@ function openVideoPlayer(id) {
   endVideoRename(false);
   document.getElementById('vmDelBtn').style.display = canDelete ? '' : 'none';
   document.getElementById('vmDelBtn').onclick = () => { closeVideoPlayer(); deleteVideo(id); };
+  const canRename = isAdmin || hasRole(currentUser.role,'videoadmin');
+  document.getElementById('vmRenameBtn').style.display = canRename ? '' : 'none';
   document.getElementById('videoModal').style.display = 'flex';
   if (window._mp) { try { window._mp.destroy(); } catch (e) {} window._mp = null; }
   if (window._dash) { try { window._dash.reset(); } catch (e) {} window._dash = null; }

@@ -247,7 +247,7 @@ let currentUser = null;
 let isAdmin = false;
 
 try { currentUser = JSON.parse(localStorage.getItem('xingyue_user') || '{}'); } catch(e) {}
-isAdmin = currentUser && hasRole(currentUser.role,'admin');
+isAdmin = currentUser && (hasRole(currentUser.role,'admin') || hasRole(currentUser.role,'fileadmin'));
 
 if (!TOKEN) { location.href = '/'; }
 

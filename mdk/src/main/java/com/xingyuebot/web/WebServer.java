@@ -5190,7 +5190,7 @@ public class WebServer {
         VideoEntry target = null;
         for (VideoEntry v : videos) { if (v.id.equals(id)) { target = v; break; } }
         if (target == null) return "{\"error\":\"not found\"}";
-        if (!auth.isAdmin(username) && !target.uploader.equals(username)) return "{\"error\":\"forbidden\"}";
+        if (!auth.isAdmin(username) && !auth.isVideoAdmin(username) && !target.uploader.equals(username)) return "{\"error\":\"forbidden\"}";
         // 删除存储
         if ("tg".equals(target.storage) && target.tgId != null) {
             ImageHostStore.deleteTgFile(target.tgId);
@@ -5220,7 +5220,7 @@ public class WebServer {
         VideoEntry target = null;
         for (VideoEntry v : videos) { if (v.id.equals(id)) { target = v; break; } }
         if (target == null) return "{\"error\":\"not found\"}";
-        if (!auth.isAdmin(username) && !target.uploader.equals(username)) return "{\"error\":\"forbidden\"}";
+        if (!auth.isAdmin(username) && !auth.isVideoAdmin(username) && !target.uploader.equals(username)) return "{\"error\":\"forbidden\"}";
         target.name = name;
         saveVideoIndex(videos);
         return "{\"ok\":true}";
