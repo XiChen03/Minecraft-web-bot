@@ -108,6 +108,21 @@ public class AuthManager {
         return user != null && ("blogadmin".equals(user.role) || "admin".equals(user.role));
     }
 
+    public boolean isVideoAdmin(String username) {
+        UserInfo user = users.get(username);
+        return user != null && ("videoadmin".equals(user.role) || "admin".equals(user.role));
+    }
+
+    public boolean isFileAdmin(String username) {
+        UserInfo user = users.get(username);
+        return user != null && ("fileadmin".equals(user.role) || "admin".equals(user.role));
+    }
+
+    public boolean isSkinAdmin(String username) {
+        UserInfo user = users.get(username);
+        return user != null && ("skinadmin".equals(user.role) || "admin".equals(user.role));
+    }
+
     public Map<String, UserInfo> getAllUsers() {
         return Collections.unmodifiableMap(new HashMap<>(users));
     }

@@ -446,6 +446,24 @@ public class WebServer {
             if (u == null || !auth.isBlogAdmin(u)) return "{\"error\":\"forbidden\"}";
             return null;
         };
+        java.util.function.Function<String, String> requireVideoAdmin = (String msg) -> {
+            String t = exchange.getRequestHeaders().getFirst("X-Auth-Token");
+            String u = t != null ? auth.getUsernameByToken(t) : null;
+            if (u == null || !auth.isVideoAdmin(u)) return "{\"error\":\"forbidden\"}";
+            return null;
+        };
+        java.util.function.Function<String, String> requireFileAdmin = (String msg) -> {
+            String t = exchange.getRequestHeaders().getFirst("X-Auth-Token");
+            String u = t != null ? auth.getUsernameByToken(t) : null;
+            if (u == null || !auth.isFileAdmin(u)) return "{\"error\":\"forbidden\"}";
+            return null;
+        };
+        java.util.function.Function<String, String> requireSkinAdmin = (String msg) -> {
+            String t = exchange.getRequestHeaders().getFirst("X-Auth-Token");
+            String u = t != null ? auth.getUsernameByToken(t) : null;
+            if (u == null || !auth.isSkinAdmin(u)) return "{\"error\":\"forbidden\"}";
+            return null;
+        };
 
         if ("/messages".equals(path)) {
             handleGetMessages(exchange);
@@ -554,7 +572,7 @@ public class WebServer {
                 case "/changeusername" -> handleChangeUsername(readBody(exchange));
                 case "/landing" -> {
                     if ("GET".equals(method)) yield handleGetLanding();
-                    else if ("PUT".equals(method)) { String r = requireBlogAdmin.apply(null); if (r != null) yield r; yield handleSaveLanding(readBody(exchange)); }
+                    else if ("PUT".equals(method)) { String r = requireAdmin.apply(null); if (r != null) yield r; yield handleSaveLanding(readBody(exchange)); }
                     else yield "{\"error\":\"method not allowed\"}";
                 }
                 case "/check-email" -> handleCheckEmail(readBody(exchange));
@@ -657,12 +675,12 @@ public class WebServer {
                 case "/image-host/folders" -> handleImageHostFolders(exchange, method);
                 case "/image-host/folder" -> handleImageHostFolder(exchange, method);
                 case "/image-host/register" -> handleImageHostRegister(exchange, method);
-                case "/video-host/upload" -> handleVideoHostUpload(exchange, method);
+                case "/video-host/upload" -> { String r = requireVideoAdmin.apply(null); if (r != null) yield r; yield handleVideoHostUpload(exchange, method); }
                 case "/video-host/register" -> handleVideoHostRegister(exchange, method);
                 case "/video-host/tg-info" -> handleVideoHostTgInfo(exchange, method);
                 case "/video-host/list" -> handleVideoHostList(exchange, method);
-                case "/video-host/delete" -> handleVideoHostDelete(exchange, method);
-                case "/video-host/rename" -> handleVideoHostRename(exchange, method);
+                case "/video-host/delete" -> { String r = requireVideoAdmin.apply(null); if (r != null) yield r; yield handleVideoHostDelete(exchange, method); }
+                case "/video-host/rename" -> { String r = requireVideoAdmin.apply(null); if (r != null) yield r; yield handleVideoHostRename(exchange, method); }
                 case "/online" -> handleOnline();
                 case "/version" -> "{\"version\":\"2026.08-fl\"}";
                 default -> "{\"error\":\"unknown endpoint\"}";
@@ -2628,8 +2646,9 @@ public class WebServer {
         String username = auth.getUsernameByToken(token);
         if (username == null) { sendResponse(exchange, 401, "{\"error\":\"unauthorized\"}"); return; }
         boolean isAdminUser = auth.isAdmin(username);
-        // 非 admin 仅允许读操作（list/folders/usage/download/raw/download-zip）
-        if (!isAdminUser && !"GET".equals(method)) {
+        boolean isFileAdminUser = auth.isFileAdmin(username);
+        // 非 admin/fileadmin 仅允许读操作（list/folders/usage/download/raw/download-zip）
+        if (!isAdminUser && !isFileAdminUser && !"GET".equals(method)) {
             String writePath = path;
             if (writePath.contains("?")) writePath = writePath.substring(0, writePath.indexOf('?'));
             boolean readOnly = writePath.equals("/file-library/list") || writePath.equals("/file-library/folders")
@@ -5356,7 +5375,7 @@ public class WebServer {
         String token = exchange.getRequestHeaders().getFirst("X-Auth-Token");
         boolean authed = token != null && auth.validateToken(token);
         String username = authed ? auth.getUsernameByToken(token) : null;
-        boolean isAdmin = username != null && auth.isAdmin(username);
+            boolean isAdmin = username != null && (auth.isAdmin(username) || auth.isSkinAdmin(username));
 
         // TG 储存配置下发（浏览器直传用）
         if ("/mcskin/tg-info".equals(path) && "GET".equals(method)) {
@@ -5554,7 +5573,7 @@ public class WebServer {
             return;
         }
         if ("/mcskin/video/upload".equals(path) && "POST".equals(method)) {
-            if (!isAdmin) { sendResponse(exchange, 403, "{\"error\":\"forbidden\"}"); return; }
+            if (!isAdmin && !auth.isVideoAdmin(username)) { sendResponse(exchange, 403, "{\"error\":\"forbidden\"}"); return; }
             try {
                 com.google.gson.JsonObject obj = JsonParser.parseString(body).getAsJsonObject();
                 String name = obj.has("name") && !obj.get("name").isJsonNull() ? obj.get("name").getAsString() : "video";
@@ -5573,7 +5592,7 @@ public class WebServer {
             return;
         }
         if ("/mcskin/video/remove".equals(path) && "POST".equals(method)) {
-            if (!isAdmin) { sendResponse(exchange, 403, "{\"error\":\"forbidden\"}"); return; }
+            if (!isAdmin && !auth.isVideoAdmin(username)) { sendResponse(exchange, 403, "{\"error\":\"forbidden\"}"); return; }
             try {
                 String filename = JsonParser.parseString(body).getAsJsonObject().get("filename").getAsString();
                 boolean ok = removeVideo(filename);
