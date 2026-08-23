@@ -291,7 +291,12 @@ public class ChatBridge {
                 }
             }
             case "官网", "web", "网站" -> {
-                reply(groupOpenId, "§a官方网站: §ehttp://mc.xywm.click");
+                String domain = Config.publicDomain;
+                if (domain != null && !domain.isBlank()) {
+                    reply(groupOpenId, "§a官方网站: §ehttp://" + domain);
+                } else {
+                    reply(groupOpenId, "§c未设置公网地址，请在后台「主页布局设置」中配置");
+                }
             }
             case "help" -> {
                 String p = Config.commandPrefix;
@@ -304,7 +309,8 @@ public class ChatBridge {
                         + p + "motd [ip]     - 查询服务器\n"
                         + p + "whois [id]     - 查询绑定\n"
                         + p + "me                 - 我的绑定信息\n"
-                        + p + "官网              - 查看官方网站\n"
+                        + p + "web              - 查看官方网站\n"
+                        + ("napcatqq".equals(Config.botMode) ? p + "赞我              - 机器人点赞（自部署Bot）\n" : "")
                         + p + "bind [id]       - 绑定游戏ID\n"
                         + p + "unbind          - 解绑QQ\n"
                         + p + "confirm [验证码]\n"
@@ -333,6 +339,7 @@ public class ChatBridge {
                         + p + "查服 [ip]      - 查询服务器\n"
                         + p + "我的信息      - 我的绑定信息\n"
                         + p + "官网              - 查看官方网站\n"
+                        + ("napcatqq".equals(Config.botMode) ? p + "赞我              - 机器人点赞（自部署Bot）\n" : "")
                         + p + "绑定 [id]      - 绑定游戏id\n"
                         + p + "解绑             - 解绑QQ\n"
                         + p + "确认 [验证码]\n"

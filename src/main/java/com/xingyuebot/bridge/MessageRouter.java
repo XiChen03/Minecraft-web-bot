@@ -106,7 +106,7 @@ public class MessageRouter {
                         + "§7" + p + "sign - 签到\n"
                         + "§7" + p + "signinfo - 签到信息\n";
                 if ("napcatqq".equals(Config.botMode)) {
-                    help += "§7" + p + "赞我 - QQ 点赞\n";
+                    help += "§7" + p + "赞我 - 机器人点赞（自部署Bot）\n";
                 }
                 if (Config.rconEnabled) {
                     help += "§7" + p + "在线 - 查看游戏在线玩家\n"
@@ -119,7 +119,12 @@ public class MessageRouter {
                 reply(groupOpenId, help);
             }
             case "官网", "web", "网站" -> {
-                reply(groupOpenId, "§a官方网站: §ehttp://mc.xywm.click");
+                String domain = Config.publicDomain;
+                if (domain != null && !domain.isBlank()) {
+                    reply(groupOpenId, "§a官方网站: §ehttp://" + domain);
+                } else {
+                    reply(groupOpenId, "§c未设置公网地址，请在后台「主页布局设置」中配置");
+                }
             }
             case "赞我" -> {
                 if (!Config.likeEnabled || !"napcatqq".equals(Config.botMode)) {
