@@ -704,9 +704,8 @@ public class WebServer {
             JsonObject resp = new JsonObject();
             resp.addProperty("token", token);
             resp.addProperty("username", username);
-            resp.addProperty("admin", auth.isAdmin(username));
-            String role = auth.isAdmin(username) ? "admin" : (auth.isBlogAdmin(username) ? "blogadmin" : "user");
-            resp.addProperty("role", role);
+        resp.addProperty("admin", auth.isAdmin(username));
+        resp.addProperty("role", auth.getUserRoles(username));
             onlineUsers.put(username, System.currentTimeMillis());
             return resp.toString();
         }

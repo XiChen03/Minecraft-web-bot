@@ -99,28 +99,49 @@ public class AuthManager {
     }
 
     public boolean isAdmin(String username) {
-        UserInfo user = users.get(username);
-        return user != null && "admin".equals(user.role);
+        return hasRole(username, "admin");
     }
 
     public boolean isBlogAdmin(String username) {
-        UserInfo user = users.get(username);
-        return user != null && ("blogadmin".equals(user.role) || "admin".equals(user.role));
+        return hasRole(username, "admin") || hasRole(username, "blogadmin");
     }
 
     public boolean isVideoAdmin(String username) {
-        UserInfo user = users.get(username);
-        return user != null && ("videoadmin".equals(user.role) || "admin".equals(user.role));
+        return hasRole(username, "admin") || hasRole(username, "videoadmin");
     }
 
     public boolean isFileAdmin(String username) {
-        UserInfo user = users.get(username);
-        return user != null && ("fileadmin".equals(user.role) || "admin".equals(user.role));
+        return hasRole(username, "admin") || hasRole(username, "fileadmin");
     }
 
     public boolean isSkinAdmin(String username) {
+        return hasRole(username, "admin") || hasRole(username, "skinadmin");
+    }
+
+    /** 检查用户是否拥有指定角色（role 字段为逗号分隔多值，兼容旧单值格式） */
+    public boolean hasRole(String username, String role) {
         UserInfo user = users.get(username);
-        return user != null && ("skinadmin".equals(user.role) || "admin".equals(user.role));
+        if (user == null || user.role == null) return false;
+        for (String r : user.role.split(",")) {
+            if (r.trim().equals(role)) return true;
+        }
+        return false;
+    }
+
+    /** 获取用户所有角色（逗号分隔） */
+    public String getUserRoles(String username) {
+        UserInfo user = users.get(username);
+        return user != null && user.role != null ? user.role : "user";
+    }
+
+    /** 设置用户角色（逗号分隔多值，如 "blogadmin,videoadmin"） */
+    public boolean setUserRoles(String username, String roles) {
+        UserInfo user = users.get(username);
+        if (user == null) return false;
+        if (hasRole(username, "admin") && roles != null && !roles.contains("admin")) return false;
+        user.role = (roles == null || roles.isBlank()) ? "user" : roles.trim();
+        saveUsers();
+        return true;
     }
 
     public Map<String, UserInfo> getAllUsers() {
@@ -137,16 +158,11 @@ public class AuthManager {
     }
 
     public boolean updateUserRole(String username, String newRole) {
-        UserInfo user = users.get(username);
-        if (user == null) return false;
-        if ("admin".equals(user.role)) return false;
-        user.role = newRole;
-        saveUsers();
-        return true;
+        return setUserRoles(username, newRole);
     }
 
     public boolean removeUser(String username) {
-        if ("admin".equals(users.getOrDefault(username, new UserInfo()).role)) return false;
+        if (hasRole(username, "admin")) return false;
         UserInfo removed = users.remove(username);
         if (removed != null) {
             saveUsers();

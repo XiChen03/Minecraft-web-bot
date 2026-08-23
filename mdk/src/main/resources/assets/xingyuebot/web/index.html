@@ -2405,38 +2405,48 @@ async function fetchWebUsers() {
     const data = await api('/users');
     const el = document.getElementById('userList');
     if (!data.users || data.users.length === 0) { el.innerHTML = '<div class="empty-state">暂无用户</div>'; return; }
-    el.innerHTML = data.users.map(u => '<div class="user-row"><span style="flex:1;font-size:13px">' + u.username + '</span>' +
-      '<select class="role-select" data-user="' + (u.username || '').replace(/"/g, '&quot;') + '" data-orig="' + u.role + '" onchange="markRoleChanged(this)" style="padding:4px 8px;background:#16162a;border:1px solid #2a2a3e;border-radius:6px;color:#e0e0e0;font-size:12px;outline:none;margin:0 8px">' +
-      '<option value="user"' + (u.role === 'user' ? ' selected' : '') + '>user</option>' +
-      '<option value="blogadmin"' + (u.role === 'blogadmin' ? ' selected' : '') + '>blogadmin</option>' +
-      '<option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>admin</option>' +
-      '</select>' +
-      '<button class="btn btn-danger btn-sm" onclick="removeWebUser(\'' + u.username + '\')" style="padding:4px 10px;font-size:11px">删除</button>' +
-      '</div>').join('');
+    const allRoles = ['user','blogadmin','videoadmin','fileadmin','skinadmin','admin'];
+    el.innerHTML = data.users.map(u => {
+      const roles = (u.role || 'user').split(',').map(r => r.trim());
+      const checkboxes = allRoles.map(r =>
+        '<label style="font-size:11px;cursor:pointer;margin-right:8px;white-space:nowrap"><input type="checkbox" class="role-cb" data-user="' + (u.username||'').replace(/"/g,'&quot;') + '" value="' + r + '"' + (roles.includes(r) ? ' checked' : '') + ' onchange="markRolesChanged(this)"> ' + r + '</label>'
+      ).join('');
+      return '<div class="user-row" style="flex-wrap:wrap;gap:4px 0"><span style="flex:1;font-size:13px">' + u.username + '</span>' +
+        '<div class="role-checks" data-orig="' + u.role + '" style="display:flex;flex-wrap:wrap;align-items:center;margin:0 8px">' + checkboxes + '</div>' +
+        '<button class="btn btn-danger btn-sm" onclick="removeWebUser(\'' + u.username + '\')" style="padding:4px 10px;font-size:11px">删除</button>' +
+        '</div>';
+    }).join('');
   } catch(e) {}
 }
 
-// 切换用户组：只做本地标记（黄框提示未保存），不自动提交，点「保存权限更改」才生效
-function markRoleChanged(select) {
-  if (select.value !== select.dataset.orig) {
-    select.style.borderColor = '#ffc107';
-    select.dataset.dirty = '1';
+function markRolesChanged(cb) {
+  const container = cb.closest('.role-checks');
+  const orig = container.dataset.orig || '';
+  const current = Array.from(container.querySelectorAll('.role-cb:checked')).map(c => c.value).sort().join(',');
+  const origSorted = orig.split(',').map(r=>r.trim()).sort().join(',');
+  if (current !== origSorted) {
+    container.style.border = '1px solid #ffc107';
+    container.style.borderRadius = '6px';
+    container.style.padding = '4px 6px';
+    container.dataset.dirty = '1';
   } else {
-    select.style.borderColor = '';
-    delete select.dataset.dirty;
+    container.style.border = '';
+    container.style.padding = '';
+    delete container.dataset.dirty;
   }
 }
 
 async function saveUserRoles() {
-  const selects = Array.from(document.querySelectorAll('#userList .role-select'));
-  const changed = selects.filter(s => s.value !== s.dataset.orig);
+  const containers = Array.from(document.querySelectorAll('#userList .role-checks'));
+  const changed = containers.filter(c => c.dataset.dirty === '1');
   if (changed.length === 0) { toast('没有需要保存的更改', 'success'); return; }
   let ok = 0;
-  for (const s of changed) {
-    const username = s.dataset.user;
-    const role = s.value;
+  for (const c of changed) {
+    const cb = c.querySelector('.role-cb');
+    const username = cb.dataset.user;
+    const roles = Array.from(c.querySelectorAll('.role-cb:checked')).map(x => x.value).join(',');
     try {
-      const data = await api('/users', {method: 'PUT', body: JSON.stringify({username, role})});
+      const data = await api('/users', {method: 'PUT', body: JSON.stringify({username, role: roles || 'user'})});
       if (data.ok) ok++;
       else toast('修改 ' + username + ' 失败: ' + (data.error || '未知错误'), 'error');
     } catch(e) {
