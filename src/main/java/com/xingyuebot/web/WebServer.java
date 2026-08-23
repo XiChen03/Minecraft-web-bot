@@ -732,8 +732,7 @@ public class WebServer {
         JsonObject json = JsonParser.parseString(body).getAsJsonObject();
         String username = json.get("username").getAsString();
         String password = json.get("password").getAsString();
-        String role = json.has("role") ? json.get("role").getAsString() : "user";
-        if (auth.addUser(username, password, role)) {
+        if (auth.addUser(username, password, "user")) {
             return "{\"ok\":true}";
         }
         return "{\"error\":\"user already exists\"}";

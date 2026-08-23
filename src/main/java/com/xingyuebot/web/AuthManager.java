@@ -138,10 +138,26 @@ public class AuthManager {
     public boolean setUserRoles(String username, String roles) {
         UserInfo user = users.get(username);
         if (user == null) return false;
-        if (hasRole(username, "admin") && roles != null && !roles.contains("admin")) return false;
+        // 如果目标用户是 admin，检查降级是否安全
+        if (hasRole(username, "admin")) {
+            String newRoles = (roles == null || roles.isBlank()) ? "user" : roles.trim();
+            if (!newRoles.contains("admin")) {
+                // 试图移除 admin 角色——检查是否只剩一个 admin
+                if (countAdmins() <= 1) return false;
+            }
+        }
         user.role = (roles == null || roles.isBlank()) ? "user" : roles.trim();
         saveUsers();
         return true;
+    }
+
+    /** 统计拥有 admin 角色的用户数 */
+    public int countAdmins() {
+        int count = 0;
+        for (UserInfo u : users.values()) {
+            if (hasRole(u.username, "admin")) count++;
+        }
+        return count;
     }
 
     public Map<String, UserInfo> getAllUsers() {
@@ -162,7 +178,9 @@ public class AuthManager {
     }
 
     public boolean removeUser(String username) {
-        if (hasRole(username, "admin")) return false;
+        if (hasRole(username, "admin")) {
+            if (countAdmins() <= 1) return false;
+        }
         UserInfo removed = users.remove(username);
         if (removed != null) {
             saveUsers();
