@@ -380,7 +380,7 @@ input:focus,textarea:focus{border-color:var(--accent)!important}
 </div>
 </div>
 
-<script>
+<script>function hasRole(r,n){return(" "+r+" ").indexOf(" "+n+" ")>-1}
 const API = '/api';
 let TOKEN = localStorage.getItem('xingyue_token') || '';
 let _page = 1;
@@ -491,7 +491,7 @@ function updateAuth() {
       document.getElementById('navLogin').style.display = 'none';
       document.getElementById('navProfile').style.display = 'inline';
       document.getElementById('navNotif').style.display = 'inline';
-      document.getElementById('navSettings').style.display = (u.role === 'admin' || u.role === 'blogadmin') ? 'inline' : 'none';
+      document.getElementById('navSettings').style.display = (hasRole(u.role,'admin') || hasRole(u.role,'blogadmin')) ? 'inline' : 'none';
       document.getElementById('blogWriteBtn').style.display = 'inline';
       document.getElementById('blogCommentForm').style.display = 'block';
       return u;
@@ -690,7 +690,7 @@ async function showDetail(id) {
             ${p.tags && p.tags.length ? '<span style="color:#333">|</span>🏷️ ' + p.tags.map(t => '<a style="color:#667eea" onclick="filterTag(\'' + esc(t) + '\')">#' + esc(t) + '</a>').join(' ') : ''}
           </div>
         </div>
-        ${user && (user.role === 'admin' || user.role === 'blogadmin' || user.username === p.author) ? '<div style="display:flex;gap:6px;flex-shrink:0"><button class="blog-btn blog-btn-primary blog-btn-sm" onclick="editPost()">✏️ 编辑</button><button class="blog-btn blog-btn-sm" style="background:#f44336;color:#fff" onclick="deletePost()">🗑️ 删除</button></div>' : ''}
+        ${user && (hasRole(user.role,'admin') || hasRole(user.role,'blogadmin') || user.username === p.author) ? '<div style="display:flex;gap:6px;flex-shrink:0"><button class="blog-btn blog-btn-primary blog-btn-sm" onclick="editPost()">✏️ 编辑</button><button class="blog-btn blog-btn-sm" style="background:#f44336;color:#fff" onclick="deletePost()">🗑️ 删除</button></div>' : ''}
       </div>
       <div class="content">${(p.content || '').replace(/\n/g, '<br>')}</div>
       <div style="position:relative;text-align:right;margin-top:16px;pointer-events:none;user-select:none">
@@ -720,7 +720,7 @@ async function loadComments(postId) {
       const isMyComment = username === commentAuthor;
       const isMyPost = username === postOwner;
       const stored = JSON.parse(localStorage.getItem('xingyue_user') || '{}');
-      const isManager = stored.role === 'admin' || stored.role === 'blogadmin';
+      const isManager = stored.hasRole(role,'admin') || hasRole(stored.role,'blogadmin');
       const canDelete = isMyComment || isMyPost || isManager;
       const deleteBtn = canDelete ? `<span class="delete-btn" onclick="deleteComment(${c.id},${postId})" style="margin-left:8px;font-size:11px;color:#f44336;cursor:pointer">🗑️ 删除</span>` : '';
       return `
