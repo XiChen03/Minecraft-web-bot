@@ -302,7 +302,9 @@ function switchView(scope) {
   // 图床元素显隐
   document.querySelector('.folder-section').style.display = isVideo ? 'none' : '';
   document.getElementById('compressRow').style.display = (isVideo || isTgDirect()) ? 'none' : '';
-  document.getElementById('videoNameRow').style.display = isVideo ? '' : 'none';
+  const canUploadVideo = isVideo && (hasRole(currentUser.role,'admin') || hasRole(currentUser.role,'videoadmin'));
+  document.getElementById('uploadArea').style.display = (!isVideo || canUploadVideo) ? '' : 'none';
+  document.getElementById('videoNameRow').style.display = canUploadVideo ? '' : 'none';
   document.getElementById('searchRow').style.display = isVideo ? 'flex' : 'none';
   // 立即清空旧内容，显示加载态
   const gallery = document.getElementById('gallery');
