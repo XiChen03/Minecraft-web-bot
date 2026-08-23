@@ -217,7 +217,7 @@ body{--glass-bg:rgba(255,255,255,.08);--glass-border:rgba(255,255,255,.12);--gla
 
 .btn-glass{background:var(--btn-style-bg);backdrop-filter:blur(var(--btn-style-blur));-webkit-backdrop-filter:blur(var(--btn-style-blur));border:var(--btn-style-border);color:#fff;transition:all .3s}
 .btn-glass:hover{background:var(--glass-hover);border-color:rgba(255,255,255,.3);transform:translateY(-1px)}
-.card-tag{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:500;background:var(--tag-bg);color:var(--tag-color);border:1px solid var(--tag-border)}
+.card-tag{display:inline-block;padding:2px 10px;border-radius:10px;font-size:var(--font-card-tag,11px);font-weight:500;background:var(--tag-bg);color:var(--tag-color);border:1px solid var(--tag-border)}
 </style>
 
 <div id="landingPage" class="landing bg-default">
@@ -431,7 +431,7 @@ body{--glass-bg:rgba(255,255,255,.08);--glass-border:rgba(255,255,255,.12);--gla
 <!-- 后台管理面板(控制台) 已移入 admin-panel.html，仅在管理员打开控制台时按需加载，避免被搜索引擎收录 -->
 
 <script>
-function applyFontSize(section,val,suppress){var vars={Logo:'--font-logo',Title:'--font-title',Sub:'--font-sub',SectionTitle:'--font-section-title',CardTitle:'--font-card-title',CardDesc:'--font-card-desc',Footer:'--font-footer'};var varName=vars[section];if(!varName)return;var lp=document.getElementById('landingPage');if(lp)lp.style.setProperty(varName,val+'px');if(!suppress&&document.getElementById('editFontSize'+section))document.getElementById('editFontSize'+section).value=val;}
+function applyFontSize(section,val,suppress){var vars={Logo:'--font-logo',Title:'--font-title',Sub:'--font-sub',SectionTitle:'--font-section-title',CardTitle:'--font-card-title',CardTag:'--font-card-tag',CardDesc:'--font-card-desc',Footer:'--font-footer'};var varName=vars[section];if(!varName)return;var lp=document.getElementById('landingPage');if(lp)lp.style.setProperty(varName,val+'px');if(!suppress&&document.getElementById('editFontSize'+section))document.getElementById('editFontSize'+section).value=val;}
 // 立即显示 landing 内容（兜底：即使后续初始化失败也能看到内容）
 document.querySelectorAll('.landing-hidden').forEach(el => el.classList.remove('landing-hidden'));
 const API = '/api';
@@ -1131,6 +1131,11 @@ function applyLandingContent(c) {
           el.style.background = grad; el.style.webkitBackgroundClip = 'text'; el.style.webkitTextFillColor = 'transparent'; el.style.color = 'transparent';
         });
       }
+      if (section === 'CardTag') {
+        document.querySelectorAll('#featureGrid .feature-card .card-tag, #howToJoinGrid .feature-card .card-tag').forEach(el => {
+          el.style.background = grad; el.style.webkitBackgroundClip = 'text'; el.style.webkitTextFillColor = 'transparent'; el.style.color = 'transparent'; el.style.borderColor = 'transparent';
+        });
+      }
       if (section === 'Footer') {
         document.querySelectorAll('.landing-footer p, .landing-footer').forEach(el => {
           el.style.background = grad; el.style.webkitBackgroundClip = 'text'; el.style.webkitTextFillColor = 'transparent'; el.style.color = 'transparent';
@@ -1161,6 +1166,11 @@ function applyLandingContent(c) {
         el.style.webkitTextFillColor = val || '#8888aa';
         el.style.color = val || '#8888aa';
       }
+      if (section === 'CardTag') {
+        document.querySelectorAll('#featureGrid .feature-card .card-tag, #howToJoinGrid .feature-card .card-tag').forEach(el => {
+          el.style.background = ''; el.style.webkitBackgroundClip = ''; el.style.webkitTextFillColor = ''; el.style.color = val || '#667eea'; el.style.borderColor = '';
+        });
+      }
     }
   }
   applySectionGrad('Logo', '--text-logo');
@@ -1172,9 +1182,9 @@ function applyLandingContent(c) {
   applySectionGrad('CardDesc', '--text-card-desc');
   applySectionGrad('Footer', '--text-footer');
   // Apply font sizes
-  const fsVars = {Logo:'fontSizeLogo',Title:'fontSizeTitle',Sub:'fontSizeSub',SectionTitle:'fontSizeSectionTitle',CardTitle:'fontSizeCardTitle',CardDesc:'fontSizeCardDesc',Footer:'fontSizeFooter'};
+  const fsVars = {Logo:'fontSizeLogo',Title:'fontSizeTitle',Sub:'fontSizeSub',SectionTitle:'fontSizeSectionTitle',CardTitle:'fontSizeCardTitle',CardTag:'fontSizeCardTag',CardDesc:'fontSizeCardDesc',Footer:'fontSizeFooter'};
   Object.keys(fsVars).forEach(key => {
-    const val = t[fsVars[key]] || {Logo:'22',Title:'52',Sub:'16',SectionTitle:'24',CardTitle:'18',CardDesc:'14',Footer:'13'}[key];
+    const val = t[fsVars[key]] || {Logo:'22',Title:'52',Sub:'16',SectionTitle:'24',CardTitle:'18',CardTag:'11',CardDesc:'14',Footer:'13'}[key];
     if (val) applyFontSize(key, val, true);
   });
   // Button style
@@ -1386,7 +1396,7 @@ async function loadLandingEditor() {
     if (t.colorCardDesc) document.getElementById('editColorCardDesc').value = t.colorCardDesc;
     if (t.colorCardTag) document.getElementById('editColorCardTag').value = t.colorCardTag;
     var fte=document.getElementById('editFooterText');if(c.footerText&&fte)fte.value=c.footerText;var fl1=document.getElementById('editFooterLink1');if(fl1)fl1.value=(c.footerLink1||'');var fl2=document.getElementById('editFooterLink2');if(fl2)fl2.value=(c.footerLink2||'');if (t.colorSectionTitle) document.getElementById('editColorSectionTitle').value = t.colorSectionTitle;if (t.colorSectionTitleOp) document.getElementById('editColorSectionTitleOp').value = t.colorSectionTitleOp;if (t.gradSectionTitle) document.getElementById('editGradSectionTitle').checked = t.gradSectionTitle;if (t.colorSectionTitleFrom) document.getElementById('editColorSectionTitleFrom').value = t.colorSectionTitleFrom;if (t.colorSectionTitleTo) document.getElementById('editColorSectionTitleTo').value = t.colorSectionTitleTo;if (t.colorFooter) document.getElementById('editColorFooter').value = t.colorFooter;
-    ['Logo','Title','Sub','SectionTitle','CardTitle','CardDesc','Footer'].forEach(s => {
+    ['Logo','Title','Sub','SectionTitle','CardTitle','CardTag','CardDesc','Footer'].forEach(s => {
       const fromId = 'editColor' + s + 'From';
       const toId = 'editColor' + s + 'To';
       const gradId = 'editGrad' + s;
@@ -1406,12 +1416,12 @@ async function loadLandingEditor() {
     if (t.cardBgColor) document.getElementById('editCardBgColor').value = t.cardBgColor;
     if (t.cardHtjBgColor) document.getElementById('editCardHtjBgColor').value = t.cardHtjBgColor;
     // Load font sizes
-    ['Logo','Title','Sub','SectionTitle','CardTitle','CardDesc','Footer'].forEach(s => {
+    ['Logo','Title','Sub','SectionTitle','CardTitle','CardTag','CardDesc','Footer'].forEach(s => {
       const fsEl = document.getElementById('editFontSize' + s);
       if (fsEl && t['fontSize' + s]) fsEl.value = t['fontSize' + s];
     });
     // Load opacity values
-    ['Logo','Title','Sub','SectionTitle','CardTitle','CardDesc','Footer'].forEach(s => {
+    ['Logo','Title','Sub','SectionTitle','CardTitle','CardTag','CardDesc','Footer'].forEach(s => {
       const opKey = 'color' + s + 'Op';
       const opId = 'editColor' + s + 'Op';
       const opLId = opId + 'L';
@@ -1788,6 +1798,11 @@ function applyThemeSettings() {
           el.style.background = grad; el.style.webkitBackgroundClip = 'text'; el.style.webkitTextFillColor = 'transparent'; el.style.color = 'transparent';
         });
       }
+      if (section === 'CardTag') {
+        document.querySelectorAll('#featureGrid .feature-card .card-tag, #howToJoinGrid .feature-card .card-tag').forEach(el => {
+          el.style.background = grad; el.style.webkitBackgroundClip = 'text'; el.style.webkitTextFillColor = 'transparent'; el.style.color = 'transparent'; el.style.borderColor = 'transparent';
+        });
+      }
       if (section === 'Footer') {
         document.querySelectorAll('.landing-footer p, .landing-footer').forEach(el => {
           el.style.background = grad; el.style.webkitBackgroundClip = 'text'; el.style.webkitTextFillColor = 'transparent'; el.style.color = 'transparent';
@@ -1817,6 +1832,14 @@ function applyThemeSettings() {
         root.style.setProperty(varName, val);
         const lp = document.getElementById('landingPage');
         if (lp) lp.style.setProperty(varName, val);
+      }
+      if (section === 'CardTag') {
+        root.style.setProperty(varName, val);
+        const lp3 = document.getElementById('landingPage');
+        if (lp3) lp3.style.setProperty(varName, val);
+        document.querySelectorAll('#featureGrid .feature-card .card-tag, #howToJoinGrid .feature-card .card-tag').forEach(el => {
+          el.style.background = ''; el.style.webkitBackgroundClip = ''; el.style.webkitTextFillColor = ''; el.style.color = val; el.style.borderColor = '';
+        });
       }
       if (section === 'Footer') {
         const el = document.querySelector('.landing-footer p');
@@ -1866,7 +1889,7 @@ function applyThemeSettings() {
     btnColorRegister: getVal('editBtnColorRegister'),
     btnColorUserMenu: getVal('editBtnColorUserMenu')
   };
-  ['Logo','Title','Sub','SectionTitle','CardTitle','CardDesc','Footer'].forEach(s => {
+  ['Logo','Title','Sub','SectionTitle','CardTitle','CardTag','CardDesc','Footer'].forEach(s => {
     const cid = 'editColor' + s;
     window._liveTheme['color' + s] = document.getElementById(cid) ? document.getElementById(cid).value : null;
     const opId = 'editColor' + s + 'Op';
@@ -2067,6 +2090,7 @@ async function saveLandingFromEditor() {
       fontSizeSub: document.getElementById('editFontSizeSub')?.value || '16',
       fontSizeSectionTitle: document.getElementById('editFontSizeSectionTitle')?.value || '24',
       fontSizeCardTitle: document.getElementById('editFontSizeCardTitle')?.value || '18',
+    fontSizeCardTag: document.getElementById('editFontSizeCardTag')?.value || '11',
       fontSizeCardDesc: document.getElementById('editFontSizeCardDesc')?.value || '14',
       fontSizeFooter: document.getElementById('editFontSizeFooter')?.value || '13',
       btnColorLogin: document.getElementById('editBtnColorLogin').value,
