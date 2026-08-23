@@ -1754,6 +1754,15 @@ function hexToRgba(hex, alpha) {
   const b = parseInt(hex.substring(4,6), 16);
   return 'rgba(' + r + ',' + g + ',' + b + ',' + (alpha / 100) + ')';
 }
+function gradToggle(id){var el=document.getElementById(id);if(el)el.style.display=el.style.display==='none'?'flex':'none';}
+function opLabel(id){
+  var val=document.getElementById(id).value;
+  var label=document.getElementById(id+'L');
+  if(label)label.textContent=val+'%';
+  var swatch=document.getElementById(id+'S');
+  if(swatch){var colorId=id.replace(/Op$/,'');var hex=document.getElementById(colorId).value;swatch.style.backgroundColor=hexToRgba(hex,parseInt(val));}
+  applyThemeSettings();
+}
 function applyThemeSettings() {
   const root = document.body;
   const page = document.getElementById('landingPage');

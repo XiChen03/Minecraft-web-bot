@@ -797,20 +797,6 @@
       </div>
       <div class="card">
         <h2><span class="icon">&#127912;</span>文字颜色&amp;大小</h2>
-        <script>function gradToggle(id){const el=document.getElementById(id);el.style.display=el.style.display==='none'?'flex':'none'}
-        function opLabel(id){
-          const val = document.getElementById(id).value;
-          const label = document.getElementById(id+'L');
-          if (label) label.textContent = val+'%';
-          const swatch = document.getElementById(id+'S');
-          if (swatch) {
-            const colorId = id.replace(/Op$/,'');
-            const hex = document.getElementById(colorId).value;
-            swatch.style.backgroundColor = hexToRgba(hex, parseInt(val));
-          }
-          applyThemeSettings();
-        }
-</script>
         <div class="form-group"><label>左上角Logo颜色</label><div class="color-row"><input id="editColorLogo" type="color" value="#667eea" onchange="applyThemeSettings()"><span style="font-size:12px;color:#888;cursor:pointer;user-select:none" onclick="gradToggle('gradLogoRow')">🌈渐变</span></div><div class="op-row"><input id="editColorLogoOp" type="range" min="0" max="100" value="50" oninput="opLabel('editColorLogoOp')"><span id="editColorLogoOpL">50%</span></div><div class="op-row" style="margin-top:4px"><span style="font-size:10px;color:#666">字号</span><input id="editFontSizeLogo" type="range" min="10" max="60" value="22" oninput="applyFontSize('Logo',this.value);document.getElementById('fsLogo').textContent=this.value+'px'" style="width:70px"><span id="fsLogo" style="font-size:11px;color:#888">22px</span></div><div id="gradLogoRow" style="display:none" class="color-row"><input id="editColorLogoFrom" type="color" value="#667eea" onchange="applyThemeSettings()"><span style="color:#555"></span><input id="editColorLogoTo" type="color" value="#764ba2" onchange="applyThemeSettings()"><input type="checkbox" id="editGradLogo" onchange="applyThemeSettings()" title="启用渐变"><label style="font-size:11px;color:#888">启用</label></div></div>
         <div class="form-group"><label>顶栏背景颜色</label><div class="color-row"><input id="editHeaderBgColor" type="color" value="#0a0a1a" onchange="applyThemeSettings()" style="width:44px;height:36px;padding:2px;border:1px solid #2a2a3e;border-radius:8px;cursor:pointer;background:none;flex-shrink:0"></div><div class="op-row"><input id="editHeaderBgColorOp" type="range" min="0" max="100" value="50" oninput="opLabel('editHeaderBgColorOp')"><span id="editHeaderBgColorOpL">50%</span></div></div>
         <div class="form-group"><label>主标题颜色</label><div class="color-row"><input id="editColorTitle" type="color" value="#e0e0e0" onchange="applyThemeSettings()"><select onchange="document.getElementById('editColorTitle').value=this.value;applyThemeSettings()"><option value="">预设</option><option value="#e0e0e0">默认浅色</option><option value="#ffffff">纯白</option><option value="#c8b8ff">淡紫</option><option value="#88ccff">淡蓝</option><option value="#ffd700">淡金</option><option value="#88ff88">淡绿</option></select><span style="font-size:12px;color:#888;cursor:pointer;user-select:none" onclick="gradToggle('gradTitleRow')">🌈渐变</span></div><div class="op-row"><input id="editColorTitleOp" type="range" min="0" max="100" value="50" oninput="opLabel('editColorTitleOp')"><span id="editColorTitleOpL">50%</span></div><div class="op-row" style="margin-top:4px"><span style="font-size:10px;color:#666">字号</span><input id="editFontSizeTitle" type="range" min="16" max="80" value="52" oninput="applyFontSize('Title',this.value);document.getElementById('fsTitle').textContent=this.value+'px'" style="width:70px"><span id="fsTitle" style="font-size:11px;color:#888">52px</span></div><div id="gradTitleRow" style="display:none" class="color-row"><input id="editColorTitleFrom" type="color" value="#667eea" onchange="applyThemeSettings()"><span style="color:#555"></span><input id="editColorTitleTo" type="color" value="#764ba2" onchange="applyThemeSettings()"><input type="checkbox" id="editGradTitle" onchange="applyThemeSettings()"><label style="font-size:11px;color:#888">启用</label></div></div>
