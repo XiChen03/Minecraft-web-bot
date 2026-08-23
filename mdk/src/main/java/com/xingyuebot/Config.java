@@ -18,7 +18,7 @@ public class Config {
     public static boolean notifyDeath = true;
     public static String serverName = "Xingyue Server";
     /** MOTD 卡片标题（可在 Web 后台修改） */
-    public static String motdCardTitle = "鏄熺帴鏈湢鏌ユ湇绯荤粺";
+    public static String motdCardTitle = "星玥未眠查服系统";
     public static String commandPrefix = "/";
     public static List<String> qqAdmins = List.of();
     public static boolean signInEnabled = true;
@@ -50,8 +50,8 @@ public class Config {
     public static String smtpSenderName = "";
     public static String smtpSubject = "";
     public static boolean sslEnabled = false;
-    public static String sslCertPem = "";   // PEM 璇佷功鍐呭
-    public static String sslKeyPem = "";    // PEM 绉侀挜鍐呭
+    public static String sslCertPem = "";   // PEM 证书内容
+    public static String sslKeyPem = "";    // PEM 私钥内容
     public static String publicDomain = "";
     public static boolean motdEnabled = false;
     public static String motdAddress = "";
@@ -84,16 +84,16 @@ public class Config {
     public static String napcatqqToken = "";
     public static String napcatqqHttpToken = "";
     public static String btnNameServer = "🖥";
-    public static String videoPageLogo = "瑙嗛鎾斁";
+    public static String videoPageLogo = "视频播放";
     public static String videoBtnLabel = "🎬 视频";
     public static String btnNameMsg = "💬";
     public static String btnNameQuick = "🔗 快捷链接";
     public static String btnTitleServer = "服务器状态";
-    public static String btnTitleMsg = "瀹炴椂娑堟伅鏃ュ織";
+    public static String btnTitleMsg = "实时消息日志";
     public static String btnTitleNav = "快速链接";
-    public static String btnTitleGuide = "鏁欑▼";
+    public static String btnTitleGuide = "教程";
     public static String btnNameOwner = "👑";
-    public static String btnTitleOwner = "鏈嶄富";
+    public static String btnTitleOwner = "服主";
     public static boolean btnShowServer = true;
     public static boolean btnShowMsg = true;
     public static boolean btnShowOwner = true;
@@ -125,7 +125,7 @@ public class Config {
         notifyLeave = getBool(json, "notifyPlayerLeave", true);
         notifyDeath = getBool(json, "notifyPlayerDeath", true);
         serverName = getString(json, "serverName", "Xingyue Server");
-        motdCardTitle = getString(json, "motdCardTitle", "鏄熺帴鏈湢鏌ユ湇绯荤粺");
+        motdCardTitle = getString(json, "motdCardTitle", "星玥未眠查服系统");
         commandPrefix = getString(json, "commandPrefix", "/");
         qqAdmins = getStringList(json, "qqAdmins", List.of());
         signInEnabled = getBool(json, "signInEnabled", true);
@@ -175,7 +175,8 @@ public class Config {
         rconEventToQQ = getBool(json, "rconEventToQQ", true);
         rconTargetGroups = getString(json, "rconTargetGroups", "");
         botMode = getString(json, "botMode", "qqbot");
-        // 鍏煎鏃х増 "qqofficial" 鍊?        if ("qqofficial".equals(botMode)) botMode = "qqbot";
+        // 兼容旧版 "qqofficial" 模式
+        if ("qqofficial".equals(botMode)) botMode = "qqbot";
         qbotWebhookEnabled = getBool(json, "qbotWebhookEnabled", false);
         qbotCallbackPath = getString(json, "qbotCallbackPath", "/qbot/callback");
         napcatqqWsUrl = getString(json, "napcatqqWsUrl", "");
@@ -183,16 +184,16 @@ public class Config {
         napcatqqToken = getString(json, "napcatqqToken", "");
         napcatqqHttpToken = getString(json, "napcatqqHttpToken", "");
         btnNameServer = getString(json, "btnNameServer", "🖥");
-        videoPageLogo = getString(json, "videoPageLogo", "瑙嗛鎾斁");
+        videoPageLogo = getString(json, "videoPageLogo", "视频播放");
         videoBtnLabel = getString(json, "videoBtnLabel", "🎬 视频");
         btnNameMsg = getString(json, "btnNameMsg", "💬");
         btnNameQuick = getString(json, "btnNameQuick", "🔗 快捷链接");
         btnTitleServer = getString(json, "btnTitleServer", "服务器状态");
-        btnTitleMsg = getString(json, "btnTitleMsg", "瀹炴椂娑堟伅鏃ュ織");
+        btnTitleMsg = getString(json, "btnTitleMsg", "实时消息日志");
         btnTitleNav = getString(json, "btnTitleNav", "快速链接");
-        btnTitleGuide = getString(json, "btnTitleGuide", "鏁欑▼");
+        btnTitleGuide = getString(json, "btnTitleGuide", "教程");
         btnNameOwner = getString(json, "btnNameOwner", "👑");
-        btnTitleOwner = getString(json, "btnTitleOwner", "鏈嶄富");
+        btnTitleOwner = getString(json, "btnTitleOwner", "服主");
         btnShowServer = getBool(json, "btnShowServer", true);
         btnShowMsg = getBool(json, "btnShowMsg", true);
         btnShowOwner = getBool(json, "btnShowOwner", true);
