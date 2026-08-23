@@ -39,7 +39,7 @@ public final class MotdCardRenderer {
     private static final String FALLBACK_FONT_RESOURCE = "/assets/xingyuebot/font/NotoSansSC-Regular.ttf";
     private static final Font FALLBACK_FONT;
     /** 符号兜底字体（Noto Sans Symbols2）：补全 ❀✿◕ 等花/几何符号。 */
-    private static final String SYMBOL_FONT_RESOURCE = "/assets/xingyuebot/font/NotoSansSymbols2-Regular.ttf";
+    private static final String SYMBOL_FONT_RESOURCE = "/assets/xingyuebot/font/NotoSansSymbols-Regular.ttf";
     private static final Font SYMBOL_FONT;
     /** 拉丁符号兜底字体（Noto Sans）：补全 ‿（undertie）等较冷门的拉丁符号。 */
     private static final String LATIN_FONT_RESOURCE = "/assets/xingyuebot/font/NotoSans-Regular.ttf";
