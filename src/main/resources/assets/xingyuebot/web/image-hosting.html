@@ -7,6 +7,9 @@
 <link rel="stylesheet" href="/mui-player.min.css">
 <script src="/mui-player.min.js"></script>
 <script src="/mui-player-desktop-plugin.min.js"></script>
+<script src="/hls.min.js"></script>
+<script src="/flv.min.js"></script>
+<script src="/dash.all.min.js"></script>
 <title>星玥未眠 - 图床</title>
 <style>
 :root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--hover-bg:rgba(255,255,255,.05);--gradient:linear-gradient(135deg,#667eea,#764ba2);--sep:#333;--btn-outline-text:#8888aa;--btn-outline-border:#2a2a3e;--avatar-border:#667eea;--float-shadow:rgba(0,0,0,.5);--tag-bg:#2a1a3e;--tag-color:#667eea;--tag-border:#3a2a5e}
@@ -547,7 +550,21 @@ function openVideoPlayer(id) {
   document.getElementById('vmDelBtn').onclick = () => { closeVideoPlayer(); deleteVideo(id); };
   document.getElementById('videoModal').style.display = 'flex';
   if (window._mp) { try { window._mp.destroy(); } catch (e) {} window._mp = null; }
-  window._mp = new MuiPlayer({
+  if (window._dash) { try { window._dash.reset(); } catch (e) {} window._dash = null; }
+  const _u = (v.url || '').toLowerCase();
+  let _parse;
+  if (_u.indexOf('.m3u8') !== -1 && typeof Hls === 'function' && Hls.isSupported()) {
+    _parse = { type: 'hls', loader: Hls };
+  } else if (_u.indexOf('.flv') !== -1 && typeof flvjs !== 'undefined' && flvjs.isSupported()) {
+    _parse = { type: 'flv', loader: flvjs, config: { cors: true } };
+  } else if (_u.indexOf('.mpd') !== -1 && window.dashjs) {
+    _parse = { customKernel: function(video, src) {
+      const dp = dashjs.MediaPlayer().create();
+      dp.initialize(video, src, false);
+      window._dash = dp;
+    } };
+  }
+  const _cfg = {
     container: '#vmMui',
     src: v.url,
     title: v.name,
@@ -555,10 +572,13 @@ function openVideoPlayer(id) {
     height: '100%',
     objectFit: 'contain',
     plugins: [typeof MuiPlayerDesktopPlugin === 'function' ? new MuiPlayerDesktopPlugin({ leaveHiddenControls: false }) : null].filter(Boolean)
-  });
+  };
+  if (_parse) _cfg.parse = _parse;
+  window._mp = new MuiPlayer(_cfg);
 }
 function closeVideoPlayer() {
   if (window._mp) { try { window._mp.destroy(); } catch (e) {} window._mp = null; }
+  if (window._dash) { try { window._dash.reset(); } catch (e) {} window._dash = null; }
   modalVideoId = null;
   document.getElementById('videoModal').style.display = 'none';
 }
