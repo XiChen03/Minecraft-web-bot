@@ -2405,13 +2405,15 @@ async function fetchWebUsers() {
     const data = await api('/users');
     const el = document.getElementById('userList');
     if (!data.users || data.users.length === 0) { el.innerHTML = '<div class="empty-state">暂无用户</div>'; return; }
-    const allRoles = ['user','blogadmin','videoadmin','fileadmin','skinadmin','admin'];
+    const allRoles = ['blogadmin','videoadmin','fileadmin','skinadmin','admin'];
+    const roleLabels = {'blogadmin':'博客管理','videoadmin':'视频管理','fileadmin':'文件库管理','skinadmin':'皮肤站管理','admin':'系统管理'};
     el.innerHTML = data.users.map(u => {
       const roles = (u.role || 'user').split(',').map(r => r.trim());
+      const hasSpecial = roles.some(r => r !== 'user');
       const checkboxes = allRoles.map(r =>
-        '<label style="font-size:11px;cursor:pointer;margin-right:8px;white-space:nowrap"><input type="checkbox" class="role-cb" data-user="' + (u.username||'').replace(/"/g,'&quot;') + '" value="' + r + '"' + (roles.includes(r) ? ' checked' : '') + ' onchange="markRolesChanged(this)"> ' + r + '</label>'
+        '<label style="font-size:11px;cursor:pointer;margin-right:8px;white-space:nowrap"><input type="checkbox" class="role-cb" data-user="' + (u.username||'').replace(/"/g,'&quot;') + '" value="' + r + '"' + (roles.includes(r) ? ' checked' : '') + ' onchange="markRolesChanged(this)"> ' + roleLabels[r] + '</label>'
       ).join('');
-      return '<div class="user-row" style="flex-wrap:wrap;gap:4px 0"><span style="flex:1;font-size:13px">' + u.username + '</span>' +
+      return '<div class="user-row" style="flex-wrap:wrap;gap:4px 0"><span style="flex:1;font-size:13px">' + u.username + (hasSpecial ? '' : ' <span style="font-size:10px;color:#888">普通用户</span>') + '</span>' +
         '<div class="role-checks" data-orig="' + u.role + '" style="display:flex;flex-wrap:wrap;align-items:center;margin:0 8px">' + checkboxes + '</div>' +
         '<button class="btn btn-danger btn-sm" onclick="removeWebUser(\'' + u.username + '\')" style="padding:4px 10px;font-size:11px">删除</button>' +
         '</div>';
