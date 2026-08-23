@@ -2846,19 +2846,8 @@ public class WebServer {
                     String password = json.has("password") && !json.get("password").isJsonNull() && !json.get("password").getAsString().isEmpty() ? json.get("password").getAsString() : null;
                     long expireDays = json.has("expireDays") ? json.get("expireDays").getAsLong() : 7;
                     FileLibraryStore.ShareEntry se = FileLibraryStore.createShare(folderPath, shareName, password, expireDays, username);
-                    String shareUrl;
-                    String proto;
-                    if (Config.publicDomain != null && !Config.publicDomain.isBlank()) {
-                        shareUrl = Config.publicDomain.startsWith("http://") || Config.publicDomain.startsWith("https://")
-                                ? Config.publicDomain.replaceAll("^https?://", "") : Config.publicDomain;
-                        proto = Config.publicDomain.startsWith("https") ? "https" : "http";
-                    } else {
-                        shareUrl = exchange.getRequestHeaders().getFirst("Host");
-                        if (shareUrl == null) shareUrl = "localhost";
-                        proto = exchange.getRequestHeaders().getFirst("X-Forwarded-Proto");
-                        if (proto == null) proto = "http";
-                    }
-                    sendResponse(exchange, 200, "{\"ok\":true,\"id\":\"" + se.id + "\",\"url\":\"" + proto + "://" + shareUrl + "/s/" + se.id + "\"}");
+                    String base = getBaseUrl(exchange);
+                    sendResponse(exchange, 200, "{\"ok\":true,\"id\":\"" + se.id + "\",\"url\":\"" + base + "/s/" + se.id + "\"}");
                 }
                 case "/file-library/share/list" -> {
                     if (!"GET".equals(method)) { sendResponse(exchange, 405, "{\"error\":\"method not allowed\"}"); return; }
