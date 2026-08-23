@@ -31,7 +31,7 @@
         <h2><span class="icon">&#9881;</span>QQ Bot 连接</h2>
         <div class="form-group">
           <label>连接方式</label>
-            <select id="botMode" onchange="switchBotMode()" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none">
+            <select id="botMode" onchange="switchBotMode()" >
               <option value="qqbot">QQ 官方 API (q.qq.com)</option>
               <option value="napcatqq">自部署Bot (OneBot V11)</option>
             </select>
@@ -184,7 +184,7 @@
         </div>
         <div class="form-group">
           <label>测试消息</label>
-          <textarea id="testMessage" placeholder="输入要发送到 QQ 群的消息..." style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:13px;outline:none;resize:vertical;min-height:50px;font-family:inherit">Hello from Minecraft!</textarea>
+          <textarea id="testMessage" placeholder="输入要发送到 QQ 群的消息..." style="font-size:13px;resize:vertical;min-height:50px;font-family:inherit">Hello from Minecraft!</textarea>
         </div>
         <button class="btn btn-primary" onclick="sendTest()">发送测试消息</button>
       </div>
@@ -353,7 +353,7 @@
         <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
           <div class="form-group" style="grid-column:span 2">
             <label>选择群组</label>
-            <select id="napcatGroupSelect" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none">
+            <select id="napcatGroupSelect" >
               <option value="">-- 请先获取群列表 --</option>
             </select>
             <button class="btn btn-sm btn-outline" onclick="refreshNapcatGroups()" style="margin-top:6px">🔄 刷新群列表</button>
@@ -434,7 +434,7 @@
         <div class="form-group"><label class="checkbox-label"><input id="aiEnabled" type="checkbox" onchange="saveAiConfig()"> 启用 AI 对话（使用所设置的前缀时回复）</label></div>
         <div class="form-group">
           <label>接口提供商</label>
-          <select id="aiProvider" onchange="applyAiProvider()" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none">
+          <select id="aiProvider" onchange="applyAiProvider()" >
             <option value="custom">自定义</option>
             <option value="siliconflow">硅基流动 (SiliconFlow)</option>
             <option value="deepseek">DeepSeek 官方</option>
@@ -456,7 +456,7 @@
         </div>
         <div class="form-group">
           <label>系统提示</label>
-          <textarea id="aiSystemPrompt" rows="3" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none;resize:vertical;font-family:inherit" oninput="saveAiConfig()">你是一个友好、乐于助人的 Minecraft 服务器助手。</textarea>
+          <textarea id="aiSystemPrompt" rows="3" style="resize:vertical;font-family:inherit" oninput="saveAiConfig()">你是一个友好、乐于助人的 Minecraft 服务器助手。</textarea>
         </div>
       </div>
       <div class="card">
@@ -497,7 +497,7 @@
           </div>
           <div class="form-group">
             <label>搜索引擎</label>
-            <select id="aiSearchMode" onchange="applySearchMode()" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none">
+            <select id="aiSearchMode" onchange="applySearchMode()" >
               <option value="bing">必应搜索（Bing，默认）</option>
               <option value="baidu">百度搜索</option>
               <option value="custom">自定义搜索接口</option>
@@ -597,7 +597,7 @@
       </div>
       <div class="form-group">
         <label>发件服务商</label>
-        <select id="editSmtpProvider" onchange="updateSmtpProviderHint()" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none">
+        <select id="editSmtpProvider" onchange="updateSmtpProviderHint()" >
           <option value="qq">QQ邮箱（smtp.qq.com:465）</option>
           <option value="163">163邮箱（smtp.163.com:465）</option>
           <option value="outlook">Outlook / Office365（smtp.office365.com:587）</option>
@@ -620,11 +620,11 @@
       <div class="form-group"><label class="checkbox-label"><input id="cfgSslEnabled" type="checkbox"> 启用 HTTPS（SSL/TLS）</label></div>
       <div class="form-group">
         <label>证书内容（PEM 格式，粘贴整个证书链）</label>
-        <textarea id="cfgSslCertPem" rows="8" placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----&#10;（可包含中间证书）" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:12px;font-family:monospace;resize:vertical"></textarea>
+        <textarea id="cfgSslCertPem" rows="8" placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----&#10;（可包含中间证书）" style="font-size:12px;font-family:monospace;resize:vertical"></textarea>
       </div>
       <div class="form-group">
         <label>私钥内容（PEM 格式）</label>
-        <textarea id="cfgSslKeyPem" rows="8" placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:12px;font-family:monospace;resize:vertical"></textarea>
+        <textarea id="cfgSslKeyPem" rows="8" placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----" style="font-size:12px;font-family:monospace;resize:vertical"></textarea>
       </div>
       <div style="font-size:12px;color:#8888aa;margin-bottom:8px">粘贴 Dynadot / Let's Encrypt 等 CA 签发的证书和私钥代码，保存后写入配置文件。修改后需重启服务器生效。<br><br><b>⚠️ 注意：</b>大部分面板服无法打通 SSL，若启用后无法进入网页，请去配置文件将 <code>sslEnabled</code>: true 改为 <code>sslEnabled</code>: false 后重启服务器。</div>
       <button class="btn btn-primary" onclick="saveSslSettings()">💾 保存 SSL 设置</button>
@@ -668,11 +668,11 @@
         </div>
         <div class="form-group">
           <label>网页描述（SEO Meta Description）</label>
-          <textarea id="editMetaDescription" rows="3" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none;resize:vertical;font-family:inherit">星玥未眠（Xingyue）是一个以生存、创造、小游戏为核心的 Minecraft 服务器，与好友一起探索世界、建造家园、挑战副本，欢迎加入我们的社区。</textarea>
+          <textarea id="editMetaDescription" rows="3" style="resize:vertical;font-family:inherit">星玥未眠（Xingyue）是一个以生存、创造、小游戏为核心的 Minecraft 服务器，与好友一起探索世界、建造家园、挑战副本，欢迎加入我们的社区。</textarea>
         </div>
         <div class="form-group">
           <label>SEO 关键词（逗号分隔）</label>
-          <input id="editKeywords" value="星玥未眠,Minecraft,我的世界,服务器,生存,创造,小游戏,MC服务器,休闲养老" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none">
+          <input id="editKeywords" value="星玥未眠,Minecraft,我的世界,服务器,生存,创造,小游戏,MC服务器,休闲养老" >
         </div>
         <div class="form-group">
           <label>主标题</label>
@@ -680,7 +680,7 @@
         </div>
         <div class="form-group">
           <label>副标题</label>
-          <textarea id="editHeroSub" rows="3" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none;resize:vertical;font-family:inherit">一个充满冒险与创造的 Minecraft 世界
+          <textarea id="editHeroSub" rows="3" style="resize:vertical;font-family:inherit">一个充满冒险与创造的 Minecraft 世界
 与好友一起探索、建造、战斗！</textarea>
         </div>
         <div class="form-group">
@@ -740,7 +740,7 @@
         <h2><span class="icon">&#127912;</span>页面背景</h2>
         <div class="form-group">
           <label>背景主题</label>
-          <select id="editBgTheme" onchange="onBgThemeChange()" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none">
+          <select id="editBgTheme" onchange="onBgThemeChange()" >
             <option value="default">默认深色</option>
             <option value="galaxy">🌌 星空银河</option>
             <option value="ocean">🌊 深海</option>
@@ -823,7 +823,7 @@
       </div>
       <div class="card">
         <h2><span class="icon">&#127912;</span>按钮样式</h2>
-        <div class="form-group"><label>按钮风格</label><select id="editBtnStyle" onchange="applyThemeSettings()" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"><option value="glass">毛玻璃</option><option value="solid">实色</option><option value="gradient">渐变</option><option value="outline">描边</option></select></div>
+        <div class="form-group"><label>按钮风格</label><select id="editBtnStyle" onchange="applyThemeSettings()" ><option value="glass">毛玻璃</option><option value="solid">实色</option><option value="gradient">渐变</option><option value="outline">描边</option></select></div>
         <div class="form-group"><label>登录按钮颜色</label><div class="color-row"><input id="editBtnColorLogin" type="color" value="#ffffff" onchange="applyThemeSettings()" style="width:44px;height:36px;padding:2px;border:1px solid #2a2a3e;border-radius:8px;cursor:pointer;background:none;flex-shrink:0"></div><div class="op-row"><input id="editBtnColorLoginOp" type="range" min="0" max="100" value="50" oninput="opLabel('editBtnColorLoginOp')"><span id="editBtnColorLoginOpL">50%</span></div></div>
         <div class="form-group"><label>注册按钮颜色</label><div class="color-row"><input id="editBtnColorRegister" type="color" value="#667eea" onchange="applyThemeSettings()" style="width:44px;height:36px;padding:2px;border:1px solid #2a2a3e;border-radius:8px;cursor:pointer;background:none;flex-shrink:0"></div><div class="op-row"><input id="editBtnColorRegisterOp" type="range" min="0" max="100" value="50" oninput="opLabel('editBtnColorRegisterOp')"><span id="editBtnColorRegisterOpL">50%</span></div></div>
         <div class="form-group"><label>用户菜单按钮颜色</label><div class="color-row"><input id="editBtnColorUserMenu" type="color" value="#ffffff" onchange="applyThemeSettings()" style="width:44px;height:36px;padding:2px;border:1px solid #2a2a3e;border-radius:8px;cursor:pointer;background:none;flex-shrink:0"></div><div class="op-row"><input id="editBtnColorUserMenuOp" type="range" min="0" max="100" value="50" oninput="opLabel('editBtnColorUserMenuOp')"><span id="editBtnColorUserMenuOpL">50%</span></div></div>
@@ -834,16 +834,7 @@
         <div class="form-group"><label>特色卡片底色</label><div class="color-row"><input id="editCardBgColor" type="color" value="#1a1a2e" onchange="applyThemeSettings()" style="width:44px;height:36px;padding:2px;border:1px solid #2a2a3e;border-radius:8px;cursor:pointer;background:none;flex-shrink:0"></div><div class="op-row"><input id="editCardBgColorOp" type="range" min="0" max="100" value="50" oninput="opLabel('editCardBgColorOp')"><span id="editCardBgColorOpL">50%</span></div></div>
         <div class="form-group"><label>如何加入卡片底色</label><div class="color-row"><input id="editCardHtjBgColor" type="color" value="#1a1a2e" onchange="applyThemeSettings()" style="width:44px;height:36px;padding:2px;border:1px solid #2a2a3e;border-radius:8px;cursor:pointer;background:none;flex-shrink:0"></div><div class="op-row"><input id="editCardHtjBgColorOp" type="range" min="0" max="100" value="50" oninput="opLabel('editCardHtjBgColorOp')"><span id="editCardHtjBgColorOpL">50%</span></div></div>
       </div>
-      <div class="card">
-        <h2><span class="icon">&#128214;</span>字体大小</h2>
-        <div class="form-group"><label>Logo 字号 (px)</label><input id="editFontSizeLogo" type="number" min="12" max="60" value="22" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"></div>
-        <div class="form-group"><label>主标题字号 (px)</label><input id="editFontSizeTitle" type="number" min="20" max="120" value="52" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"></div>
-        <div class="form-group"><label>副标题字号 (px)</label><input id="editFontSizeSub" type="number" min="10" max="40" value="16" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"></div>
-        <div class="form-group"><label>板块标题字号 (px)</label><input id="editFontSizeSectionTitle" type="number" min="12" max="48" value="24" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"></div>
-        <div class="form-group"><label>卡片标题字号 (px)</label><input id="editFontSizeCardTitle" type="number" min="12" max="36" value="18" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"></div>
-        <div class="form-group"><label>卡片描述字号 (px)</label><input id="editFontSizeCardDesc" type="number" min="10" max="24" value="14" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"></div>
-        <div class="form-group"><label>底部文字字号 (px)</label><input id="editFontSizeFooter" type="number" min="10" max="24" value="13" style="width:100%;padding:10px 12px;background:#16162a;border:1px solid #2a2a3e;border-radius:8px;color:#e0e0e0;font-size:14px;outline:none"></div>
-      </div>
+      
     </div>
     <!-- 保存栏：始终在所有卡片最下面，与上面卡片左右对齐 -->
     <div class="save-bar-card">
