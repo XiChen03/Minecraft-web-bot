@@ -102,6 +102,7 @@ public class MessageRouter {
                 String help = "§a=== XingyueBot 指令 ===\n"
                         + "§7" + p + "help - 帮助\n"
                         + "§7" + p + "motd [地址] - 查询服务器状态\n"
+                        + "§7" + p + "官网 - 查看官方网站\n"
                         + "§7" + p + "sign - 签到\n"
                         + "§7" + p + "signinfo - 签到信息\n";
                 if ("napcatqq".equals(Config.botMode)) {
@@ -116,6 +117,9 @@ public class MessageRouter {
                     help += "\n§7消息前加 " + Config.aiPrefix + " 对话 AI 助手";
                 }
                 reply(groupOpenId, help);
+            }
+            case "官网", "web", "网站" -> {
+                reply(groupOpenId, "§a官方网站: §ehttp://mc.xywm.click");
             }
             case "赞我" -> {
                 if (!Config.likeEnabled || !"napcatqq".equals(Config.botMode)) {

@@ -290,6 +290,9 @@ public class ChatBridge {
                     reply(groupOpenId, "§e你尚未绑定游戏ID\n§7使用 " + Config.commandPrefix + "bind <游戏ID> §7发起绑定");
                 }
             }
+            case "官网", "web", "网站" -> {
+                reply(groupOpenId, "§a官方网站: §ehttp://mc.xywm.click");
+            }
             case "help" -> {
                 String p = Config.commandPrefix;
                 String help = "§a=== Xingyue Bot 指令 ===\n"
@@ -301,6 +304,7 @@ public class ChatBridge {
                         + p + "motd [ip]     - 查询服务器\n"
                         + p + "whois [id]     - 查询绑定\n"
                         + p + "me                 - 我的绑定信息\n"
+                        + p + "官网              - 查看官方网站\n"
                         + p + "bind [id]       - 绑定游戏ID\n"
                         + p + "unbind          - 解绑QQ\n"
                         + p + "confirm [验证码]\n"
@@ -328,6 +332,7 @@ public class ChatBridge {
                         + p + "签到信息      - 签到状态\n"
                         + p + "查服 [ip]      - 查询服务器\n"
                         + p + "我的信息      - 我的绑定信息\n"
+                        + p + "官网              - 查看官方网站\n"
                         + p + "绑定 [id]      - 绑定游戏id\n"
                         + p + "解绑             - 解绑QQ\n"
                         + p + "确认 [验证码]\n"
