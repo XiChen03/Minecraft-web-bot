@@ -42,7 +42,7 @@ body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-bod
 .card h2 .icon{margin-right:8px}
 .form-group{margin-bottom:14px}
 .form-group label{display:block;font-size:13px;color:var(--text-secondary);margin-bottom:4px}
-.form-group input,.form-group select{width:100%;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:14px;outline:none;transition:border-color .2s}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:14px;outline:none;transition:border-color .2s}
 .form-group input:focus{border-color:var(--accent)}
 .form-group input[type=checkbox]{width:auto;margin-right:8px}
 .form-group .color-row{display:flex;gap:6px;width:100%;align-items:center}.form-group .color-row input[type=color]{width:44px;height:36px;padding:2px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:none;flex-shrink:0}.form-group .color-row select{flex:1;padding:8px 10px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:13px;outline:none}.form-group .op-row{display:flex;gap:4px;align-items:center;margin-top:2px}.form-group .op-row .op-swatch{width:20px;height:16px;border-radius:3px;border:1px solid var(--border);flex-shrink:0;background-image:linear-gradient(45deg,var(--sep) 25%,transparent 25%,transparent 75%,var(--sep) 75%,var(--sep)),linear-gradient(45deg,var(--sep) 25%,transparent 25%,transparent 75%,var(--sep) 75%,var(--sep));background-size:8px 8px;background-position:0 0,4px 4px}.form-group .op-row input[type=range]{width:150px;height:18px;margin:0;flex-shrink:0;cursor:pointer}.form-group .op-row span{font-size:11px;color:var(--text-muted);min-width:32px}
@@ -3473,7 +3473,8 @@ function updateCommandList() {
     '<span style="color:#667eea">' + p + 'motd</span> - 查询 MOTD<br>' +
     '<span style="color:#667eea">' + p + 'sign</span> - 每日签到<br>' +
     '<span style="color:#667eea">' + p + 'signinfo</span> - 签到信息<br>' +
-    '<span style="color:#667eea">赞我</span> - 机器人点赞（自部署Bot）<br>' +
+    '<span style="color:#667eea">' + p + 'web</span> - 查看官方网站<br>' +
+    '<span style="color:#667eea">' + p + '赞我</span> - 机器人点赞（自部署Bot）<br>' +
     '<div style="color:#e74c3c;margin-top:6px;margin-bottom:4px;font-weight:600">🔑 管理员</div>' +
     '<span style="color:#667eea">' + p + 'say</span> &lt;消息&gt; - 发送公告<br>' +
     '<span style="color:#667eea">' + p + 'cmd</span> &lt;命令&gt; - 执行指令<br>' +
