@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="/mui-player.min.css">
+<script src="/mui-player.min.js"></script>
+<script src="/mui-player-desktop-plugin.min.js"></script>
 <title>星玥未眠 - 图床</title>
 <style>
 :root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--hover-bg:rgba(255,255,255,.05);--gradient:linear-gradient(135deg,#667eea,#764ba2);--sep:#333;--btn-outline-text:#8888aa;--btn-outline-border:#2a2a3e;--avatar-border:#667eea;--float-shadow:rgba(0,0,0,.5);--tag-bg:#2a1a3e;--tag-color:#667eea;--tag-border:#3a2a5e}
@@ -97,17 +100,6 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)!important}
 .vm-close{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);font-size:16px;cursor:pointer;z-index:2;line-height:1;display:flex;align-items:center;justify-content:center;transition:all .2s}
 .vm-close:hover{border-color:#f44336;color:#f44336}
 .vm-stage{position:relative}
-.vm-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000;border-radius:8px;z-index:4}
-.vm-spin{width:46px;height:46px;border:4px solid rgba(255,255,255,.18);border-top-color:#667eea;border-radius:50%;animation:vmspin .9s linear infinite}
-@keyframes vmspin{to{transform:rotate(360deg)}}
-.vm-loading-text{color:#9aa4c0;font-size:13px;letter-spacing:.5px}
-.vm-ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:8px 12px;background:linear-gradient(transparent,rgba(0,0,0,.75));z-index:3;border-radius:0 0 8px 8px}
-.vm-ctrl button{width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:14px;cursor:pointer;flex:none}
-.vm-ctrl button:hover{background:rgba(255,255,255,.26)}
-#vcBar{flex:1;height:5px;background:rgba(255,255,255,.22);border-radius:3px;cursor:pointer;position:relative}
-#vcBuf{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.45);border-radius:3px}
-#vcPlayed{position:absolute;left:0;top:0;bottom:0;width:0;background:#667eea;border-radius:3px}
-#vcTime{color:#dde2f0;font-size:12px;flex:none;font-variant-numeric:tabular-nums}
 
 /* Empty state */
 .empty-state{text-align:center;padding:60px 20px;color:var(--text-muted);font-size:14px}
@@ -547,260 +539,30 @@ function openVideoPlayer(id) {
   document.getElementById('vmTitle').textContent = v.name;
   const _metaBase = formatBytes(v.size) + ' · 👤 ' + v.uploader + ' · ' + (v.storage === 'tg' ? '☁️ 云储存' : '💾 本服') + ' · ' + (v.time || '');
   document.getElementById('vmMeta').textContent = _metaBase;
-  // 异步检测编码格式显示在时间后面
-  (async () => { try {
-    await UniversalPlayer._script('/mp4box.all.js');
-    const r = await fetch(v.url, {headers:{Range:'bytes=0-262143'}});
-    const b = await r.arrayBuffer(); b.fileStart = 0;
-    const f = MP4Box.createFile();
-    const ts = await new Promise(r2 => { f.onReady = i => r2(i.tracks); f.appendBuffer(b); f.flush(); });
-    const vt = ts.find(t => t.type === 'video');
-    if (vt) { let n = vt.codec;
-      if (n.startsWith('hev1')||n.startsWith('hvc1')) n = 'HEVC';
-      else if (n.startsWith('avc1')) n = 'H.264';
-      else if (n.startsWith('vp09')) n = 'VP9';
-      else if (n.startsWith('av01')) n = 'AV1';
-      else n = n.split('.')[0];
-      document.getElementById('vmMeta').textContent = _metaBase + ' · ' + n;
-    }
-  } catch(e) {} })();
   document.getElementById('vmLinkBtn').onclick = () => copyText(v.url);
   document.getElementById('vmRenameBtn').onclick = () => startVideoRename();
   document.getElementById('vmDlBtn').onclick = () => segDownloadVideo(v);
   endVideoRename(false);
   document.getElementById('vmDelBtn').style.display = canDelete ? '' : 'none';
   document.getElementById('vmDelBtn').onclick = () => { closeVideoPlayer(); deleteVideo(id); };
-  const player = document.getElementById('vmPlayer');
-  player.removeAttribute('src'); player.load();
   document.getElementById('videoModal').style.display = 'flex';
-  // 默认直接使用万能播放器；WebCodecs 不可用或编码不支持时自动回退原生播放
-  playUniversal(v);
+  if (window._mp) { try { window._mp.destroy(); } catch (e) {} window._mp = null; }
+  window._mp = new MuiPlayer({
+    container: '#vmMui',
+    src: v.url,
+    title: v.name,
+    autoplay: true,
+    height: '100%',
+    objectFit: 'contain',
+    plugins: [typeof MuiPlayerDesktopPlugin === 'function' ? new MuiPlayerDesktopPlugin({ leaveHiddenControls: false }) : null].filter(Boolean)
+  });
 }
 function closeVideoPlayer() {
-  UniversalPlayer.stop();
-  hideVmLoading();
-  const player = document.getElementById('vmPlayer');
-  const canvas = document.getElementById('vmCanvas');
-  if (canvas) canvas.style.display = 'none';
-  player.pause();
-  player.removeAttribute('src');
-  player.load();
+  if (window._mp) { try { window._mp.destroy(); } catch (e) {} window._mp = null; }
   modalVideoId = null;
   document.getElementById('videoModal').style.display = 'none';
 }
 
-// ====== 万能播放器（WebCodecs 解码 + Canvas 渲染 + ADTS 音频）======
-const UniversalPlayer = {
-  decoder: null, audioCtx: null, audioSrc: null, playing: false,
-  _script(url) {
-    if (document.querySelector('script[src="' + url + '"]')) return Promise.resolve();
-    return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = url; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
-  },
-  async play(url, canvas, videoEl) {
-    this.stop();
-    // 检测 WebCodecs 是否可用
-    if (typeof VideoDecoder === 'undefined' || typeof EncodedVideoChunk === 'undefined') {
-      throw new Error('当前浏览器不支持 WebCodecs，无法使用万能播放器');
-    }
-    this.playing = true;
-    showVmLoading('初始化…');
-    videoEl.style.display = 'none'; canvas.style.display = 'block';
-    document.getElementById('vmCtrl').style.display = 'none';
-    await this._script('/mp4box.all.js');
-    const UP = this;
-    const vsleep = ms => new Promise(r => setTimeout(r, ms));
-    const st = { vQ: [], vFeed: [], aPend: [], dur: 0, vT: null, aT: null,
-      doneFetch: false, feedDoneV: false, anchor: 0, nextAudio: 0, soft: 0,
-      paused: false, ended: false, stallAt: 0 };
-    UP.st = st; UP.canvas = canvas; UP.ctx = canvas.getContext('2d');
-    let readyRes, readyRej;
-    const ready = new Promise((r, j) => { readyRes = r; readyRej = j; });
-    const fail = e => { if (readyRej) { readyRej(e); readyRej = null; } };
-    const file = MP4Box.createFile();
-    UP.file = file;
-    file.onError = e => fail(new Error('MP4 解析失败'));
-    file.onReady = info => {
-      try {
-        const vt = info.tracks.find(t => t.type === 'video');
-        const at = info.tracks.find(t => t.type === 'audio');
-        if (!vt) return fail(new Error('无视频轨'));
-        st.vT = vt; st.aT = at || null;
-        st.dur = info.duration / info.timescale || 0;
-        canvas.width = vt.track_width; canvas.height = vt.track_height;
-        const cfg = { codec: vt.codec, codedWidth: vt.track_width, codedHeight: vt.track_height };
-        VideoDecoder.isConfigSupported(cfg).then(s => {
-          if (!s.supported) { UP.stop(); return fail(new Error('此视频为 HEVC 编码，当前浏览器不支持。请在 Microsoft Store 安装"HEVC 视频扩展"（免费），或使用 Chrome 浏览器。')); }
-          UP.decoder = new VideoDecoder({ output: f => st.vQ.push(f), error: e => console.error('VideoDecoder:', e) });
-          UP.decoder.configure(cfg);
-          file.setExtractionOptions(vt.id);
-          if (at) file.setExtractionOptions(at.id);
-          file.start();
-          readyRes();
-        }).catch(() => fail(new Error('编码检测失败')));
-      } catch (e) { fail(e); }
-    };
-    file.onSamples = (tid, usr, samples) => {
-      if (!UP.playing || !UP.st) return;
-      if (st.vT && tid === st.vT.id) { for (const s of samples) st.vFeed.push(s); }
-      else if (st.aT && tid === st.aT.id) { for (const s of samples) st.aPend.push(s); }
-    };
-    // 流式下载：边下边喂给解复用器，moov 解析完立即开播，无需等全文件
-    fetch(url).then(resp => {
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      const total = +(resp.headers.get('content-length') || 0);
-      const reader = resp.body.getReader();
-      let off = 0;
-      const pump = () => reader.read().then(({ done, value }) => {
-        if (!UP.playing) return;
-        if (done) { st.doneFetch = true; try { file.flush(); } catch (e) {} return; }
-        const ab = value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength);
-        ab.fileStart = off; off += ab.byteLength;
-        try { file.appendBuffer(ab); } catch (e) {}
-        vmLoadText(total ? ('正在缓冲 ' + Math.round(off / total * 100) + '%') : ('正在缓冲 ' + formatBytes(off)));
-        return pump();
-      }).catch(() => { st.doneFetch = true; fail(new Error('网络中断')); });
-      return pump();
-    }).catch(e => fail(e));
-    await ready;   // moov 就绪即返回（faststart 文件秒开）
-    hideVmLoading();
-    toast('▶ 实时播放中');
-    // ---- 视频喂帧循环（解码队列背压控制）----
-    (async () => {
-      let i = 0;
-      while (UP.playing) {
-        if (i >= st.vFeed.length) {
-          if (st.doneFetch && !(file.isProcessing && file.isProcessing())) { st.feedDoneV = true; return; }
-          await vsleep(30); continue;
-        }
-        if (UP.decoder.decodeQueueSize > 8) { await vsleep(10); continue; }
-        const sm = st.vFeed[i++];
-        try {
-          UP.decoder.decode(new EncodedVideoChunk({
-            type: sm.is_sync ? 'key' : 'delta',
-            timestamp: Math.round(sm.cts / st.vT.timescale * 1e6),
-            duration: Math.round(sm.duration / st.vT.timescale * 1e6),
-            data: sm.data
-          }));
-        } catch (e) { console.error('decode:', e); }
-      }
-    })();
-    // ---- 音频批量调度：攒约1秒样本 → ADTS → decodeAudioData → 按时间线排队 ----
-    if (st.aT) (async () => {
-      UP.actx = new (window.AudioContext || window.webkitAudioContext)();
-      const SR = [96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000,7350];
-      const sr = (st.aT.audio && st.aT.audio.sample_rate) || 44100;
-      const ch = (st.aT.audio && st.aT.audio.channel_count) || 2;
-      const fiIdx = Math.max(0, SR.indexOf(sr));
-      while (UP.playing) {
-        const have = st.aPend.length;
-        if (st.doneFetch && !have) return;
-        if (have < 64 && !(st.doneFetch && have > 0)) { await vsleep(40); continue; }
-        const batch = st.aPend.splice(0, Math.min(have, 512));
-        let tot = 0; for (const s of batch) tot += 7 + s.data.byteLength;
-        const ab = new Uint8Array(tot); let o = 0;
-        for (const s of batch) {
-          const d = new Uint8Array(s.data);
-          ab[o]=0xFF; ab[o+1]=0xF1; ab[o+2]=0x80|(fiIdx<<2)|(ch>>2);
-          ab[o+3]=((ch&3)<<6)|((d.length+7)>>11);
-          ab[o+4]=((d.length+7)>>3)&0xFF; ab[o+5]=((d.length+7)<<5)|0x1F; ab[o+6]=0xFC;
-          ab.set(d,o+7); o+=7+d.length;
-        }
-        try {
-          const buf = await UP.actx.decodeAudioData(ab.buffer);
-          if (!st.anchor) { st.anchor = UP.actx.currentTime + 0.15; st.nextAudio = st.anchor; }
-          const src = UP.actx.createBufferSource();
-          src.buffer = buf; src.connect(UP.actx.destination);
-          const at = Math.max(st.nextAudio, UP.actx.currentTime + 0.01);
-          src.start(at);
-          st.nextAudio = at + buf.duration;
-        } catch (e) { console.error('audio:', e); }
-      }
-    })();
-    // ---- 渲染循环：音频时钟为主，无音轨退化为帧时钟；卡顿自动显示缓冲动画 ----
-    UP.buildCtrl();
-    const loop = () => {
-      if (!UP.playing) return;
-      const t = UP.now();
-      if (!st.paused) {
-        let draw = null;
-        while (st.vQ.length && st.vQ[0].timestamp <= t * 1e6 + 4000) { if (draw) draw.close(); draw = st.vQ.shift(); }
-        if (draw) {
-          try { UP.ctx.drawImage(draw, 0, 0); st.soft = draw.timestamp / 1e6; } catch (e) {}
-          draw.close(); st.stallAt = 0;
-          hideVmLoading();
-        }
-      }
-      const starved = !st.paused && !st.vQ.length && !(UP.decoder && UP.decoder.decodeQueueSize)
-        && !(st.feedDoneV && st.doneFetch) && (!st.dur || t + 0.5 < st.dur);
-      if (starved) {
-        if (!st.stallAt) st.stallAt = performance.now();
-        else if (performance.now() - st.stallAt > 500) showVmLoading('缓冲中…');
-      } else if (st.stallAt) { st.stallAt = 0; hideVmLoading(); }
-      UP.tickUI(t);
-      requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
-  },
-  now() {
-    const st = this.st; if (!st) return 0;
-    if (st.anchor && this.actx) return Math.max(0, this.actx.currentTime - st.anchor);
-    return st.soft;
-  },
-  fmtT(s) { s = Math.max(0, s | 0); return (s / 60 | 0) + ':' + ('0' + (s % 60)).slice(-2); },
-  buildCtrl() {
-    const c = document.getElementById('vmCtrl'); c.style.display = 'flex';
-    const btn = document.getElementById('vcPlay');
-    btn.textContent = '⏸';
-    btn.onclick = () => {
-      const st = this.st; if (!st || st.ended) return;
-      st.paused = !st.paused;
-      btn.textContent = st.paused ? '▶' : '⏸';
-      if (this.actx) { if (st.paused) this.actx.suspend(); else this.actx.resume(); }
-    };
-  },
-  tickUI(t) {
-    const st = this.st; if (!st) return;
-    const ts = (st.vT && st.vT.timescale) || 1;
-    const bufEnd = st.vFeed.length ? st.vFeed[st.vFeed.length - 1].cts / ts : t;
-    document.getElementById('vcPlayed').style.width = Math.min(100, t / (st.dur || 1) * 100) + '%';
-    document.getElementById('vcBuf').style.width = Math.min(100, bufEnd / (st.dur || 1) * 100) + '%';
-    document.getElementById('vcTime').textContent = this.fmtT(t) + ' / ' + this.fmtT(st.dur);
-    if (st.dur && t >= st.dur - 0.25 && st.feedDoneV && !st.vQ.length && !st.ended) {
-      st.ended = true; st.paused = true;
-      document.getElementById('vcPlay').textContent = '▶';
-      if (this.actx) this.actx.suspend();
-      hideVmLoading();
-    }
-  },
-  stop() {
-    this.playing = false;
-    if (this.file) { try { this.file.stop(); } catch (e) {} this.file = null; }
-    if (this.decoder) { try { this.decoder.close(); } catch (e) {} this.decoder = null; }
-    if (this.audioCtx || this.actx) { try { (this.audioCtx || this.actx).close(); } catch (e) {} this.audioCtx = null; this.actx = null; }
-    if (this.audioSrc) { try { this.audioSrc.stop(); } catch (e) {} this.audioSrc = null; }
-    this.st = null;
-    const c = document.getElementById('vmCanvas'); const v = document.getElementById('vmPlayer');
-    const ctrl = document.getElementById('vmCtrl');
-    if (ctrl) ctrl.style.display = 'none';
-    if (c) c.style.display = 'none'; if (v) v.style.display = '';
-  }
-};
-function vmLoadText(t) { var el = document.getElementById('vmLoadText'); if (el) el.textContent = t; }
-function showVmLoading(t) { var el = document.getElementById('vmLoading'); if (el) el.style.display = 'flex'; vmLoadText(t || '加载中…'); }
-function hideVmLoading() { var el = document.getElementById('vmLoading'); if (el) el.style.display = 'none'; }
-async function playUniversal(v) {
-  const canvas = document.getElementById('vmCanvas'), video = document.getElementById('vmPlayer');
-  try {
-    await UniversalPlayer.play(v.url, canvas, video);
-  } catch(e) {
-    if (modalVideoId === null || document.getElementById('videoModal').style.display === 'none') { UniversalPlayer.stop(); return; }
-    UniversalPlayer.stop();
-    hideVmLoading();
-    canvas.style.display = 'none'; video.style.display = '';
-    video.src = v.url; video.play().catch(() => {});
-    if (e && e.message && String(e.message).indexOf('HEVC 视频扩展') >= 0) toast(e.message, 'error');
-  }
-}
 document.addEventListener('keydown', e => {
   if (e.target && e.target.id === 'vmRenameInput' && e.key === 'Enter') { e.preventDefault(); endVideoRename(true); return; }
   if (e.key !== 'Escape') return;
@@ -1290,14 +1052,7 @@ async function initSettings() {
   <div class="vm-box">
     <button class="vm-close" onclick="closeVideoPlayer()" title="关闭 (Esc)">✕</button>
     <div class="vm-stage">
-      <video id="vmPlayer" controls playsinline></video>
-      <canvas id="vmCanvas" style="display:none;width:100%;max-height:70vh;background:#000;border-radius:8px"></canvas>
-      <div id="vmLoading" class="vm-loading" style="display:none"><div class="vm-spin"></div><div class="vm-loading-text" id="vmLoadText">加载中…</div></div>
-      <div id="vmCtrl" class="vm-ctrl" style="display:none">
-        <button id="vcPlay">⏸</button>
-        <div id="vcBar"><div id="vcBuf"></div><div id="vcPlayed"></div></div>
-        <span id="vcTime">0:00</span>
-      </div>
+      <div id="vmMui" style="width:100%;aspect-ratio:16/9;max-height:70vh;background:#000;border-radius:8px;overflow:hidden"></div>
     </div>
     <div class="vm-info">
       <div style="min-width:0">
