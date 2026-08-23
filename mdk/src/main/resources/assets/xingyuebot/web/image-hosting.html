@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="/mui-player.min.css">
+<script src="/mui-player.min.js"></script>
+<script src="/mui-player-desktop-plugin.min.js"></script>
+<script src="/hls.min.js"></script>
+<script src="/flv.min.js"></script>
+<script src="/dash.all.min.js"></script>
+<title>星玥未眠 - 图床</title>
+<style>
+:root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--hover-bg:rgba(255,255,255,.05);--gradient:linear-gradient(135deg,#667eea,#764ba2);--sep:#333;--btn-outline-text:#8888aa;--btn-outline-border:#2a2a3e;--avatar-border:#667eea;--float-shadow:rgba(0,0,0,.5);--tag-bg:#2a1a3e;--tag-color:#667eea;--tag-border:#3a2a5e}
+.theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#3a2a2a;--text-secondary:#7a6060;--text-muted:#b09898;--accent:#e080a0;--accent2:#d06080;--hover-bg:rgba(224,128,160,.08);--gradient:linear-gradient(135deg,#e080a0,#d06080);--sep:#f0e0e0;--btn-outline-text:#8a7070;--btn-outline-border:#f0e0e0;--avatar-border:#e080a0;--float-shadow:rgba(80,40,40,.3);--tag-bg:#f5e8ec;--tag-color:#d07090;--tag-border:#f0d0d8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);min-height:100vh}
+a{cursor:pointer;color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:inherit}
+input,textarea,select{outline:none;font-family:inherit}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)!important}
+
+/* Header */
+.page-header{background:var(--bg-card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.header-inner{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:52px}
+.header-logo{font-size:17px;font-weight:700;white-space:nowrap;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer}
+.header-logo .logo-icon{background:none;-webkit-background-clip:initial;-webkit-text-fill-color:initial;color:var(--text-primary)}
+.header-nav{display:flex;align-items:center;gap:8px}
+.header-nav a{padding:6px 14px;border-radius:8px;font-size:13px;color:var(--text-secondary);transition:all .2s}
+.header-nav a:hover{color:var(--accent);background:var(--hover-bg)}
+.theme-toggle-btn{background:none;border:1px solid var(--border);border-radius:20px;padding:4px 10px;cursor:pointer;font-size:14px;color:var(--text-secondary);transition:all .2s}
+
+/* Body */
+.body-wrap{max-width:1100px;margin:0 auto;padding:16px}
+
+/* Top bar */
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.top-bar h2{font-size:18px;font-weight:700}
+.view-switch{display:inline-flex;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:3px;gap:2px}
+.view-btn{border:none;background:transparent;color:var(--text-secondary);padding:5px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.view-btn:hover{color:var(--accent)}
+.view-btn.active{background:var(--gradient);color:#fff}
+.folder-section{margin-bottom:14px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.folder-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.folder-list{display:flex;flex-wrap:wrap;gap:8px}
+.folder-item{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--bg-input);color:var(--text-secondary);transition:all .2s}
+.folder-item:hover{border-color:var(--accent);color:var(--accent)}
+.folder-item.active{background:var(--gradient);color:#fff;border-color:transparent}
+.folder-item .f-count{font-size:10px;opacity:.7}
+.folder-item .f-del{color:#f44336;font-weight:bold;font-size:14px;line-height:1;margin-left:2px;cursor:pointer}
+.folder-item .f-del:hover{opacity:.7}
+.breadcrumb{display:flex;align-items:center;gap:6px;margin-bottom:12px;font-size:13px;color:var(--text-secondary)}
+.breadcrumb a{cursor:pointer;color:var(--accent)}
+.breadcrumb a:hover{opacity:.8}
+.stats-info{display:flex;gap:16px;font-size:12px;color:var(--text-secondary)}
+.stats-info .stat b{color:var(--accent);font-size:14px}
+
+/* Upload area */
+.upload-area{border:2px dashed var(--border);border-radius:12px;padding:28px 20px;text-align:center;margin-bottom:16px;transition:all .2s;cursor:pointer;background:var(--bg-card)}
+.upload-area:hover,.upload-area.drag-over{border-color:var(--accent);background:var(--hover-bg)}
+.upload-area .upload-icon{font-size:40px;margin-bottom:8px}
+.upload-area p{font-size:13px;color:var(--text-secondary)}
+.upload-area .upload-hint{font-size:11px;color:var(--text-muted);margin-top:6px}
+
+/* Gallery */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.img-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:all .2s;position:relative}
+.img-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.img-card .thumb{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:var(--bg-input);cursor:pointer}
+.img-card .img-info{padding:8px 10px;font-size:11px;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.img-card .img-info .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.img-card .img-actions{display:flex;gap:4px;padding:0 10px 8px}
+.img-card .img-actions button{flex:1;padding:4px 0;border-radius:6px;font-size:11px;border:1px solid var(--btn-outline-border);background:transparent;color:var(--btn-outline-text);transition:all .2s}
+.img-card .img-actions button:hover{border-color:var(--accent);color:var(--accent)}
+.img-card .img-actions .del:hover{border-color:#f44336;color:#f44336}
+/* ===== 视频模式：每行4个大卡片 ===== */
+.gallery.video-mode{grid-template-columns:repeat(4,1fr);gap:16px;margin-top:5px}
+.gallery.video-mode .thumb{aspect-ratio:16/9!important;object-fit:contain!important;background:#000}
+.video-card{cursor:pointer}
+.video-thumb-wrap{position:relative}
+.play-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.play-overlay span{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;border:1px solid rgba(255,255,255,.35);transition:all .2s;padding-left:3px}
+.video-card:hover .play-overlay span{background:var(--accent);border-color:var(--accent);transform:scale(1.08)}
+@media(max-width:1100px){.gallery.video-mode{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:800px){.gallery.video-mode{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.gallery.video-mode{grid-template-columns:1fr}}
+/* ===== 视频播放弹窗 ===== */
+.vm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px}
+.vm-box{position:relative;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;width:min(960px,100%);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.vm-info{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
+.vm-title{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.vm-meta{font-size:11px;color:var(--text-secondary);margin-top:3px;white-space:nowrap}
+.vm-title-row{display:flex;align-items:center;gap:6px;min-width:0}
+.vm-rename-btn{background:none;border:none;cursor:pointer;font-size:12px;padding:2px 4px;border-radius:4px;color:var(--text-secondary);flex-shrink:0;line-height:1}
+.vm-rename-btn:hover{color:var(--accent);background:var(--bg-hover,rgba(255,255,255,.06))}
+#vmRenameInput{font-size:14px;font-weight:600;padding:2px 8px;border-radius:6px;border:1px solid var(--accent);background:var(--bg-card);color:var(--text-primary);outline:none;min-width:0;width:60%;max-width:340px}
+.vm-actions{display:flex;gap:8px;flex-shrink:0}
+.vm-actions button{padding:6px 14px;border-radius:8px;font-size:12px;border:1px solid var(--btn-outline-border);background:transparent;color:var(--text-primary);cursor:pointer}
+.vm-actions button:hover{border-color:var(--accent);color:var(--accent)}
+.vm-actions button.del:hover{border-color:#f44336;color:#f44336}
+@media(max-width:768px){
+  .vm-info{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px}
+  .vm-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4;text-overflow:clip}
+  .vm-meta{white-space:normal;word-break:break-all}
+  .vm-actions button{flex:1;padding:8px 6px;text-align:center}
+}
+.vm-close{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);font-size:16px;cursor:pointer;z-index:1100;line-height:1;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.vm-close:hover{border-color:#f44336;color:#f44336}
+.vm-stage{position:relative}
+#vmMui{width:100%!important;height:auto!important;aspect-ratio:16/9!important;max-height:70vh;background:#000;border-radius:8px;overflow:hidden}
+
+/* Empty state */
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-muted);font-size:14px}
+.empty-state .icon{font-size:48px;margin-bottom:12px;display:block}
+
+/* Link modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;align-items:center;justify-content:center}
+.modal-overlay.active{display:flex}
+.modal-box{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:24px;width:460px;max-width:calc(100vw - 40px);max-height:80vh;overflow-y:auto}
+.modal-box h3{font-size:16px;margin-bottom:16px}
+.link-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.link-row .link-label{width:70px;font-size:12px;color:var(--text-secondary);flex-shrink:0}
+.link-row input{flex:1;padding:7px 10px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:12px}
+.link-row button{padding:6px 12px;border-radius:6px;font-size:12px;border:1px solid var(--btn-outline-border);background:transparent;color:var(--btn-outline-text)}
+.link-row button:hover{border-color:var(--accent);color:var(--accent)}
+.modal-close{float:right;font-size:20px;cursor:pointer;color:var(--text-muted)}
+.modal-close:hover{color:#f44336}
+.modal-preview{text-align:center;margin-bottom:14px}
+.modal-preview img{max-width:100%;max-height:180px;border-radius:8px}
+
+/* WebDAV settings */
+.settings-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.settings-card h3{font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:4px}
+.form-group input{width:100%;padding:9px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:13px}
+.checkbox-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px}
+.btn{border:none;border-radius:8px;padding:9px 20px;font-size:13px;font-weight:600;transition:all .2s;cursor:pointer}
+.btn-primary{background:var(--gradient);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text-secondary)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:transparent;border:1px solid #f44336;color:#f44336}
+.btn-sm{font-size:12px;padding:6px 14px}
+.action-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.result-msg{font-size:13px;margin-top:10px}
+.result-msg.ok{color:#4caf50}
+.result-msg.err{color:#f44336}
+
+/* Toast */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:8px;font-size:14px;z-index:9999;color:#fff;background:#4caf50;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.toast.error{background:#f44336}
+
+/* Bottom nav */
+@media(max-width:768px){
+  .body-wrap{padding:12px}
+  .gallery{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+  .stats-info{gap:10px;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="page-header">
+  <div class="header-inner">
+    <div class="header-logo" id="imageHostLogo" onclick="logoHome()"><span class="logo-icon">🖼️</span> 星玥未眠·图床</div>
+    <div class="header-nav">
+      <a onclick="location.href='/'">🏠 主页</a>
+      <a id="settingsBtn" onclick="location.href='/image-host-settings'" style="display:none" title="图床设置">⚙️</a>
+      <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
+    </div>
+  </div>
+</div>
+
+<!-- Body -->
+<div class="body-wrap">
+  <!-- Top bar -->
+  <div class="top-bar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <h2 id="viewTitle">🖼️ 我的图床</h2>
+      <div class="view-switch">
+        <button class="view-btn active" id="viewPrivate" onclick="switchView('private')">🙋 我的图床</button>
+        <button class="view-btn" id="viewPublic" onclick="switchView('public')">🌐 公开图床</button>
+        <button class="view-btn" id="viewVideo" onclick="switchView('video')">🎬 公开视频</button>
+      </div>
+    </div>
+    <div class="stats-info">
+      <span class="stat">📁 共 <b id="statTotal">0</b> <span id="statUnit">张</span></span>
+      <span class="stat">📦 占用 <b id="statBytes">0 B</b></span>
+      <span class="stat">📊 配额 <b id="statQuota">0 B</b></span>
+    </div>
+  </div>
+
+  <!-- Folders -->
+  <div class="folder-section">
+    <div class="folder-bar">
+      <span style="font-size:13px;color:var(--text-secondary);font-weight:600">📂 分类文件夹</span>
+      <button class="btn btn-outline btn-sm" id="createFolderBtn" onclick="createFolder()">＋ 新建文件夹</button>
+    </div>
+    <div class="folder-list" id="folderList">
+      <div class="folder-item active" id="folderRoot" onclick="openFolder('')">📁 未分类图片</div>
+    </div>
+  </div>
+
+  <!-- Upload -->
+  <div id="uploadSection">
+    <div class="upload-area" id="uploadArea" onclick="if(event.target.tagName!=='INPUT')document.getElementById('fileInput').click()">
+      <div class="upload-icon">📤</div>
+      <p id="uploadHintMain"><strong>点击选择图片</strong> 或拖拽到此处</p>
+      <p class="upload-hint" id="uploadHintSub">支持 JPG / PNG / GIF / WebP，单张最大 10MB，最多 8 张</p>
+      <div id="compressRow" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:12px;color:var(--text-secondary)" onclick="event.stopPropagation()">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="compressToggle" checked style="accent-color:var(--accent)">
+          🗜️ 自动压缩（JPEG 质量 0.8，超 2048px 自动缩放）
+        </label>
+      </div>
+      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/gif,image/webp" multiple style="display:none" onchange="handleFiles(this.files)">
+    </div>
+    <!-- 上传进度 -->
+    <div id="uploadProgress" style="display:none;margin-top:8px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px 14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;color:var(--text-secondary)">
+        <span id="progressLabel">📤 上传中...</span>
+        <span id="progressText">0 MB / 0 MB</span>
+      </div>
+      <div style="width:100%;height:6px;background:var(--bg-input);border-radius:3px;overflow:hidden">
+        <div id="progressBar" style="width:0%;height:100%;background:var(--gradient);border-radius:3px;transition:width .3s"></div>
+      </div>
+    </div>
+    <!-- 视频上传：名称输入 -->
+    <div id="videoNameRow" style="display:none;margin-top:10px;max-width:500px">
+      <div class="form-group" style="margin-bottom:0"><label>视频名称</label><input id="videoNameInput" placeholder="输入视频名称（可选，不填则用文件名）" style="width:100%;padding:9px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:13px"></div>
+    </div>
+    <!-- 搜索栏（视频模式显示） -->
+    <div id="searchRow" style="display:none;margin-top:10px;display:none;gap:8px;align-items:center">
+      <input id="videoSearchInput" placeholder="搜索视频名称..." style="flex:1;padding:9px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:13px">
+      <button class="btn btn-outline btn-sm" onclick="searchVideos()">🔍 搜索</button>
+      <button class="btn btn-outline btn-sm" onclick="loadVideos()">✕ 清除</button>
+    </div>
+  </div>
+
+  <!-- Gallery -->
+  <div id="gallery" class="gallery"></div>
+  <div class="empty-state" id="emptyState" style="display:none">
+    <span class="icon">🖼️</span>
+    <span>还没有图片，点击上方区域上传第一张吧</span>
+  </div>
+</div>
+
+<!-- Link modal -->
+<div class="modal-overlay" id="linkModal">
+  <div class="modal-box">
+    <span class="modal-close" onclick="closeLinkModal()">&times;</span>
+    <h3>🔗 图片链接</h3>
+    <div class="modal-preview"><img id="linkPreview" src="" alt="预览"></div>
+    <div class="link-row"><span class="link-label">URL</span><input id="linkUrl" readonly onclick="this.select()"><button onclick="copyVal('linkUrl')">复制</button></div>
+    <div class="link-row"><span class="link-label">Markdown</span><input id="linkMd" readonly onclick="this.select()"><button onclick="copyVal('linkMd')">复制</button></div>
+    <div class="link-row"><span class="link-label">BBCode</span><input id="linkBb" readonly onclick="this.select()"><button onclick="copyVal('linkBb')">复制</button></div>
+    <div class="link-row"><span class="link-label">HTML</span><input id="linkHtml" readonly onclick="this.select()"><button onclick="copyVal('linkHtml')">复制</button></div>
+  </div>
+</div>
+
+<!-- Bottom nav -->
+<script>
+// ====== Constants ======
+const API = '/api';
+let TOKEN = localStorage.getItem('xingyue_token') || '';
+let currentUser = null;
+let currentScope = 'private';  // 'private' / 'public' / 'video'
+let currentFolder = '';        // 当前文件夹 id（''=根目录）
+try { currentUser = JSON.parse(localStorage.getItem('xingyue_user') || '{}'); } catch(e) {}
+
+// ====== Theme（独立于博客主题，使用 imagehost_theme 键） ======
+if (localStorage.getItem('imagehost_theme') === 'dark') {
+  // 默认亮色；只有显式存了 dark 才用暗色
+} else {
+  document.body.classList.add('theme-light');
+  document.getElementById('themeToggleBtn').textContent = '☀️';
+}
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('theme-light');
+  const theme = isLight ? 'light' : 'dark';
+  localStorage.setItem('imagehost_theme', theme);
+  document.getElementById('themeToggleBtn').textContent = isLight ? '☀️' : '🌙';
+}
+
+// ====== View switch ======
+function logoHome() {
+  if (currentScope !== 'private') switchView('private');
+  else location.reload();
+}
+function switchView(scope) {
+  if (scope === currentScope) return;
+  currentScope = scope;
+  currentFolder = '';
+  document.getElementById('viewPrivate').classList.toggle('active', scope === 'private');
+  document.getElementById('viewPublic').classList.toggle('active', scope === 'public');
+  document.getElementById('viewVideo').classList.toggle('active', scope === 'video');
+  const isVideo = scope === 'video';
+  document.getElementById('viewTitle').textContent = isVideo ? '🎬 公开视频' : scope === 'public' ? '🌐 公开图床' : '🖼️ 我的图床';
+  // 图床元素显隐
+  document.querySelector('.folder-section').style.display = isVideo ? 'none' : '';
+  document.getElementById('compressRow').style.display = (isVideo || isTgDirect()) ? 'none' : '';
+  document.getElementById('videoNameRow').style.display = isVideo ? '' : 'none';
+  document.getElementById('searchRow').style.display = isVideo ? 'flex' : 'none';
+  // 立即清空旧内容，显示加载态
+  const gallery = document.getElementById('gallery');
+  gallery.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text-muted);font-size:14px">⏳ 加载中...</div>';
+  gallery.style.display = 'grid';
+  gallery.classList.remove('video-mode');
+  document.getElementById('emptyState').style.display = 'none';
+  if (isVideo) {
+    document.getElementById('uploadHintMain').innerHTML = '<strong>点击选择视频</strong> 或拖拽到此处';
+    document.getElementById('uploadHintSub').textContent = '支持 MP4 / WebM / OGG，单个最大 900MB，每次仅可上传一个';
+    document.getElementById('fileInput').accept = 'video/mp4,video/webm,video/ogg';
+    document.getElementById('fileInput').removeAttribute('multiple');
+    loadVideos();
+  } else {
+    document.getElementById('uploadHintMain').innerHTML = '<strong>点击选择图片</strong> 或拖拽到此处';
+    document.getElementById('uploadHintSub').textContent = '支持 JPG / PNG / GIF / WebP，单张最大 10MB，最多 8 张';
+    document.getElementById('fileInput').accept = 'image/png,image/jpeg,image/gif,image/webp';
+    document.getElementById('fileInput').setAttribute('multiple', '');
+    loadFolders();
+    loadImages();
+    loadStats();
+  }
+}
+
+// ====== 文件夹 ======
+function openFolder(id) {
+  currentFolder = id || '';
+  // 高亮当前文件夹
+  document.querySelectorAll('.folder-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.folder === currentFolder);
+  });
+  loadImages();
+}
+
+async function createFolder() {
+  const name = prompt('输入文件夹名称：');
+  if (!name || !name.trim()) return;
+  try {
+    const r = await fetch(API + '/image-host/folders', {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({name: name.trim(), scope: currentScope})
+    });
+    const d = await r.json();
+    if (d.ok) { toast('✅ 文件夹已创建'); loadFolders(); }
+    else toast(d.error || '创建失败', 'error');
+  } catch(e) { toast('创建失败', 'error'); }
+}
+
+async function renameFolder(id, oldName) {
+  const name = prompt('输入新的文件夹名称：', oldName);
+  if (!name || !name.trim() || name.trim() === oldName) return;
+  try {
+    const r = await fetch(API + '/image-host/folder', {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({action: 'rename', id: id, name: name.trim()})
+    });
+    const d = await r.json();
+    if (d.ok) { toast('✅ 已重命名'); loadFolders(); }
+    else toast(d.error || '重命名失败', 'error');
+  } catch(e) { toast('重命名失败', 'error'); }
+}
+
+async function deleteFolder(id) {
+  if (!confirm('确定删除该文件夹吗？文件夹内图片会移到「未分类图片」')) return;
+  try {
+    const r = await fetch(API + '/image-host/folder', {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({action: 'delete', id: id})
+    });
+    const d = await r.json();
+    if (d.ok) {
+      toast('已删除文件夹');
+      if (currentFolder === id) currentFolder = '';
+      loadFolders();
+      loadImages();
+    }
+    else toast(d.error || '删除失败', 'error');
+  } catch(e) { toast('删除失败', 'error'); }
+}
+
+async function moveImage(imageId) {
+  // 显示文件夹选择
+  const folderOptions = await loadFolderOptions();
+  const choice = prompt('选择目标文件夹（输入编号）：\n0. 未分类图片（根目录）\n' + folderOptions);
+  if (choice === null) return;
+  let folderId = '';
+  if (choice !== '0') {
+    const idx = parseInt(choice);
+    const folders = window._currentFolders || [];
+    if (isNaN(idx) || idx < 1 || idx > folders.length) { toast('无效选择', 'error'); return; }
+    folderId = folders[idx - 1].id;
+  }
+  try {
+    const r = await fetch(API + '/image-host/folder', {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({action: 'move', imageId: imageId, folderId: folderId || null})
+    });
+    const d = await r.json();
+    if (d.ok) { toast('✅ 已移动'); loadFolders(); loadImages(); }
+    else toast(d.error || '移动失败', 'error');
+  } catch(e) { toast('移动失败', 'error'); }
+}
+
+async function loadFolderOptions() {
+  try {
+    const r = await fetch(API + '/image-host/folders?scope=' + currentScope, {headers: authHeaders()});
+    const d = await r.json();
+    const folders = d.folders || [];
+    window._currentFolders = folders;
+    return folders.map((f, i) => (i + 1) + '. ' + f.name).join('\n');
+  } catch(e) { return ''; }
+}
+
+async function loadFolders() {
+  try {
+    const r = await fetch(API + '/image-host/folders?scope=' + currentScope, {headers: authHeaders()});
+    const d = await r.json();
+    const folders = d.folders || [];
+    window._currentFolders = folders;
+    const list = document.getElementById('folderList');
+    const isAdmin = currentUser.role === 'admin';
+    let html = '<div class="folder-item' + (currentFolder === '' ? ' active' : '') + '" data-folder="" id="folderRoot" onclick="openFolder(\'\')">📁 未分类图片</div>';
+    html += folders.map(f => {
+      const canManage = isAdmin || f.owner === currentUser.username;
+      return '<div class="folder-item' + (currentFolder === f.id ? ' active' : '') + '" data-folder="' + f.id + '" onclick="openFolder(\'' + f.id + '\')">'
+        + '📂 ' + esc(f.name) + ' <span class="f-count">(' + (f.count || 0) + ')</span>'
+        + (canManage ? '<span class="f-del" onclick="event.stopPropagation();renameFolder(\'' + f.id + '\',\'' + esc(f.name) + '\')" title="重命名">✏️</span>' : '')
+        + (canManage ? '<span class="f-del" onclick="event.stopPropagation();deleteFolder(\'' + f.id + '\')" title="删除">&times;</span>' : '')
+        + '</div>';
+    }).join('');
+    list.innerHTML = html;
+    // 公开图床非管理员每人仅 1 个文件夹：已有则隐藏创建按钮（admin 可无限创建）
+    if (currentScope === 'public' && !isAdmin && folders.some(f => f.owner === currentUser.username)) {
+      document.getElementById('createFolderBtn').style.display = 'none';
+    } else {
+      document.getElementById('createFolderBtn').style.display = '';
+    }
+  } catch(e) {}
+}
+
+// ====== Auth check ======
+if (!TOKEN || !currentUser.username) {
+  toast('请先登录', 'error');
+  setTimeout(() => location.href = '/', 1200);
+}
+
+function authHeaders() {
+  return {'Content-Type': 'application/json', 'X-Auth-Token': TOKEN};
+}
+
+// ====== Utils ======
+function esc(s) {
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+function formatBytes(n) {
+  if (!n) return '0 B';
+  if (n < 1024) return n + ' B';
+  if (n < 1024*1024) return (n/1024).toFixed(1) + ' KB';
+  return (n/1024/1024).toFixed(1) + ' MB';
+}
+function toast(msg, type) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type === 'error' ? ' error' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ====== Drag & drop ======
+const uploadArea = document.getElementById('uploadArea');
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+uploadArea.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadArea.classList.remove('drag-over');
+  if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+});
+
+// ====== Video Load ======
+async function loadVideos(query, retries = 3) {
+  try {
+    let url = API + '/video-host/list';
+    if (query) url += '?q=' + encodeURIComponent(query);
+    const r = await fetch(url, {headers: authHeaders()});
+    if (r.status === 401) { localStorage.removeItem('xingyue_token'); location.href = '/'; return; }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    const videos = d.videos || [];
+    document.getElementById('statTotal').textContent = videos.length;
+    document.getElementById('statUnit').textContent = '个';
+    document.getElementById('statBytes').textContent = formatBytes(d.used || 0);
+    document.getElementById('statQuota').textContent = '总 ' + formatBytes(d.limit || 0);
+    const gallery = document.getElementById('gallery');
+    const empty = document.getElementById('emptyState');
+    if (!videos.length) {
+      gallery.style.display = 'none';
+      empty.style.display = 'block';
+      empty.innerHTML = '<span class="icon">🎬</span><span>' + (query ? '没有找到匹配的视频' : '还没有视频，点击上方区域上传第一个吧') + '</span>';
+      return;
+    }
+    gallery.style.display = 'grid';
+    empty.style.display = 'none';
+    gallery.classList.add('video-mode');
+    currentVideos = videos;
+    gallery.innerHTML = videos.map(v => {
+      const isAdmin = currentUser.role === 'admin';
+      const canDelete = isAdmin || v.uploader === currentUser.username;
+      const storageLabel = v.storage === 'tg' ? '<div style="padding:0 10px 4px;font-size:10px;color:#4caf50">☁️ 云储存</div>' : '<div style="padding:0 10px 4px;font-size:10px;color:var(--text-muted)">💾 本服</div>';
+      return '<div class="img-card video-card" onclick="openVideoPlayer(\'' + v.id + '\')">'
+        + '<div class="video-thumb-wrap">'
+          + '<video class="thumb" src="' + esc(v.url) + '#t=0.5" preload="metadata" muted onerror="this.style.display=\'none\'"></video>'
+          + '<div class="play-overlay"><span>▶</span></div>'
+        + '</div>'
+        + '<div class="img-info">'
+          + '<span class="name" title="' + esc(v.name) + '">' + esc(v.name) + '</span>'
+          + '<span>' + formatBytes(v.size) + '</span>'
+        + '</div>'
+        + '<div style="padding:0 10px 4px;font-size:10px;color:var(--accent)">👤 ' + esc(v.uploader) + '</div>'
+        + storageLabel
+        + '<div class="img-actions">'
+          + '<button onclick="event.stopPropagation();copyText(\'' + esc(v.url) + '\')">🔗 链接</button>'
+          + (canDelete ? '<button class="del" onclick="event.stopPropagation();deleteVideo(\'' + v.id + '\')">🗑️ 删除</button>' : '')
+        + '</div>'
+      + '</div>';
+    }).join('');
+  } catch(e) {
+    if (!retries || retries <= 0) { toast('加载视频失败', 'error'); return; }
+    await new Promise(r => setTimeout(r, 1500));
+    loadVideos(query, retries - 1);
+  }
+}
+// ====== 视频播放弹窗 ======
+let currentVideos = [];
+let modalVideoId = null;
+function openVideoPlayer(id) {
+  const v = currentVideos.find(x => x.id === id);
+  if (!v) return;
+  modalVideoId = id;
+  const isAdmin = currentUser.role === 'admin';
+  const canDelete = isAdmin || v.uploader === currentUser.username;
+  document.getElementById('vmTitle').textContent = v.name;
+  const _metaBase = formatBytes(v.size) + ' · 👤 ' + v.uploader + ' · ' + (v.storage === 'tg' ? '☁️ 云储存' : '💾 本服') + ' · ' + (v.time || '');
+  document.getElementById('vmMeta').textContent = _metaBase;
+  document.getElementById('vmLinkBtn').onclick = () => copyText(v.url);
+  document.getElementById('vmRenameBtn').onclick = () => startVideoRename();
+  document.getElementById('vmDlBtn').onclick = () => segDownloadVideo(v);
+  endVideoRename(false);
+  document.getElementById('vmDelBtn').style.display = canDelete ? '' : 'none';
+  document.getElementById('vmDelBtn').onclick = () => { closeVideoPlayer(); deleteVideo(id); };
+  document.getElementById('videoModal').style.display = 'flex';
+  if (window._mp) { try { window._mp.destroy(); } catch (e) {} window._mp = null; }
+  if (window._dash) { try { window._dash.reset(); } catch (e) {} window._dash = null; }
+  const _u = (v.url || '').toLowerCase();
+  let _parse;
+  if (_u.indexOf('.m3u8') !== -1 && typeof Hls === 'function' && Hls.isSupported()) {
+    _parse = { type: 'hls', loader: Hls };
+  } else if (_u.indexOf('.flv') !== -1 && typeof flvjs !== 'undefined' && flvjs.isSupported()) {
+    _parse = { type: 'flv', loader: flvjs, config: { cors: true } };
+  } else if (_u.indexOf('.mpd') !== -1 && window.dashjs) {
+    _parse = { customKernel: function(video, src) {
+      const dp = dashjs.MediaPlayer().create();
+      dp.initialize(video, src, false);
+      window._dash = dp;
+    } };
+  }
+  const _cfg = {
+    container: '#vmMui',
+    src: v.url,
+    title: v.name,
+    autoplay: true,
+    height: '100%',
+    autoFit: false,
+    objectFit: 'contain',
+    plugins: [typeof MuiPlayerDesktopPlugin === 'function' ? new MuiPlayerDesktopPlugin({ leaveHiddenControls: false }) : null].filter(Boolean)
+  };
+  if (_parse) _cfg.parse = _parse;
+  window._mp = new MuiPlayer(_cfg);
+}
+function closeVideoPlayer() {
+  if (window._mp) { try { window._mp.destroy(); } catch (e) {} window._mp = null; }
+  if (window._dash) { try { window._dash.reset(); } catch (e) {} window._dash = null; }
+  modalVideoId = null;
+  document.getElementById('videoModal').style.display = 'none';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target && e.target.id === 'vmRenameInput' && e.key === 'Enter') { e.preventDefault(); endVideoRename(true); return; }
+  if (e.key !== 'Escape') return;
+  if (renamingVideo) { endVideoRename(false); return; }
+  if (modalVideoId) closeVideoPlayer();
+});
+let renamingVideo = false;
+function startVideoRename() {
+  const v = currentVideos.find(x => x.id === modalVideoId);
+  if (!v || renamingVideo) return;
+  renamingVideo = true;
+  document.getElementById('vmTitle').style.display = 'none';
+  document.getElementById('vmRenameBtn').style.display = 'none';
+  const inp = document.getElementById('vmRenameInput');
+  inp.value = v.name || '';
+  inp.style.display = '';
+  inp.focus(); inp.select();
+}
+function endVideoRename(save) {
+  const inp = document.getElementById('vmRenameInput');
+  if (!renamingVideo && !save && inp.style.display === 'none') return;
+  const v = currentVideos.find(x => x.id === modalVideoId);
+  const wasRenaming = renamingVideo; renamingVideo = false;
+  inp.style.display = 'none';
+  document.getElementById('vmTitle').style.display = '';
+  document.getElementById('vmRenameBtn').style.display = '';
+  if (!wasRenaming || !save || !v) return;
+  const name = inp.value.trim();
+  if (!name) { toast('名称不能为空', 'error'); return; }
+  if (name === v.name) return;
+  fetch(API + '/video-host/rename', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ id: v.id, name: name }) })
+    .then(r => r.json()).then(d => {
+      if (d.ok) {
+        v.name = name;
+        document.getElementById('vmTitle').textContent = name;
+        toast('✅ 已重命名');
+        loadVideos(document.getElementById('videoSearchInput').value.trim() || undefined);
+      } else { toast(d.error || '重命名失败', 'error'); document.getElementById('vmTitle').textContent = v.name; }
+    }).catch(() => { toast('重命名失败', 'error'); });
+}
+document.addEventListener('focusout', e => { if (e.target && e.target.id === 'vmRenameInput' && renamingVideo) endVideoRename(true); });
+function searchVideos() {
+  const q = document.getElementById('videoSearchInput').value.trim();
+  loadVideos(q || undefined);
+}
+document.getElementById('videoSearchInput').addEventListener('keydown', e => { if (e.key === 'Enter') searchVideos(); });
+async function deleteVideo(id) {
+  if (!confirm('确定删除这个视频吗？')) return;
+  try {
+    const r = await fetch(API + '/video-host/delete', {method: 'POST', headers: authHeaders(), body: JSON.stringify({id: id})});
+    const d = await r.json();
+    if (d.ok) { toast('已删除'); loadVideos(); }
+    else toast(d.error || '删除失败', 'error');
+  } catch(e) { toast('删除失败', 'error'); }
+}
+function copyText(text) {
+  try { navigator.clipboard.writeText(text).then(() => toast('✅ 已复制')); }
+  catch(e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('✅ 已复制'); }
+}
+
+// ====== Upload progress ======
+function formatBytesAuto(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1024*1024) return (n/1024).toFixed(1) + ' KB';
+  if (n < 1024*1024*1024) return (n/1024/1024).toFixed(1) + ' MB';
+  return (n/1024/1024/1024).toFixed(2) + ' GB';
+}
+function showProgress(label, total) {
+  const el = document.getElementById('uploadProgress');
+  el.style.display = '';
+  document.getElementById('progressLabel').textContent = label;
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('progressText').textContent = '0 / ' + formatBytesAuto(total);
+}
+function updateProgress(loaded, total) {
+  const pct = total > 0 ? Math.round(loaded / total * 100) : 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = formatBytesAuto(loaded) + ' / ' + formatBytesAuto(total) + ' (' + pct + '%)';
+}
+function hideProgress() {
+  document.getElementById('uploadProgress').style.display = 'none';
+}
+// ====== 分段下载：直连 Worker 发 Range 请求，浏览器内存拼装，零服务器带宽 ======
+const SEG_WIN = 64 * 1024 * 1024;
+async function fetchRangeV(url, pos, end, tries) {
+  const maxT = tries || 4;
+  for (let t = 1; t <= maxT; t++) {
+    try {
+      const r = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'seg=' + pos, { headers: { Range: 'bytes=' + pos + '-' + end } });
+      if (!r.ok && r.status !== 206) throw new Error('HTTP ' + r.status);
+      const b = new Uint8Array(await r.arrayBuffer());
+      if (b.length !== end - pos + 1) throw new Error('数据不完整(' + formatBytesAuto(b.length) + '/' + formatBytesAuto(end - pos + 1) + ')');
+      return b;
+    } catch (e) {
+      if (t >= maxT) throw e;
+      await sleepMs(800 * t);
+    }
+  }
+}
+async function segDownloadVideo(v) {
+  const total = v.size;
+  if (!total) { window.open(v.url, '_blank'); return; }
+  const name = v.name || 'video.mp4', wins = Math.ceil(total / SEG_WIN);
+  let writer = null; const parts = [];
+  showProgress('⬇ 分段保存：' + name, total);
+  try {
+    if (window.showSaveFilePicker) {
+      let h;
+      try { h = await window.showSaveFilePicker({ suggestedName: name }); }
+      catch (e) { hideProgress(); if (e && e.name === 'AbortError') return; throw e; }
+      writer = await h.createWritable();
+    }
+    for (let i = 0; i < wins; i++) {
+      const pos = i * SEG_WIN, end = Math.min(pos + SEG_WIN, total) - 1;
+      document.getElementById('progressLabel').textContent = '⬇ 分段保存：' + name + '（第' + (i + 1) + '/' + wins + '段）';
+      let buf = await fetchRangeV(v.url, pos, end);
+      if (writer) await writer.write(buf); else parts.push(buf);
+      buf = null;
+      updateProgress(Math.min(pos + SEG_WIN, total), total);
+    }
+    if (writer) await writer.close();
+    else {
+      const blob = new Blob(parts, { type: 'video/mp4' });
+      parts.length = 0;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
+    hideProgress();
+    toast('✅ 已保存 ' + name);
+  } catch (e) {
+    parts.length = 0;
+    if (writer) { try { await writer.abort(); } catch (_) {} }
+    hideProgress();
+    toast('保存失败：' + (e.message || e), 'error');
+  }
+}
+
+function uploadWithProgress(url, body, token, totalSize, label) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.setRequestHeader('X-Auth-Token', token);
+    xhr.upload.onprogress = function(e) { if (e.lengthComputable) updateProgress(e.loaded, e.total); };
+    xhr.onload = function() {
+      hideProgress();
+      try { resolve(JSON.parse(xhr.responseText)); }
+      catch(e) { reject(new Error('parse error')); }
+    };
+    xhr.onerror = function() { hideProgress(); reject(new Error('network error')); };
+    showProgress(label, totalSize);
+    xhr.send(body);
+  });
+}
+
+// ====== Upload ======
+let tgInfoCache = null;
+async function getTgInfo(force) {
+  if (tgInfoCache && !force) return tgInfoCache;
+  try {
+    const r = await fetch(API + '/video-host/tg-info', {headers: authHeaders()});
+    tgInfoCache = await r.json();
+  } catch(e) { tgInfoCache = {enabled: false}; }
+  applyTgMode();
+  return tgInfoCache;
+}
+function isTgDirect() {
+  return !!(tgInfoCache && tgInfoCache.enabled && tgInfoCache.workerUrl && tgInfoCache.storeKey);
+}
+function applyTgMode() {
+  const direct = isTgDirect();
+  // TG 直传模式：服务端不参与上传，压缩功能不可用，隐藏
+  document.getElementById('compressRow').style.display = (currentScope === 'video' || direct) ? 'none' : '';
+}
+
+// 浏览器直传 Worker（不经过本服务器，省上传流量）
+const CHUNK_SIZE = 19.5 * 1024 * 1024;      // 19.5MB 分片（TG 下载接口上限 20MB，留余量）
+const CHUNK_THRESHOLD = 20 * 1024 * 1024;   // 超过 20MB 走分片（CF 限 100MB / TG 上传限 50MB）
+const MAX_VIDEO_SIZE = 900 * 1024 * 1024;   // 单文件上限：免费版 Worker 每请求 50 子请求，48 片 × 19.5MB ≈ 936MB
+function sleepMs(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function uploadSingleToWorker(blob, tgInfo, name, label, baseLoaded, totalSize) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', tgInfo.workerUrl.replace(/\/$/, '') + '/upload', true);
+    xhr.setRequestHeader('X-Store-Key', tgInfo.storeKey);
+    xhr.upload.onprogress = function(e) {
+      if (e.lengthComputable) {
+        const loaded = baseLoaded != null ? Math.min(baseLoaded + e.loaded, totalSize) : e.loaded;
+        updateProgress(loaded, totalSize);
+      }
+    };
+    xhr.onload = function() {
+      try {
+        const d = JSON.parse(xhr.responseText);
+        if (xhr.status === 200 && d.ok) resolve(d);
+        else reject(new Error(d.error || 'HTTP ' + xhr.status));
+      } catch(e) { reject(new Error('响应解析失败')); }
+    };
+    xhr.onerror = function() { reject(new Error('网络错误')); };
+    const fd = new FormData();
+    fd.append('file', blob, name);
+    showProgress(label, totalSize);
+    xhr.send(fd);
+  });
+}
+
+async function uploadFileToWorker(file, tgInfo) {
+  const msgIds = [];
+  try {
+    if (file.size <= CHUNK_THRESHOLD) {
+      const up = await uploadSingleToWorker(file, tgInfo, file.name, '📤 直传云储存: ' + file.name, null, file.size);
+      if (up.message_id) msgIds.push(up.message_id);
+      return {_up: up, _msgIds: msgIds};
+    }
+    // 大文件：切片逐个上传（每片作为 document 存 TG）；片间隔自适应——上传本身耗时≥3s 则不再额外等待（防洪泛 ≈20 条/分钟）
+    const total = Math.ceil(file.size / CHUNK_SIZE);
+    const chunks = [];
+    for (let i = 0; i < total; i++) {
+      const start = i * CHUNK_SIZE;
+      const end = Math.min(file.size, start + CHUNK_SIZE);
+      const blob = file.slice(start, end);
+      const t0 = Date.now();
+      const up = await uploadSingleToWorker(blob, tgInfo, file.name.replace(/\.[^.]+$/, '') + '.c' + i,
+        '📤 直传云储存: ' + file.name + '（分片 ' + (i + 1) + '/' + total + '）', start, file.size);
+      if (up.message_id) msgIds.push(up.message_id);
+      chunks.push({fileId: up.file_id, filePath: up.file_path || null, messageId: up.message_id, size: blob.size});
+      if (i < total - 1) {
+        const remain = 3000 - (Date.now() - t0);
+        if (remain > 0) await sleepMs(remain);
+      }
+    }
+    return {_up: {ok: true, chunked: true, chunks: chunks, size: file.size}, _msgIds: msgIds};
+  } catch(e) {
+    if (msgIds.length) { toast('正在清理云端残余...'); await tgCleanupIds(msgIds, tgInfo); }
+    throw e;
+  }
+}
+async function tgCleanupIds(msgIds, tgInfo) {
+  if (!msgIds || !msgIds.length || !tgInfo || !tgInfo.workerUrl) return;
+  try { await fetch(tgInfo.workerUrl.replace(/\/$/, '') + '/del/cleanup?msgIds=' + msgIds.join(','), { method: 'DELETE', headers: {'X-Store-Key': tgInfo.storeKey} }); } catch(e) {}
+}
+
+async function handleFiles(files) {
+  if (!files || !files.length) return;
+  if (currentScope === 'video') {
+    const file = files[0];
+    if (!file) return;
+    if (file.size > MAX_VIDEO_SIZE) { toast('视频超过900MB限制', 'error'); return; }
+    const videoName = document.getElementById('videoNameInput').value.trim() || file.name;
+    const tgInfo = await getTgInfo();
+    try {
+      let d;
+      if (tgInfo && tgInfo.enabled && tgInfo.workerUrl && tgInfo.storeKey) {
+        // 直传 Worker，然后只把元信息发给服务器登记
+        let upResult, upMsgIds = [];
+        try {
+          const upWrap = await uploadFileToWorker(file, tgInfo);
+          upResult = upWrap._up; upMsgIds = upWrap._msgIds || [];
+        } catch(e) {
+          hideProgress(); toast('❌ 视频上传失败: ' + e.message, 'error'); loadVideos(); return;
+        }
+        const reg = {fileName: file.name, name: videoName, size: file.size, mime: file.type || 'video/mp4'};
+        if (upResult.chunked) {
+          reg.chunks = upResult.chunks;
+        } else {
+          reg.fileId = upResult.file_id; reg.filePath = upResult.file_path || null; reg.messageId = upResult.message_id;
+        }
+        try {
+          const r = await fetch(API + '/video-host/register', {
+            method: 'POST', headers: authHeaders(),
+            body: JSON.stringify(reg)
+          });
+          d = await r.json();
+        } catch(e) {
+          if (upMsgIds.length) { toast('正在清理云端残余...'); await tgCleanupIds(upMsgIds, tgInfo); }
+          hideProgress(); toast('❌ 视频登记失败: ' + e.message, 'error'); loadVideos(); return;
+        }
+      } else {
+        // 本地模式：走服务器
+        const base64 = await fileToBase64(file);
+        const payload = JSON.stringify({video: base64, fileName: file.name, name: videoName, size: file.size, mime: file.type || 'video/mp4'});
+        d = await uploadWithProgress(API + '/video-host/upload', payload, TOKEN, file.size, '📤 上传视频: ' + file.name);
+      }
+      hideProgress();
+      if (d.ok) { toast('✅ 视频上传成功'); document.getElementById('videoNameInput').value = ''; }
+      else toast('❌ ' + (d.error || '上传失败'), 'error');
+    } catch(e) { hideProgress(); toast('❌ 视频上传失败: ' + e.message, 'error'); }
+    loadVideos();
+    return;
+  }
+  const list = Array.from(files).slice(0, 8);
+  await getTgInfo();
+  const direct = isTgDirect();
+  const compress = direct ? false : document.getElementById('compressToggle').checked;
+  toast('开始上传 ' + list.length + ' 张图片...');
+  for (const file of list) {
+    if (file.size > 10 * 1024 * 1024) { toast(file.name + ' 超过10MB', 'error'); continue; }
+    try {
+      let d;
+      if (direct) {
+        // 直传 Worker，然后登记元信息
+        let upResult, upMsgIds = [];
+        try {
+          const upWrap = await uploadFileToWorker(file, tgInfoCache);
+          upResult = upWrap._up; upMsgIds = upWrap._msgIds || [];
+        } catch(e) { hideProgress(); toast('❌ ' + file.name + ' 上传失败: ' + e.message, 'error'); continue; }
+        try {
+          const r = await fetch(API + '/image-host/register', {
+            method: 'POST', headers: authHeaders(),
+            body: JSON.stringify({fileName: file.name, scope: currentScope, folder: currentFolder || null,
+              size: file.size, mime: file.type || 'image/png', fileId: upResult.file_id, filePath: upResult.file_path || null, messageId: upResult.message_id})
+          });
+          d = await r.json();
+        } catch(e) {
+          if (upMsgIds.length) { toast('正在清理云端残余...'); await tgCleanupIds(upMsgIds, tgInfoCache); }
+          hideProgress(); toast('❌ ' + file.name + ' 登记失败', 'error'); continue;
+        }
+        hideProgress();
+      } else {
+        const base64 = await fileToBase64(file);
+        const payload = JSON.stringify({image: base64, fileName: file.name, scope: currentScope, folder: currentFolder || null, compress: compress});
+        d = await uploadWithProgress(API + '/image-host/upload', payload, TOKEN, file.size, '📤 上传: ' + file.name);
+      }
+      if (d.ok) {
+        let msg = '✅ ' + file.name + ' 上传成功';
+        if (d.savings && d.savings > 0) {
+          msg += '（压缩 ' + d.savings + '%，' + formatBytes(d.originalSize) + ' → ' + formatBytes(d.compressedSize) + '）';
+        }
+        toast(msg);
+      }
+      else toast('❌ ' + file.name + ': ' + (d.error || '失败'), 'error');
+    } catch(e) { hideProgress(); toast('❌ ' + file.name + ' 上传失败: ' + e.message, 'error'); }
+  }
+  loadImages();
+  loadStats();
+}
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ====== Gallery ======
+async function loadImages() {
+  try {
+    const url = API + '/image-host/list?scope=' + currentScope + '&folder=' + encodeURIComponent(currentFolder);
+    const r = await fetch(url, {headers: authHeaders()});
+    const d = await r.json();
+    const images = d.images || [];
+    const gallery = document.getElementById('gallery');
+    gallery.classList.remove('video-mode');
+    const empty = document.getElementById('emptyState');
+    if (!images.length) {
+      gallery.style.display = 'none';
+      empty.style.display = 'block';
+      empty.innerHTML = '<span class="icon">🖼️</span><span>' + (currentScope === 'public' ? '公开图床还没有图片，上传第一张分享给大家吧' : '还没有图片，点击上方区域上传第一张吧') + '</span>';
+      return;
+    }
+    gallery.style.display = 'grid';
+    empty.style.display = 'none';
+    gallery.innerHTML = images.map(img => {
+      const isAdmin = currentUser.role === 'admin';
+      const isOwner = img.uploader === currentUser.username;
+      const canDelete = isAdmin || isOwner;
+      return '<div class="img-card">'
+        + '<img class="thumb" src="' + img.url + '" alt="' + esc(img.name) + '" loading="lazy" onclick="openLink(\'' + img.id + '\')">'
+        + '<div class="img-info">'
+          + '<span class="name" title="' + esc(img.name) + '">' + esc(img.name) + '</span>'
+          + '<span>' + formatBytes(img.size) + '</span>'
+        + '</div>'
+        + (currentScope === 'public' ? '<div style="padding:0 10px 4px;font-size:10px;color:var(--accent)">👤 ' + esc(img.uploader) + '</div>' : '')
+        + (img.storage === 'webdav' ? '<div style="padding:0 10px 4px;font-size:10px;color:var(--accent)">☁️ WebDAV</div>' : '')
+        + '<div class="img-actions">'
+          + '<button onclick="openLink(\'' + img.id + '\')">🔗 链接</button>'
+          + (canDelete ? '<button onclick="moveImage(\'' + img.id + '\')">📂 移动</button>' : '')
+          + (canDelete ? '<button class="del" onclick="deleteImage(\'' + img.id + '\')">🗑️ 删除</button>' : '')
+        + '</div>'
+      + '</div>';
+    }).join('');
+  } catch(e) { toast('加载图片失败', 'error'); }
+}
+
+// ====== Delete ======
+async function deleteImage(id) {
+  if (!confirm('确定删除这张图片吗？')) return;
+  try {
+    const r = await fetch(API + '/image-host/delete', {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({id: id})
+    });
+    const d = await r.json();
+    if (d.ok) { toast('已删除'); loadImages(); loadStats(); }
+    else toast(d.error || '删除失败', 'error');
+  } catch(e) { toast('删除失败', 'error'); }
+}
+
+// ====== Link modal ======
+async function openLink(id) {
+  try {
+    const r = await fetch(API + '/image-host/link?id=' + encodeURIComponent(id), {headers: authHeaders()});
+    const d = await r.json();
+    if (!d.url) { toast('获取链接失败', 'error'); return; }
+    // 如果是绝对 URL（含 http）直接用，不改写
+    let url = d.url;
+    if (!url.startsWith('http')) {
+      url = location.origin + new URL(d.url, location.origin).pathname;
+    }
+    document.getElementById('linkPreview').src = url;
+    document.getElementById('linkUrl').value = url;
+    document.getElementById('linkMd').value = d.markdown.replace(d.url, url);
+    document.getElementById('linkBb').value = d.bbcode.replace(d.url, url);
+    document.getElementById('linkHtml').value = d.html.replace(d.url, url);
+    document.getElementById('linkModal').classList.add('active');
+  } catch(e) { toast('获取链接失败', 'error'); }
+}
+function closeLinkModal() {
+  document.getElementById('linkModal').classList.remove('active');
+}
+function copyVal(id) {
+  const el = document.getElementById(id);
+  el.select();
+  el.setSelectionRange(0, 99999);
+  try {
+    navigator.clipboard.writeText(el.value).then(() => toast('✅ 已复制'));
+  } catch(e) {
+    document.execCommand('copy');
+    toast('✅ 已复制');
+  }
+}
+document.getElementById('linkModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeLinkModal();
+});
+
+// ====== Stats ======
+async function loadStats() {
+  try {
+    const r = await fetch(API + '/image-host/stats', {headers: authHeaders()});
+    const d = await r.json();
+    document.getElementById('statUnit').textContent = '张';
+    if (currentScope === 'public') {
+      document.getElementById('statTotal').textContent = d.publicCount || 0;
+      document.getElementById('statBytes').textContent = formatBytes(d.publicBytes || 0);
+      document.getElementById('statQuota').textContent = '总 ' + formatBytes(d.publicQuota || 0);
+    } else {
+      document.getElementById('statTotal').textContent = d.myCount || 0;
+      document.getElementById('statBytes').textContent = formatBytes(d.myBytes || 0);
+      document.getElementById('statQuota').textContent = formatBytes(d.myQuota || 0);
+    }
+  } catch(e) {}
+}
+
+// ====== 权限与 Logo 初始化 ======
+async function initSettings() {
+  // 齿轮按钮仅 admin/blogadmin 可见
+  const settingsBtn = document.getElementById('settingsBtn');
+  if (settingsBtn && (currentUser.role === 'admin' || currentUser.role === 'blogadmin')) {
+    settingsBtn.style.display = 'inline-block';
+  }
+  // 加载图床 Logo（保留🖼️图标不染色，只替换文字）
+  try {
+    const landing = await (await fetch(API + '/landing')).json();
+    if (landing.imageHostTitle) {
+      document.getElementById('imageHostLogo').innerHTML = '<span class="logo-icon">🖼️</span> ' + esc(landing.imageHostTitle);
+    }
+    if (landing.imageHostPageTitle) document.title = landing.imageHostPageTitle;
+  } catch(e) {}
+}
+
+// ====== Init ======
+(async function init() {
+  if (!TOKEN || !currentUser.username) return;
+  await initSettings();
+  getTgInfo();
+  await loadFolders();
+  await loadImages();
+  await loadStats();
+})();
+</script>
+
+<!-- 视频播放弹窗 -->
+<div id="videoModal" class="vm-overlay" style="display:none" onclick="if(event.target===this)closeVideoPlayer()">
+  <div class="vm-box">
+    <button class="vm-close" onclick="closeVideoPlayer()" title="关闭 (Esc)">✕</button>
+    <div class="vm-stage">
+      <div id="vmMui"></div>
+    </div>
+    <div class="vm-info">
+      <div style="min-width:0">
+        <div class="vm-title-row">
+          <div class="vm-title" id="vmTitle"></div>
+          <button id="vmRenameBtn" class="vm-rename-btn" title="修改视频名">✏️</button>
+        </div>
+        <input id="vmRenameInput" maxlength="120" style="display:none"/>
+        <div class="vm-meta" id="vmMeta"></div>
+      </div>
+      <div class="vm-actions">
+        <button id="vmDlBtn">⬇️ 保存</button>
+        <button id="vmLinkBtn">🔗 复制链接</button>
+        <button id="vmDelBtn" class="del">🗑️ 删除</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

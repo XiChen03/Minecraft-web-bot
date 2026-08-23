@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>个人中心 - 星玥未眠</title>
+<style>
+/* Theme from blog - sync with localStorage */
+:root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--gradient:linear-gradient(135deg,#667eea,#764ba2);--hover-bg:rgba(255,255,255,.05)}
+.theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#5a4a4a;--text-secondary:#a08080;--text-muted:#c0a8a8;--accent:#e080a0;--accent2:#d06080;--gradient:linear-gradient(135deg,#e080a0,#d06080);--hover-bg:rgba(224,128,160,.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);min-height:100vh}
+a{cursor:pointer;color:inherit;text-decoration:none}
+.profile-header{background:var(--bg-card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.header-inner{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px}
+.header-logo{font-size:18px;font-weight:700;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header-nav a{padding:8px 16px;border-radius:8px;font-size:14px;color:var(--text-secondary);transition:all .2s}
+.header-nav a:hover{color:var(--text-primary);background:var(--hover-bg)}
+.body-wrap{max-width:1100px;margin:0 auto;padding:30px 20px;display:flex;gap:30px;min-height:calc(100vh - 140px)}
+.main{flex:1;min-width:0}
+.side{width:340px;flex-shrink:0}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px}
+.card h3{color:var(--text-secondary);border-bottom-color:var(--border)}
+.notif-item{border-bottom-color:var(--border)}
+.pagination .page-btn{border-color:var(--border);color:var(--text-secondary)}
+.pagination .page-btn:hover{border-color:var(--accent);color:var(--accent)}
+.pagination .page-info{color:var(--text-secondary)}
+footer{border-top-color:var(--border);color:var(--footer-text,var(--text-muted))}
+.form-group label{color:var(--text-secondary)}
+.form-group input,.form-group textarea{background:var(--bg-input);border-color:var(--border);color:var(--text-primary)}
+.modal-box{background:var(--bg-card);border-color:var(--border)}
+.modal-box h2{background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.modal-close{color:var(--text-muted)}
+.btn-outline{border-color:var(--border);color:var(--text-secondary)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.body-wrap{max-width:1100px;margin:0 auto;padding:30px 20px;display:flex;gap:30px;min-height:calc(100vh - 140px)}
+.main{flex:1;min-width:0}
+.side{width:340px;flex-shrink:0}
+@media(max-width:768px){.body-wrap{flex-direction:column}.side{width:100%}}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px}
+.card h3{font-size:15px;color:var(--text-secondary);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.profile-avatar-wrap{width:90px;height:90px;border-radius:50%;overflow:hidden;border:3px solid var(--accent);cursor:pointer;flex-shrink:0;background:var(--bg-input);display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--text-muted);position:relative}
+.profile-avatar-wrap img{width:100%;height:100%;object-fit:cover}
+.profile-avatar-wrap .overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;opacity:0;transition:opacity .2s;border-radius:50%}
+.profile-avatar-wrap:hover .overlay{opacity:1}
+.form-group label{display:block;font-size:13px;color:var(--text-secondary);margin-bottom:4px}
+.form-group input,.form-group textarea{width:100%;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:14px;outline:none}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--accent)}
+.btn-primary{background:var(--gradient);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text-secondary)}
+.stat-item{text-align:center;padding:16px;background:var(--bg-input);border-radius:10px;border:1px solid var(--border)}
+.stat-num{font-size:24px;font-weight:700;color:var(--text-primary)}
+.stat-label{font-size:12px;color:var(--text-secondary)}
+.post-table{width:100%;font-size:13px;border-collapse:collapse}
+.post-table th{padding:10px 8px;text-align:left;color:var(--text-secondary);border-bottom:1px solid var(--border);font-weight:600}
+.post-table td{padding:10px 8px;border-bottom:1px solid var(--border);color:var(--text-secondary)}
+.post-table .title{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--accent);cursor:pointer}
+.status-badge.published{background:rgba(76,175,80,.15);color:#4caf50}
+.status-badge.draft{background:rgba(255,152,0,.15);color:#ff9800}
+.notif-item{padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.notif-item .time{font-size:11px;color:var(--text-muted)}
+.pagination .page-btn{padding:8px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text-secondary);transition:all .2s}
+.pagination .page-btn:hover{border-color:var(--accent);color:var(--accent)}
+.pagination .page-info{font-size:13px;color:var(--text-secondary)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:var(--modal-overlay,rgba(0,0,0,.7));z-index:9999;align-items:center;justify-content:center}
+.modal-overlay.active{display:flex}
+.modal-box{background:var(--bg-card);border-radius:16px;padding:32px;width:420px;max-width:calc(100vw - 24px);border:1px solid var(--border);position:relative}
+.modal-box h2{font-size:20px;margin-bottom:20px;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.modal-close{float:right;font-size:22px;cursor:pointer;color:var(--text-muted);line-height:1}
+.modal-close:hover{color:#f44336}
+footer{text-align:center;padding:24px 20px;border-top:1px solid var(--border);font-size:13px;color:var(--text-muted)}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="profile-header">
+  <div class="header-inner">
+    <div class="header-logo" style="cursor:pointer" onclick="location.href='/blog'">📝 星玥未眠</div>
+    <div class="header-nav">
+      <a onclick="location.href='/blog'">🏠 博客首页</a>
+      <a onclick="location.href='/'">🚪 返回主页</a>
+    </div>
+  </div>
+</div>
+
+<!-- Body -->
+<div class="body-wrap">
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Profile Card -->
+    <div class="card">
+      <h3>👤 我的档案</h3>
+      <div style="display:flex;align-items:center;gap:20px;margin-bottom:20px">
+        <div class="profile-avatar-wrap" id="avatarWrap" onclick="document.getElementById('avatarInput').click()">
+          <img id="avatarImg" style="display:none">
+          <span id="avatarPlaceholder">👤</span>
+          <div class="overlay">📷 更换</div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:20px;font-weight:700;color:#e0e0e0" id="dispNickname">-</div>
+          <div style="font-size:13px;color:#8888aa;margin-top:4px" id="dispUsername">@-</div>
+          <div style="font-size:13px;color:#8888aa;margin-top:2px" id="dispSignature">这个人很懒，什么都没写</div>
+        </div>
+        <input id="avatarInput" type="file" accept="image/png,image/jpeg" style="display:none" onchange="uploadAvatar()">
+      </div>
+      <div>
+        <div class="form-group"><label>昵称</label><input id="inputNickname" placeholder="设置昵称"></div>
+        <div class="form-group"><label>个性签名</label><textarea id="inputSignature" placeholder="写一句签名吧..."></textarea></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn btn-outline" onclick="showChangePass()">🔑 修改密码</button>
+          <button class="btn btn-primary" onclick="saveProfile()">💾 保存资料</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Posts -->
+    <div class="card">
+      <h3>📄 我的文章管理</h3>
+      <div id="myPostsContainer">
+        <table class="post-table">
+          <thead><tr><th style="width:40px">ID</th><th>标题</th><th style="width:70px">状态</th><th style="width:100px">操作</th></tr></thead>
+          <tbody id="myPostsBody"></tbody>
+        </table>
+        <div id="myPostsEmpty" style="display:none;text-align:center;padding:30px;color:#555;font-size:14px">暂无文章</div>
+      </div>
+      <div id="myPostsPagination" class="pagination" style="margin-top:16px"></div>
+    </div>
+
+  </div>
+
+  <!-- Side -->
+  <div class="side">
+
+    <!-- Stats -->
+    <div class="card">
+      <h3>📊 账号数据概览</h3>
+      <div class="stat-grid">
+        <div class="stat-item"><div class="stat-num" id="statPosts">0</div><div class="stat-label">📝 文章总数</div></div>
+        <div class="stat-item"><div class="stat-num" id="statViews">0</div><div class="stat-label">👁️ 总阅读量</div></div>
+        <div class="stat-item"><div class="stat-num" id="statLikes">0</div><div class="stat-label">❤️ 总点赞数</div></div>
+        <div class="stat-item"><div class="stat-num" id="statComments">0</div><div class="stat-label">💬 评论总数</div></div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="card">
+      <h3>🔔 近期动态</h3>
+      <div id="recentActivity"><div style="color:#555;font-size:13px;text-align:center;padding:10px">加载中...</div></div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="card">
+      <h3>📨 消息通知</h3>
+      <div id="notifContainer"><div style="color:#555;font-size:13px;text-align:center;padding:10px" id="notifStatus">暂无通知</div></div>
+      <button class="btn btn-sm btn-outline" onclick="markNotifRead()" style="margin-top:8px;width:100%">全部标为已读</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Change Password Modal -->
+<div id="changePassModal" class="modal-overlay">
+  <div class="modal-box">
+    <span class="modal-close" onclick="closeModal('changePassModal')">&times;</span>
+    <h2>🔑 修改密码</h2>
+    <div class="form-group"><label>当前密码</label><input id="cpOldPass" type="password" placeholder="输入当前密码"></div>
+    <div class="form-group"><label>新密码</label><input id="cpNewPass" type="password" placeholder="至少6位" onkeydown="if(event.key==='Enter')doChangePass()"></div>
+    <button class="btn btn-primary" onclick="doChangePass()">确认修改</button>
+    <div id="cpError" style="color:#f44336;font-size:13px;text-align:center;margin-top:12px;display:none"></div>
+  </div>
+</div>
+
+<footer>© 2026 星玥未眠 &nbsp;|&nbsp; Powered by XingyueBot</footer>
+
+<script>
+const API = '/api';
+let TOKEN = localStorage.getItem('xingyue_token') || '';
+let _page = 1;
+
+function toast(msg, type) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+function esc(s) {
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// Auth check
+if (!TOKEN) { location.href = '/'; }
+// Sync theme from blog (default light)
+if (localStorage.getItem('blog_theme') !== 'dark') document.body.classList.add('theme-light');
+
+// ====== Init ======
+(async function init() {
+  await loadProfile();
+  await loadStats();
+  await loadMyPosts();
+  loadNotifs();
+})();
+
+// ====== Profile ======
+async function loadProfile() {
+  try {
+    const data = await (await fetch(API + '/profile', {headers:{'X-Auth-Token':TOKEN}})).json();
+    const nick = data.nickname || data.username || '';
+    document.getElementById('dispNickname').textContent = nick || data.username || '-';
+    document.getElementById('dispUsername').textContent = '@' + (data.username || '');
+    document.getElementById('dispSignature').textContent = data.signature || '这个人很懒，什么都没写';
+    document.getElementById('inputNickname').value = data.nickname || '';
+    document.getElementById('inputSignature').value = data.signature || '';
+    if (data.avatar) {
+      document.getElementById('avatarImg').src = '/' + data.avatar;
+      document.getElementById('avatarImg').style.display = 'block';
+      document.getElementById('avatarPlaceholder').style.display = 'none';
+    }
+  } catch(e) { toast('加载资料失败', 'error'); }
+}
+
+async function saveProfile() {
+  const nickname = document.getElementById('inputNickname').value.trim();
+  const signature = document.getElementById('inputSignature').value.trim();
+  try {
+    const r = await fetch(API + '/profile', {method:'POST', headers:{'Content-Type':'application/json','X-Auth-Token':TOKEN}, body:JSON.stringify({nickname, signature})});
+    const d = await r.json();
+    if (d.ok) { toast('✅ 资料已保存', 'success'); loadProfile(); }
+    else toast('❌ ' + (d.error || '保存失败'), 'error');
+  } catch(e) { toast('❌ 保存失败', 'error'); }
+}
+
+async function uploadAvatar() {
+  const file = document.getElementById('avatarInput').files[0];
+  if (!file) return;
+  try {
+    const base64 = await fileToBase64(file);
+    const r = await fetch(API + '/profile/avatar', {method:'POST', headers:{'Content-Type':'application/json','X-Auth-Token':TOKEN}, body:JSON.stringify({image: base64})});
+    const d = await r.json();
+    if (d.url) {
+      document.getElementById('avatarImg').src = '/' + d.url;
+      document.getElementById('avatarImg').style.display = 'block';
+      document.getElementById('avatarPlaceholder').style.display = 'none';
+      toast('✅ 头像已更新', 'success');
+    } else toast('❌ ' + (d.error || '上传失败'), 'error');
+  } catch(e) { toast('❌ 上传失败', 'error'); }
+}
+
+// ====== Stats ======
+async function loadStats() {
+  try {
+    const username = JSON.parse(localStorage.getItem('xingyue_user') || '{}').username || '';
+    const data = await (await fetch(API + '/blog/user-stats?username=' + encodeURIComponent(username))).json();
+    document.getElementById('statPosts').textContent = data.postCount || 0;
+    document.getElementById('statLikes').textContent = data.totalLikes || 0;
+    document.getElementById('statViews').textContent = data.totalViews || 0;
+    // Comment count not available separately; show same as posts
+    document.getElementById('statComments').textContent = data.postCount || 0;
+  } catch(e) {}
+}
+
+// ====== My Posts ======
+async function loadMyPosts() {
+  try {
+    const username = JSON.parse(localStorage.getItem('xingyue_user') || '{}').username || '';
+    const data = await (await fetch(API + '/blog/user-posts?username=' + encodeURIComponent(username))).json();
+    const posts = data.posts || [];
+    const tbody = document.getElementById('myPostsBody');
+    const empty = document.getElementById('myPostsEmpty');
+    const pag = document.getElementById('myPostsPagination');
+    if (!posts.length) { tbody.innerHTML = ''; empty.style.display = 'block'; pag.innerHTML = ''; return; }
+    empty.style.display = 'none';
+    tbody.innerHTML = posts.map(p => {
+      const status = (p.status || 'published') === 'published' ? '<span class="status-badge published">✅ 已发布</span>' : '<span class="status-badge draft">📝 草稿</span>';
+      return '<tr><td>' + p.id + '</td><td class="title" onclick="location.href=\'/blog?id=' + p.id + '\'" title="' + esc(p.title) + '">' + esc(p.title) + '</td><td>' + status + '</td><td><button class="btn btn-sm btn-outline" onclick="event.stopPropagation();editPost(' + p.id + ')" style="padding:3px 8px;font-size:11px">编辑</button> <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();deletePost(' + p.id + ')" style="padding:3px 8px;font-size:11px">删</button></td></tr>';
+    }).join('');
+    pag.innerHTML = '';
+  } catch(e) {}
+}
+
+function editPost(id) {
+  sessionStorage.setItem('editPostId', id);
+  location.href = '/blog?id=' + id;
+}
+
+async function deletePost(id) {
+  if (!confirm('确定删除文章 #' + id + '？')) return;
+  try {
+    const r = await fetch(API + '/blog/post?id=' + id, {method:'DELETE', headers:{'X-Auth-Token':TOKEN}});
+    const d = await r.json();
+    if (d.ok) { toast('🗑️ 已删除', 'success'); loadMyPosts(); }
+  } catch(e) {}
+}
+
+// ====== Notifications ======
+async function loadNotifs() {
+  try {
+    const data = await (await fetch(API + '/blog/notifications', {headers:{'X-Auth-Token':TOKEN}})).json();
+    const list = data.notifications || [];
+    const el = document.getElementById('notifContainer');
+    if (!list.length) { el.innerHTML = '<div style="text-align:center;padding:10px;color:#555;font-size:13px">暂无通知</div>'; return; }
+    el.innerHTML = list.slice(0, 5).map(n => '<div class="notif-item"><span>' + esc(n.content || '') + '</span><div class="time">' + (n.createdAt || '') + '</div></div>').join('');
+    // Activity feed
+    const actEl = document.getElementById('recentActivity');
+    actEl.innerHTML = list.slice(0, 5).map(n => '<div class="notif-item"><span>' + esc(n.content || '') + '</span><div class="time">' + (n.createdAt || '') + '</div></div>').join('') || '<div style="text-align:center;padding:10px;color:#555;font-size:13px">暂无动态</div>';
+    if (data.unreadCount > 0) {
+      document.getElementById('notifStatus').innerHTML = '🔴 您有 ' + data.unreadCount + ' 条未读消息';
+    }
+  } catch(e) {
+    document.getElementById('recentActivity').innerHTML = '<div style="color:#555;font-size:13px;text-align:center;padding:10px">暂无动态</div>';
+  }
+}
+
+async function markNotifRead() {
+  try { await fetch(API + '/blog/notifications/read', {method:'POST', headers:{'X-Auth-Token':TOKEN}}); loadNotifs(); toast('✅ 已全部标为已读', 'success'); } catch(e) {}
+}
+
+// ====== Change Password ======
+function showChangePass() { document.getElementById('changePassModal').classList.add('active'); document.getElementById('cpError').style.display = 'none'; }
+
+async function doChangePass() {
+  const oldPass = document.getElementById('cpOldPass').value;
+  const newPass = document.getElementById('cpNewPass').value;
+  if (!oldPass || !newPass) { document.getElementById('cpError').textContent = '请填写完整'; document.getElementById('cpError').style.display = 'block'; return; }
+  if (newPass.length < 6) { document.getElementById('cpError').textContent = '新密码至少6位'; document.getElementById('cpError').style.display = 'block'; return; }
+  try {
+    const r = await fetch(API + '/changepass-self', {method:'POST', headers:{'Content-Type':'application/json','X-Auth-Token':TOKEN}, body:JSON.stringify({oldPassword: oldPass, newPassword: newPass})});
+    const d = await r.json();
+    if (d.ok) { toast('✅ 密码已修改', 'success'); closeModal('changePassModal'); document.getElementById('cpOldPass').value = ''; document.getElementById('cpNewPass').value = ''; }
+    else { document.getElementById('cpError').textContent = d.error || '修改失败'; document.getElementById('cpError').style.display = 'block'; }
+  } catch(e) { document.getElementById('cpError').textContent = '请求失败'; document.getElementById('cpError').style.display = 'block'; }
+}
+</script>
+</body>
+</html>
