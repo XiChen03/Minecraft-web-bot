@@ -30,6 +30,9 @@ tg-storage/.env
 standalone-dist/
 xingyueblog/
 
+# local test server (forge install + world + logs)
+test-server/
+
 # local tool state
 .reasonix/
 
