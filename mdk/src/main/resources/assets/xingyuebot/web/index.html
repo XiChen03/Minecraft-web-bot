@@ -515,7 +515,7 @@ async function showMain(username, role) {
   if (!msgPollTimer) startMsgPoll();
 }
 
-function hasRole(role, name) { return (' ' + role + ' ').includes(' ' + name + ' '); }
+function hasRole(role, name) { if (!role) return false; return (' ' + role.replace(/,/g, ' ') + ' ').indexOf(' ' + name + ' ') > -1; }
 
 function renderUserMenu(username, role) {
   const items = document.getElementById('userDropdownItems');

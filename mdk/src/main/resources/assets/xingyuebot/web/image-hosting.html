@@ -261,7 +261,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)!important}
 </div>
 
 <!-- Bottom nav -->
-<script>function hasRole(role,name){return(' '+role+' ').indexOf(' '+name+' ')>-1}
+<script>function hasRole(r,n){if(!r)return false;return((" "+r.replace(/,/g," ")).indexOf(" "+n+" ")>-1)}
 
 // ====== Constants ======
 const API = '/api';

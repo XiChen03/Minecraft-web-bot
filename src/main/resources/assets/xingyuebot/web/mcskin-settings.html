@@ -60,7 +60,7 @@ a{cursor:pointer;color:inherit;text-decoration:none}
 
 <div class="toast" id="toast" style="display:none"></div>
 
-<script>function hasRole(role,name){return(' '+role+' ').indexOf(' '+name+' ')>-1}
+<script>function hasRole(r,n){if(!r)return false;return((" "+r.replace(/,/g," ")).indexOf(" "+n+" ")>-1)}
 
 const API = '/api';
 const TOKEN = localStorage.getItem('xingyue_token') || '';

@@ -380,7 +380,7 @@ input:focus,textarea:focus{border-color:var(--accent)!important}
 </div>
 </div>
 
-<script>function hasRole(r,n){return(" "+r+" ").indexOf(" "+n+" ")>-1}
+<script>function hasRole(r,n){if(!r)return false;return((" "+r.replace(/,/g," ")).indexOf(" "+n+" ")>-1)}
 const API = '/api';
 let TOKEN = localStorage.getItem('xingyue_token') || '';
 let _page = 1;

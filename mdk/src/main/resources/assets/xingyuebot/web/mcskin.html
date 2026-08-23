@@ -355,10 +355,10 @@ table select{background:#16162a;border-color:#2a2a3e;color:#e0e0e0}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="/skin-renderer.js">function hasRole(r,n){return(" "+r+" ").indexOf(" "+n+" ")>-1}</script>
-<script src="/three.min.js">function hasRole(r,n){return(" "+r+" ").indexOf(" "+n+" ")>-1}</script>
-<script src="/skinview3d.bundle.js">function hasRole(r,n){return(" "+r+" ").indexOf(" "+n+" ")>-1}</script>
-<script>function hasRole(r,n){return(" "+r+" ").indexOf(" "+n+" ")>-1}
+<script src="/skin-renderer.js">function hasRole(r,n){if(!r)return false;return((" "+r.replace(/,/g," ")).indexOf(" "+n+" ")>-1)}</script>
+<script src="/three.min.js">function hasRole(r,n){if(!r)return false;return((" "+r.replace(/,/g," ")).indexOf(" "+n+" ")>-1)}</script>
+<script src="/skinview3d.bundle.js">function hasRole(r,n){if(!r)return false;return((" "+r.replace(/,/g," ")).indexOf(" "+n+" ")>-1)}</script>
+<script>function hasRole(r,n){if(!r)return false;return((" "+r.replace(/,/g," ")).indexOf(" "+n+" ")>-1)}
 const API='/api',TOKEN=localStorage.getItem('xingyue_token')||'';
 let currentUser=null,players=[],textures=[],uploadType='skin',libPage=1;
 let previewViewer=null,previewMode='3d',selectedPlayer=null;
