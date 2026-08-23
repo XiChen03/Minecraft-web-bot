@@ -1243,8 +1243,11 @@ function applyBackground(bg) {
   page.className = 'landing bg-' + bg;
   if (bg === 'custom') {
     const isMobile = window.matchMedia('(max-width: 768px)').matches;
-    const imgD = window._landingBgImage || '/api/bg-image';
-    const imgM = window._landingBgImageM || imgD;
+    const rawD = window._landingBgImage || '/api/bg-image';
+    const rawM = window._landingBgImageM || rawD;
+    const bust = u => /^https?:/i.test(u) ? u + (u.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now() : u;
+    const imgD = bust(rawD);
+    const imgM = bust(rawM);
     const sepD = imgD.indexOf('?') >= 0 ? '&' : '?';
     const sepM = imgM.indexOf('?') >= 0 ? '&' : '?';
     const suffix = isMobile ? (imgM + sepM + 'type=mobile') : (imgD + sepD + 'type=desktop');
