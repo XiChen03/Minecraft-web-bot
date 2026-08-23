@@ -5,10 +5,17 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.xingyuebot.Config;
 import com.xingyuebot.XingyueBot;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
+import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,11 +24,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * 独立运行版签到（纯记账）。
- * 不再依赖任何 Minecraft 玩家实体或游戏内经济系统；
- * 签到所得金币直接累计到本地账号余额，可随时查询。
- */
 public class SignInManager {
     private static final Path DATA_DIR = Path.of("config", "xingyuebot");
     private static final Path DATA_FILE = DATA_DIR.resolve("signins.json");
@@ -30,21 +32,38 @@ public class SignInManager {
     private static final Random RANDOM = new Random();
 
     private final Map<String, SignInRecord> records = new ConcurrentHashMap<>();
-    private final Map<String, Integer> balances = new ConcurrentHashMap<>();
+    private final Map<String, Integer> pendingRewards = new ConcurrentHashMap<>();
+
+    private Method addBalanceMethod;
+    private Method deductBalanceMethod;
+    private boolean sellBoxReady = false;
 
     public SignInManager() {
+        trySellBox();
         load();
-        XingyueBot.LOGGER.info("SignInManager initialized (standalone accounting)");
+        XingyueBot.LOGGER.info("SignInManager initialized");
     }
 
-    /** 签到：accountId 可为 QQ 号/openId，displayName 仅为展示名。 */
-    public synchronized String doSignIn(String accountId, String displayName) {
+    private void trySellBox() {
+        try {
+            Class<?> economyClass = Class.forName("com.sellbox.mod.shop.SellBoxEconomy");
+            addBalanceMethod = economyClass.getMethod("addBalance", ServerPlayer.class, int.class);
+            deductBalanceMethod = economyClass.getMethod("deductBalance", ServerPlayer.class, int.class);
+            sellBoxReady = true;
+            XingyueBot.LOGGER.info("SellBox economy API found, will use SellBox coins for sign-in and economy commands");
+        } catch (Exception e) {
+            sellBoxReady = false;
+            XingyueBot.LOGGER.info("SellBox economy not found ({}), sign-in will not grant coins", e.getClass().getSimpleName());
+        }
+    }
+
+    public synchronized String doSignIn(String qqId, String playerName) {
         if (!Config.signInEnabled) {
             return "签到功能已关闭";
         }
 
         String today = LocalDate.now().format(DATE_FMT);
-        SignInRecord rec = records.get(accountId);
+        SignInRecord rec = records.get(qqId);
 
         if (rec != null && rec.lastSignInDate.equals(today)) {
             return "你今天已经签到过了！明天再来吧";
@@ -66,63 +85,128 @@ public class SignInManager {
         }
 
         int totalEarned = (rec != null ? rec.totalEarned : 0) + reward;
-        int balance = balances.getOrDefault(accountId, 0) + reward;
-        records.put(accountId, new SignInRecord(accountId, displayName, today, cycleDay, totalEarned));
-        balances.put(accountId, balance);
+        records.put(qqId, new SignInRecord(qqId, playerName, today, cycleDay, totalEarned));
         save();
 
-        String suffix = isBonus ? " [第" + cycleDay + "天 Bonus!]" : " (第" + cycleDay + "/" + Config.signInCycleDays + "天)";
-        return "签到成功获得：" + reward + " 金币" + suffix
-                + "\n当前余额：" + balance + " 金币"
-                + "\n总签到获得：" + totalEarned + " 金币";
+        if (giveMoney(playerName, reward)) {
+            String suffix = isBonus ? " §e[第" + cycleDay + "天 Bonus!]" : " §7(第" + cycleDay + "/" + Config.signInCycleDays + "天)";
+            int pending = pendingRewards.getOrDefault(playerName, 0);
+            return "§a签到成功获得：§6" + reward + " 金币" + suffix
+                    + "\n§7剩余未上线领取：§6" + pending + " 金币"
+                    + "\n§7总签到获得：§6" + totalEarned + " 金币";
+        }
+
+        pendingRewards.merge(playerName, reward, Integer::sum);
+        save();
+        String suffix = isBonus ? " §e[第" + cycleDay + "天 Bonus!]" : " §7(第" + cycleDay + "/" + Config.signInCycleDays + "天)";
+        int pending = pendingRewards.getOrDefault(playerName, 0);
+        return "§a签到成功获得：§6" + reward + " 金币" + suffix
+                + "\n§7剩余未上线领取：§6" + pending + " 金币"
+                + "\n§7总签到获得：§6" + totalEarned + " 金币";
     }
 
-    public synchronized String getSignInInfo(String accountId, String displayName) {
+    public synchronized String getSignInInfo(String qqId, String playerName) {
         if (!Config.signInEnabled) {
             return "签到功能已关闭";
         }
 
-        SignInRecord rec = records.get(accountId);
+        SignInRecord rec = records.get(qqId);
         if (rec == null) {
-            return "你还没有签到过，发送 /sign 开始签到吧！";
+            return "你还没有签到过，发送 /sign 开始签到吧！\n绑定玩家: " + playerName;
         }
 
         String today = LocalDate.now().format(DATE_FMT);
-        int balance = balances.getOrDefault(accountId, 0);
         if (rec.lastSignInDate.equals(today)) {
             StringBuilder sb = new StringBuilder("今日已签到 (第" + rec.cycleDay + "/" + Config.signInCycleDays + "天");
-            if (rec.cycleDay == Config.signInCycleDays) sb.append(" [Bonus!]");
-            sb.append(")\n当前余额：").append(balance).append(" 金币");
-            sb.append("\n总签到获得：").append(rec.totalEarned).append(" 金币");
+            if (rec.cycleDay == Config.signInCycleDays) sb.append(" §e[Bonus!]");
+            sb.append("§7)\n绑定玩家: ").append(rec.playerName);
+            int pending = pendingRewards.getOrDefault(rec.playerName, 0);
+            if (pending > 0) sb.append("\n§7未上线领取：§6").append(pending).append(" 金币");
+            sb.append("\n§7总签到获得：§6").append(rec.totalEarned).append(" 金币");
             return sb.toString();
         }
-        return "今天还没有签到，发送 /sign 签到吧！\n上次签到: " + rec.lastSignInDate + " (第" + rec.cycleDay + "天)"
-                + "\n当前余额：" + balance + " 金币"
-                + "\n总签到获得：" + rec.totalEarned + " 金币";
+        return "今天还没有签到，发送 /sign 签到吧！\n上次签到: " + rec.lastSignInDate + " (第" + rec.cycleDay + "天)\n绑定玩家: " + rec.playerName
+                + "\n§7总签到获得：§6" + rec.totalEarned + " 金币";
     }
 
-    /** 查询余额。 */
-    public synchronized String getBalance(String accountId) {
-        return "当前余额：" + balances.getOrDefault(accountId, 0) + " 金币";
+    public synchronized String claimPending(String playerName) {
+        Integer pending = pendingRewards.remove(playerName);
+        if (pending == null || pending <= 0) return null;
+
+        if (giveMoney(playerName, pending)) {
+            save();
+            return "§a已发放离线签到奖励 §6" + pending + " 金币";
+        }
+        pendingRewards.put(playerName, pending);
+        return "§c发放金币失败（玩家不在线或经济系统异常），上线后自动领取";
     }
 
-    /** 增加余额（纯记账）。 */
-    public synchronized String addCoins(String accountId, int amount) {
-        if (amount <= 0) return "§c数量必须大于0";
-        int balance = balances.getOrDefault(accountId, 0) + amount;
-        balances.put(accountId, balance);
-        save();
-        return "§a已入账 " + amount + " 金币，当前余额：" + balance;
+    private boolean giveMoney(String playerName, int amount) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return false;
+
+        ServerPlayer player = server.getPlayerList().getPlayerByName(playerName);
+        if (player == null) return false;
+
+        if (!sellBoxReady) trySellBox();
+
+        if (sellBoxReady && addBalanceMethod != null) {
+            try {
+                addBalanceMethod.invoke(null, player, amount);
+                return true;
+            } catch (Exception e) {
+                XingyueBot.LOGGER.warn("Failed to add sign-in money: {}", e.getMessage());
+            }
+        }
+        return false;
     }
 
-    /** 扣减余额（纯记账）。 */
-    public synchronized String deductCoins(String accountId, int amount) {
-        if (amount <= 0) return "§c数量必须大于0";
-        int balance = balances.getOrDefault(accountId, 0);
-        if (balance < amount) return "§c余额不足";
-        balances.put(accountId, balance - amount);
-        save();
-        return "§a已扣除 " + amount + " 金币，当前余额：" + (balance - amount);
+    public String addCoins(String playerName, int amount) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return "§c服务器未就绪";
+        ServerPlayer player = server.getPlayerList().getPlayerByName(playerName);
+        if (player == null) return "§c玩家不在线: " + playerName;
+
+        if (!sellBoxReady) trySellBox();
+        if (!sellBoxReady || addBalanceMethod == null)
+            return "§c经济系统未加载";
+
+        try {
+            addBalanceMethod.invoke(null, player, amount);
+            return "§a已给 §6" + playerName + " §a" + amount + " 金币";
+        } catch (Exception e) {
+            XingyueBot.LOGGER.warn("Failed to add coins: {}", e.getMessage());
+            return "§c操作失败: " + e.getMessage();
+        }
+    }
+
+    public String deductCoins(String playerName, int amount) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return "§c服务器未就绪";
+        ServerPlayer player = server.getPlayerList().getPlayerByName(playerName);
+        if (player == null) return "§c玩家不在线: " + playerName;
+
+        if (!sellBoxReady) trySellBox();
+        if (!sellBoxReady || deductBalanceMethod == null)
+            return "§c经济系统未加载";
+
+        try {
+            boolean ok = (boolean) deductBalanceMethod.invoke(null, player, amount);
+            if (ok) return "§a已扣 §6" + playerName + " §a" + amount + " 金币";
+            return "§c余额不足";
+        } catch (Exception e) {
+            XingyueBot.LOGGER.warn("Failed to deduct coins: {}", e.getMessage());
+            return "§c操作失败: " + e.getMessage();
+        }
+    }
+
+    @SubscribeEvent
+    public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        String name = event.getEntity().getName().getString();
+        String msg = claimPending(name);
+        if (msg != null) {
+            event.getEntity().sendSystemMessage(Component.literal(msg));
+        }
     }
 
     private String yesterday() {
@@ -143,31 +227,21 @@ public class SignInManager {
                 List<Map<String, Object>> recList = data.get("records");
                 if (recList != null) {
                     for (Map<String, Object> m : recList) {
-                        String id = m.get("accountId") != null ? (String) m.get("accountId") : (String) m.get("qqId");
-                        String name = (String) m.get("displayName");
-                        if (name == null) name = (String) m.get("playerName");
+                        String qq = (String) m.get("qqId");
+                        String name = (String) m.get("playerName");
                         String date = (String) m.get("lastSignInDate");
                         int day = m.get("cycleDay") instanceof Number n ? n.intValue() : 1;
                         int total = m.get("totalEarned") instanceof Number n ? n.intValue() : 0;
-                        if (id != null) records.put(id, new SignInRecord(id, name != null ? name : "", date != null ? date : "", day, total));
+                        if (qq != null) records.put(qq, new SignInRecord(qq, name != null ? name : "", date != null ? date : "", day, total));
                     }
                 }
 
-                Object bal = data.get("balances");
-                if (bal instanceof Map<?, ?> balMap) {
-                    for (var e : balMap.entrySet()) {
-                        if (e.getKey() != null && e.getValue() instanceof Number n)
-                            balances.put(e.getKey().toString(), n.intValue());
-                    }
-                } else {
-                    // 兼容旧版：把 pendingRewards 也纳入余额
-                    List<Map<String, Object>> pendList = data.get("pendingRewards");
-                    if (pendList != null) {
-                        for (Map<String, Object> m : pendList) {
-                            String name = (String) m.get("playerName");
-                            int amt = m.get("amount") instanceof Number n ? n.intValue() : 0;
-                            if (name != null) balances.merge(name, amt, Integer::sum);
-                        }
+                List<Map<String, Object>> pendList = data.get("pendingRewards");
+                if (pendList != null) {
+                    for (Map<String, Object> m : pendList) {
+                        String name = (String) m.get("playerName");
+                        int amt = m.get("amount") instanceof Number n ? n.intValue() : 0;
+                        if (name != null && amt > 0) pendingRewards.put(name, amt);
                     }
                 }
             }
@@ -183,22 +257,27 @@ public class SignInManager {
             List<Map<String, Object>> recList = new ArrayList<>();
             for (SignInRecord r : records.values()) {
                 Map<String, Object> m = new LinkedHashMap<>();
-                m.put("accountId", r.accountId);
-                m.put("displayName", r.displayName);
+                m.put("qqId", r.qqId);
+                m.put("playerName", r.playerName);
                 m.put("lastSignInDate", r.lastSignInDate);
                 m.put("cycleDay", r.cycleDay);
                 m.put("totalEarned", r.totalEarned);
                 recList.add(m);
             }
 
-            Map<String, Object> bal = new LinkedHashMap<>();
-            for (var e : balances.entrySet()) {
-                bal.put(e.getKey(), e.getValue());
+            List<Map<String, Object>> pendList = new ArrayList<>();
+            for (var e : pendingRewards.entrySet()) {
+                if (e.getValue() > 0) {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("playerName", e.getKey());
+                    m.put("amount", e.getValue());
+                    pendList.add(m);
+                }
             }
 
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("records", recList);
-            data.put("balances", bal);
+            data.put("pendingRewards", pendList);
 
             try (Writer w = Files.newBufferedWriter(DATA_FILE)) {
                 GSON.toJson(data, w);
@@ -208,5 +287,5 @@ public class SignInManager {
         }
     }
 
-    private record SignInRecord(String accountId, String displayName, String lastSignInDate, int cycleDay, int totalEarned) {}
+    private record SignInRecord(String qqId, String playerName, String lastSignInDate, int cycleDay, int totalEarned) {}
 }

@@ -320,18 +320,18 @@ public class QQBotClient {
         }
     }
 
-    /** 使用 QQ 官方机器人 API 发送图片消息（先以公网 URL 上传获取 file_info，再发媒体消息）。 */
-    public void sendGroupImage(String groupOpenId, byte[] imageBytes, String caption) {
-        sendGroupImage(groupOpenId, imageBytes, caption, "", "");
+    /** 使用 QQ 官方机器人 API 发送图片消息（先以公网 URL 上传获取 file_info，再发媒体消息）。返回是否成功入队发送。 */
+    public boolean sendGroupImage(String groupOpenId, byte[] imageBytes, String caption) {
+        return sendGroupImage(groupOpenId, imageBytes, caption, "", "");
     }
 
-    public void sendGroupImage(String groupOpenId, byte[] imageBytes, String caption, String msgId, String eventId) {
-        if (imageBytes == null || imageBytes.length == 0) return;
+    public boolean sendGroupImage(String groupOpenId, byte[] imageBytes, String caption, String msgId, String eventId) {
+        if (imageBytes == null || imageBytes.length == 0) return false;
         // QQ 官方 files 接口只接受公网 URL（本地字节无法直接上传），这里动态暴露 /motd-card.png 后用其 URL。
         String publicUrl = com.xingyuebot.web.WebServer.getMotdCardPublicUrl();
         if (publicUrl.contains("localhost")) {
             XingyueBot.LOGGER.warn("MOTD card URL not public (publicDomain not configured); can't upload image. URL={}", publicUrl);
-            return;
+            return false;
         }
         try {
             scheduler.execute(() -> {
@@ -353,7 +353,7 @@ public class QQBotClient {
                     if (eventId != null && !eventId.isEmpty()) body.addProperty("event_id", eventId);
                     URI uri = URI.create("https://api.sgroup.qq.com/v2/groups/" + groupOpenId + "/messages");
                     HttpResponse<String> resp = executeWithAuth(uri, "POST", body.toString(), Duration.ofSeconds(15));
-                    if (resp.statusCode() != 200) {
+                    if (resp.statusCode() != 200 && resp.statusCode() != 204) {
                         XingyueBot.LOGGER.warn("Send group image failed ({}): {}", resp.statusCode(), resp.body());
                     }
                 } catch (Exception e) {
@@ -362,7 +362,9 @@ public class QQBotClient {
             });
         } catch (java.util.concurrent.RejectedExecutionException ree) {
             XingyueBot.LOGGER.debug("Image send rejected (server shutting down)");
+            return false;
         }
+        return true;
     }
 
     /**

@@ -138,9 +138,9 @@ public class NapCatClient extends QQBotClient {
         } catch (java.util.concurrent.RejectedExecutionException ignored) {}
     }
 
-    /** 使用 OneBot segment 发送图片和可选说明文字。 */
-    public void sendGroupImage(String groupOpenId, byte[] imageBytes, String caption, String msgId, String eventId) {
-        if (!napConnected || groupOpenId == null || groupOpenId.isEmpty() || imageBytes == null || imageBytes.length == 0) return;
+    /** 使用 OneBot segment 发送图片和可选说明文字。返回是否成功入队发送。 */
+    public boolean sendGroupImage(String groupOpenId, byte[] imageBytes, String caption, String msgId, String eventId) {
+        if (!napConnected || groupOpenId == null || groupOpenId.isEmpty() || imageBytes == null || imageBytes.length == 0) return false;
         try {
             napScheduler.execute(() -> {
                 try {
@@ -158,12 +158,15 @@ public class NapCatClient extends QQBotClient {
                     if (httpToken != null && !httpToken.isEmpty()) reqBuilder.header("Authorization", "Bearer " + httpToken);
                     HttpRequest request = reqBuilder.timeout(Duration.ofSeconds(15)).POST(HttpRequest.BodyPublishers.ofString(body)).build();
                     HttpResponse<String> resp = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
-                    if (resp.statusCode() != 200) XingyueBot.LOGGER.warn("NapCat send group image failed: {} {}", resp.statusCode(), resp.body());
+                    if (resp.statusCode() != 200 && resp.statusCode() != 204) XingyueBot.LOGGER.warn("NapCat send group image failed: {} {}", resp.statusCode(), resp.body());
                 } catch (Exception e) {
                     XingyueBot.LOGGER.error("Failed to send NapCat group image: {}", e.getMessage());
                 }
             });
-        } catch (java.util.concurrent.RejectedExecutionException ignored) {}
+        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            return false;
+        }
+        return true;
     }
 
     @Override

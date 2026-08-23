@@ -10,14 +10,17 @@ import com.xingyuebot.bot.QQBotClient;
 import com.xingyuebot.bot.MemberCache;
 import com.xingyuebot.bot.BotClient;
 import com.xingyuebot.bot.NapCatClient;
-import com.xingyuebot.bridge.MessageRouter;
+import com.xingyuebot.bridge.ChatBridge;
+import com.xingyuebot.bridge.BindManager;
+import com.xingyuebot.bridge.BindEnforcer;
 import com.xingyuebot.bridge.SignInManager;
 import com.xingyuebot.bridge.AiManager;
-import com.xingyuebot.rcon.RconLink;
+import com.xingyuebot.command.ModCommands;
+import net.minecraftforge.common.MinecraftForge;
 
 /**
- * XingyueBot 独立运行容器。
- * 不再依赖 Minecraft/Forge，作为普通 Java 应用由 {@link Main} 启动。
+ * XingyueBot 服务容器（Forge 模组形态）。
+ * 由 {@link ForgeBootstrap} 在 mod 初始化时启动。
  */
 public class XingyueBot {
     public static final Logger LOGGER = LoggerFactory.getLogger(XingyueBot.class);
@@ -28,12 +31,12 @@ public class XingyueBot {
     /** Points to whichever client is currently active (qqBotClient or napCatClient). */
     public static QQBotClient botClient;
     public static WebServer webServer;
-    public static MessageRouter messageRouter;
+    public static ChatBridge chatBridge;
+    public static BindManager bindManager;
     public static AuthManager authManager;
     public static MessageBuffer messageBuffer;
     public static SignInManager signInManager;
     public static AiManager aiManager;
-    public static RconLink rconLink;
 
     public static void startServices() {
         try {
@@ -42,25 +45,18 @@ public class XingyueBot {
             MemberCache.load();
             authManager = new AuthManager();
             BlogStore.load();
-            com.xingyuebot.rcon.RconBinds.load();
             messageBuffer = new MessageBuffer();
+            bindManager = new BindManager();
             signInManager = new SignInManager();
             aiManager = new AiManager();
+            MinecraftForge.EVENT_BUS.register(signInManager);
+            MinecraftForge.EVENT_BUS.register(ModCommands.class);
             initBotClient();
             webServer = new WebServer();
             webServer.start();
-            messageRouter = new MessageRouter();
-            // RCON 互通（如需）
-            rconLink = new RconLink((groups, msg) -> {
-                var bc = botClient;
-                if (bc != null && bc.isConnected()) {
-                    var sendList = groups.isEmpty() ? Config.qqBotGroupIds : groups;
-                    for (String g : sendList) {
-                        bc.sendGroupMessage(g, msg);
-                    }
-                }
-            });
-            rconLink.start();
+            chatBridge = new ChatBridge();
+            MinecraftForge.EVENT_BUS.register(chatBridge);
+            MinecraftForge.EVENT_BUS.register(new BindEnforcer());
             if (qqBotClient != null && Config.qbotWebhookEnabled) {
                 qqBotClient.initForWebhook();
             } else {
@@ -76,11 +72,11 @@ public class XingyueBot {
     public static void restartBot() {
         stopBotClient();
         initBotClient();
-        if (messageRouter != null) {
-            if (qqBotClient != null) qqBotClient.setOnGroupMessage(messageRouter::onQQGroupMessage);
-            if (qqBotClient != null) qqBotClient.setOnC2CMessage(messageRouter::onQQC2CMessage);
-            if (napCatClient != null) napCatClient.setOnGroupMessage(messageRouter::onQQGroupMessage);
-            if (napCatClient != null) napCatClient.setOnC2CMessage(messageRouter::onQQC2CMessage);
+        if (chatBridge != null) {
+            if (qqBotClient != null) qqBotClient.setOnGroupMessage(chatBridge::onQQGroupMessage);
+            if (qqBotClient != null) qqBotClient.setOnC2CMessage(chatBridge::onQQC2CMessage);
+            if (napCatClient != null) napCatClient.setOnGroupMessage(chatBridge::onQQGroupMessage);
+            if (napCatClient != null) napCatClient.setOnC2CMessage(chatBridge::onQQC2CMessage);
         }
         if (qqBotClient != null && Config.qbotWebhookEnabled) qqBotClient.initForWebhook();
         else if (qqBotClient != null) qqBotClient.connect();
@@ -108,7 +104,9 @@ public class XingyueBot {
         stopBotClient();
         if (aiManager != null) aiManager.shutdown();
         if (webServer != null) webServer.stop();
-        if (rconLink != null) rconLink.stop();
+        if (chatBridge != null) {
+            MinecraftForge.EVENT_BUS.unregister(chatBridge);
+        }
     }
 
 
