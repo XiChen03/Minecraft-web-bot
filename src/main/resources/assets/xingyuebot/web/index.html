@@ -515,7 +515,7 @@ async function showMain(username, role) {
   if (!msgPollTimer) startMsgPoll();
 }
 
-function hasRole(role, name) { if (!role) return false; return (' ' + role.replace(/,/g, ' ') + ' ').indexOf(' ' + name + ' ') > -1; }
+function hasRole(role, name) { if (!role) return false; var roles = (' ' + role.replace(/,/g, ' ') + ' '); return roles.indexOf(' ' + name + ' ') > -1 || roles.indexOf(' admin ') > -1; }
 
 function renderUserMenu(username, role) {
   const items = document.getElementById('userDropdownItems');

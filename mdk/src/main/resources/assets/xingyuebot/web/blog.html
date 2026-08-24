@@ -232,7 +232,7 @@ input:focus,textarea:focus{border-color:var(--accent)!important}
           <span id="onlineStats" style="font-size:12px;color:var(--text-muted)"></span>
         </div>
         <div style="display:flex;gap:8px;align-items:center">
-          <input id="blogSearchInput" type="search" name="blog-search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="搜索文章..." style="padding:8px 14px;border-radius:8px;border:1px solid #2a2a3e;background:#1a1a2e;color:#e0e0e0;font-size:13px;width:clamp(120px,30vw,180px)">
+          <input id="blogSearchInput" type="text" inputmode="text" name="blog-search-noautofill" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="搜索文章..." style="padding:8px 14px;border-radius:8px;border:1px solid #2a2a3e;background:#1a1a2e;color:#e0e0e0;font-size:13px;width:clamp(120px,30vw,180px)">
           <button id="blogWriteBtn" class="blog-btn blog-btn-primary blog-btn-sm" onclick="showEditor()" style="display:none">✏️ 写文章</button>
         </div>
       </div>
@@ -380,7 +380,7 @@ input:focus,textarea:focus{border-color:var(--accent)!important}
 </div>
 </div>
 
-<script>function hasRole(r,n){if(!r)return false;return((" "+r.replace(/,/g," ")).indexOf(" "+n+" ")>-1)}
+<script>function hasRole(r,n){if(!r)return false;var roles=(" "+r.replace(/,/g," ")+" ");return roles.indexOf(" "+n+" ")>-1||roles.indexOf(" admin ")>-1}
 const API = '/api';
 let TOKEN = localStorage.getItem('xingyue_token') || '';
 let _page = 1;
@@ -720,7 +720,7 @@ async function loadComments(postId) {
       const isMyComment = username === commentAuthor;
       const isMyPost = username === postOwner;
       const stored = JSON.parse(localStorage.getItem('xingyue_user') || '{}');
-      const isManager = stored.hasRole(role,'admin') || hasRole(stored.role,'blogadmin');
+      const isManager = hasRole(stored.role,'admin') || hasRole(stored.role,'blogadmin');
       const canDelete = isMyComment || isMyPost || isManager;
       const deleteBtn = canDelete ? `<span class="delete-btn" onclick="deleteComment(${c.id},${postId})" style="margin-left:8px;font-size:11px;color:#f44336;cursor:pointer">🗑️ 删除</span>` : '';
       return `

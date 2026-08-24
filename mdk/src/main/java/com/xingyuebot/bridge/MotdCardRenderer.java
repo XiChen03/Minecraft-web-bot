@@ -44,9 +44,11 @@ public final class MotdCardRenderer {
     /** 拉丁符号兜底字体（Noto Sans）：补全 ‿（undertie）等较冷门的拉丁符号。 */
     private static final String LATIN_FONT_RESOURCE = "/assets/xingyuebot/font/NotoSans-Regular.ttf";
     private static final Font LATIN_FONT;
+    /** 系统符号兜底字体：Segoe UI Symbol (Windows) / DejaVu Sans (Linux) 等，补全 ✿◕‿ 等 Unicode 符号。 */
+    private static final Font SYSTEM_SYMBOL_FONT;
     /** 兜底字体链：依次尝试，直到找到能显示当前字符的字体。 */
     private static Font[] fallbackChain() {
-        return new Font[]{FALLBACK_FONT, SYMBOL_FONT, LATIN_FONT};
+        return new Font[]{FALLBACK_FONT, SYMBOL_FONT, LATIN_FONT, SYSTEM_SYMBOL_FONT};
     }
 
     private MotdCardRenderer() {}
@@ -322,5 +324,17 @@ public final class MotdCardRenderer {
             latin = null;
         }
         LATIN_FONT = latin;
+
+        // 系统符号兜底字体：尝试常见系统符号字体
+        Font sysSymbol = null;
+        String[] symbolCandidates = {"Segoe UI Symbol", "Segoe UI", "DejaVu Sans", "Noto Sans Symbols", "Arial Unicode MS"};
+        for (String name : symbolCandidates) {
+            try {
+                Font f = new Font(name, Font.PLAIN, 13);
+                if (f.canDisplay('\u273F') || f.canDisplay('\u25D5')) { sysSymbol = f; break; }
+            } catch (Exception ignored) {}
+        }
+        if (sysSymbol == null) sysSymbol = new Font(Font.SANS_SERIF, Font.PLAIN, 13);
+        SYSTEM_SYMBOL_FONT = sysSymbol;
     }
 }

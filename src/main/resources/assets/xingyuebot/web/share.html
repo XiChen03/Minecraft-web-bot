@@ -48,7 +48,7 @@ body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-bod
   <div class="empty" id="emptyState" style="display:none">暂无文件</div>
 </div>
 <div class="toast" id="toast" style="display:none"></div>
-<script>function hasRole(r,n){if(!r)return false;return((" "+r.replace(/,/g," ")).indexOf(" "+n+" ")>-1)}
+<script>function hasRole(r,n){if(!r)return false;var roles=(" "+r.replace(/,/g," ")+" ");return roles.indexOf(" "+n+" ")>-1||roles.indexOf(" admin ")>-1}
 // 默认亮色主题
 document.body.classList.add('theme-light');
 const SHARE_ID = location.pathname.split('/')[2];

@@ -92,7 +92,11 @@ public class FileLibraryStore {
         }
         if (desc) fc = fc.reversed();
         files.sort(fc);
-        folders.sort(Comparator.comparing((String[] f) -> f[0].toLowerCase()));
+        // 文件夹始终按名称排序（文件夹没有时间/大小属性），支持升降序
+        folders.sort(Comparator.comparing((String[] f) -> f[0].toLowerCase()).thenComparingInt(a -> 0));
+        if (desc && "name".equalsIgnoreCase(sort != null ? sort : "name")) {
+            folders.sort(Comparator.comparing((String[] f) -> f[0].toLowerCase()).reversed());
+        }
 
         StringBuilder sb = new StringBuilder("{\"path\":\"");
         sb.append(q != null && !q.isBlank() ? esc(q) : esc(relOf(root, resolveSafe(relPath))));

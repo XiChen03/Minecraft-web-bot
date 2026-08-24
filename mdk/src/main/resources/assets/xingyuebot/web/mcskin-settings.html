@@ -60,7 +60,7 @@ a{cursor:pointer;color:inherit;text-decoration:none}
 
 <div class="toast" id="toast" style="display:none"></div>
 
-<script>function hasRole(r,n){if(!r)return false;return((" "+r.replace(/,/g," ")).indexOf(" "+n+" ")>-1)}
+<script>function hasRole(r,n){if(!r)return false;var roles=(" "+r.replace(/,/g," ")+" ");return roles.indexOf(" "+n+" ")>-1||roles.indexOf(" admin ")>-1}
 
 const API = '/api';
 const TOKEN = localStorage.getItem('xingyue_token') || '';

@@ -124,7 +124,7 @@ input:focus,select:focus{border-color:var(--accent)!important}
   <div class="toolbar" id="toolbar">
     <button class="btn" id="uploadBtn" onclick="document.getElementById('fileInput').click()">⬆ 上传文件</button>
     <button class="btn btn-outline" id="mkdirBtn" onclick="showMkdirModal()">📁 新建文件夹</button>
-    <input id="searchInput" placeholder="搜索全部文件（回车）" autocomplete="off" style="flex:1;min-width:140px">
+    <input id="searchInput" name="noautofill" type="text" inputmode="text" placeholder="搜索全部文件（回车）" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:140px">
     <select id="sortSel" onchange="loadList()">
       <option value="name-asc">名称 ↑</option>
       <option value="name-desc">名称 ↓</option>
@@ -233,7 +233,7 @@ input:focus,select:focus{border-color:var(--accent)!important}
   </div>
 </div>
 
-<script>function hasRole(r,n){if(!r)return false;return((" "+r.replace(/,/g," ")).indexOf(" "+n+" ")>-1)}
+<script>function hasRole(r,n){if(!r)return false;var roles=(" "+r.replace(/,/g," ")+" ");return roles.indexOf(" "+n+" ")>-1||roles.indexOf(" admin ")>-1}
 
 const API = '/api';
 let TOKEN = '';
@@ -314,7 +314,10 @@ async function loadUsage() {
     document.getElementById('usageFill').style.width = pct + '%';
   } catch(e) {}
 }
+let _loading = false;
 async function loadList() {
+  if (_loading) return;
+  _loading = true;
   try {
     const sv = document.getElementById('sortSel').value.split('-');
     const q = document.getElementById('searchInput').value.trim();
@@ -330,6 +333,7 @@ async function loadList() {
     renderList();
     loadUsage();
   } catch(e) { toast(e.message === 'unauthorized' ? '请重新登录' : (e.error || '加载失败'), 'error'); }
+  finally { _loading = false; }
 }
 function renderBreadcrumb() {
   const el = document.getElementById('breadcrumb');
@@ -797,16 +801,13 @@ async function uploadFiles(files) {
 // ====== 搜索 ======
 document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') loadList(); });
 
-// bfcache/会话恢复：从历史记录返回或系统还原页面时，重置回根目录并重新加载，
-// 避免残留的搜索词/目录导致列表空白
+// bfcache/会话恢复：从历史记录返回或系统还原页面时，重置回根目录并重新加载
 window.addEventListener('pageshow', e => {
   if (e.persisted) {
-    try {
-      curPath = '';
-      const si = document.getElementById('searchInput');
-      if (si) si.value = '';
-    } catch(err) {}
-    navTo('');
+    curPath = '';
+    var si = document.getElementById('searchInput');
+    if (si) si.value = '';
+    loadList();
   }
 });
 
