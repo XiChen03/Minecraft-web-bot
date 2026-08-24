@@ -125,14 +125,7 @@ input:focus,select:focus{border-color:var(--accent)!important}
     <button class="btn" id="uploadBtn" onclick="document.getElementById('fileInput').click()">⬆ 上传文件</button>
     <button class="btn btn-outline" id="mkdirBtn" onclick="showMkdirModal()">📁 新建文件夹</button>
     <input id="searchInput" name="noautofill" type="text" inputmode="text" placeholder="搜索全部文件（回车）" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:140px">
-    <select id="sortSel" onchange="loadList()">
-      <option value="name-asc">名称 ↑</option>
-      <option value="name-desc">名称 ↓</option>
-      <option value="time-desc">时间 新→旧</option>
-      <option value="time-asc">时间 旧→新</option>
-      <option value="size-desc">大小 大→小</option>
-      <option value="size-asc">大小 小→大</option>
-    </select>
+
     <input type="file" id="fileInput" multiple style="display:none">
   </div>
   <div id="upProgress" style="display:none;margin:8px 0;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px 14px">
@@ -318,9 +311,8 @@ let _loadSeq = 0;
 async function loadList() {
   const seq = ++_loadSeq;
   try {
-    const sv = document.getElementById('sortSel').value.split('-');
     const q = document.getElementById('searchInput').value.trim();
-    let url = '/file-library/list?path=' + encodeURIComponent(curPath) + '&sort=' + sv[0] + '&order=' + sv[1] + '&_=' + Date.now();
+    let url = '/file-library/list?path=' + encodeURIComponent(curPath) + '&sort=name&order=asc&_=' + Date.now();
     if (q) url += '&q=' + encodeURIComponent(q);
     const d = await Promise.race([
       api(url),
