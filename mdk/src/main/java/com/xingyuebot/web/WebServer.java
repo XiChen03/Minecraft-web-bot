@@ -5633,7 +5633,7 @@ private void handleYggdrasilApi(HttpExchange exchange, String path, String metho
             com.google.gson.JsonObject meta = new com.google.gson.JsonObject();
             meta.addProperty("serverName", Config.serverName);
             meta.addProperty("implementationName", "XingYueBot");
-            meta.addProperty("implementationVersion", "1.3.0");
+            meta.addProperty("implementationVersion", "1.4.0");
             meta.addProperty("feature.no_email_login", true);
             root.add("meta", meta);
             String baseUrl = getBaseUrl(exchange);
