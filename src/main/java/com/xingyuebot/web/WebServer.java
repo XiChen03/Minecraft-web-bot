@@ -2937,7 +2937,10 @@ public class WebServer {
                 if (te != null) {
                     FileLibraryStore.renameTgEntry( p, oldName, newName);
                 } else {
-                    FileLibraryStore.rename( p, oldName, newName);
+                    boolean isDirectory = false;
+                    try { isDirectory = Files.isDirectory(FileLibraryStore.resolveDir(p).resolve(oldName)); } catch (Exception ignored) {}
+                    FileLibraryStore.rename(p, oldName, newName);
+                    if (isDirectory) FileLibraryStore.updateFolderReferences(p, oldName, newName);
                 }
                 sendResponse(exchange, 200, "{\"ok\":true}");
             }

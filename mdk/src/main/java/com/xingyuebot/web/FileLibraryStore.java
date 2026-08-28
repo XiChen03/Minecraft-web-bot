@@ -156,6 +156,22 @@ public class FileLibraryStore {
         Files.move(from, to, StandardCopyOption.ATOMIC_MOVE);
     }
 
+    public static synchronized void updateFolderReferences(String parentPath, String oldName, String newName) throws IOException {
+        String parent = parentPath == null ? "" : parentPath.replace('\\', '/').replaceAll("^/+|/+$", "");
+        String oldPath = parent.isEmpty() ? oldName : parent + "/" + oldName;
+        String newPath = parent.isEmpty() ? newName : parent + "/" + newName;
+        rewriteTgFolder(oldPath, newPath);
+        List<ShareEntry> shares = loadShares();
+        boolean changed = false;
+        for (ShareEntry share : shares) {
+            if (share.folderPath.equals(oldPath) || share.folderPath.startsWith(oldPath + "/")) {
+                share.folderPath = newPath + share.folderPath.substring(oldPath.length());
+                changed = true;
+            }
+        }
+        if (changed) saveShares(shares);
+    }
+
     public static synchronized int delete(String relPath, List<String> names) throws IOException {
         ensureBase();
         Path dir = resolveSafe(relPath);
