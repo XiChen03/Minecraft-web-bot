@@ -153,7 +153,11 @@ public class FileLibraryStore {
         Path to = dir.resolve(newName);
         if (!Files.exists(from)) throw new IllegalStateException("源不存在");
         if (Files.exists(to)) throw new IllegalStateException("目标名已存在");
-        Files.move(from, to, StandardCopyOption.ATOMIC_MOVE);
+        try {
+            Files.move(from, to, StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+            Files.move(from, to);
+        }
     }
 
     public static synchronized void updateFolderReferences(String parentPath, String oldName, String newName) throws IOException {
