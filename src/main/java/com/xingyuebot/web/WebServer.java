@@ -2964,7 +2964,8 @@ public class WebServer {
                     }
                 }
                 for (FileLibraryStore.TgEntry te : tgRemoved) ImageHostStore.deleteTgFile(te.tgId);
-                sendResponse(exchange, 200, "{\"ok\":true,\"deleted\":" + count + ",\"tgDeleted\":" + tgRemoved.size() + "}");
+                int totalDeleted = count + tgRemoved.size();
+                sendResponse(exchange, 200, "{\"ok\":true,\"deleted\":" + totalDeleted + ",\"localDeleted\":" + count + ",\"tgDeleted\":" + tgRemoved.size() + "}");
             }
             case "move" -> {
                 List<String> names = new ArrayList<>();
