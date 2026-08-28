@@ -560,6 +560,19 @@ public class FileLibraryStore {
         return e;
     }
 
+    public static synchronized boolean updateShare(String id, String name, String password, long expireDays) throws IOException {
+        List<ShareEntry> shares = loadShares();
+        for (ShareEntry e : shares) {
+            if (!e.id.equals(id)) continue;
+            e.name = name;
+            e.passwordHash = password == null || password.isEmpty() ? null : sha256Hex(password);
+            e.expireAt = expireDays <= 0 ? 0 : System.currentTimeMillis() + expireDays * 86400000L;
+            saveShares(shares);
+            return true;
+        }
+        return false;
+    }
+
     public static synchronized boolean deleteShare(String id) throws IOException {
         List<ShareEntry> shares = loadShares();
         boolean removed = shares.removeIf(e -> e.id.equals(id));

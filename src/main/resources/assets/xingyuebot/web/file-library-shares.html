@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>已分享文件 - 星玥未眠</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<style>
+:root{--bg:#0f0f1a;--card:#1a1a2e;--input:#16162a;--border:#2a2a3e;--text:#e0e0e0;--sub:#8888aa;--accent:#667eea;--danger:#f44336;--gradient:linear-gradient(135deg,#667eea,#764ba2)}
+.theme-light{--bg:#faf5f5;--card:#fff;--input:#fefafa;--border:#f0e0e0;--text:#3a2a2a;--sub:#7a6060;--accent:#d06080;--gradient:linear-gradient(135deg,#e080a0,#d06080)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'Segoe UI','Microsoft YaHei',sans-serif}.wrap{max-width:1000px;margin:auto;padding:20px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.top h1{font-size:20px;margin:0}.nav{display:flex;gap:8px}.btn{border:0;border-radius:8px;padding:8px 14px;background:var(--gradient);color:#fff;cursor:pointer;font:inherit;font-size:13px}.outline{background:transparent;border:1px solid var(--border);color:var(--text)}.danger{background:var(--danger)}.share{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px}.line{display:flex;justify-content:space-between;gap:12px;align-items:center}.name{font-size:16px;font-weight:600}.path{font-size:12px;color:var(--sub);margin-top:5px;word-break:break-all}.meta{font-size:12px;color:var(--sub);margin:12px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.edit{display:grid;grid-template-columns:1fr 150px 1fr auto;gap:8px;margin-top:12px}.edit input,.edit select{width:100%;padding:9px 10px;background:var(--input);border:1px solid var(--border);border-radius:7px;color:var(--text);font:inherit;font-size:13px}.empty{text-align:center;color:var(--sub);padding:55px}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--accent);padding:10px 20px;border-radius:8px;display:none}@media(max-width:700px){.top{align-items:flex-start;gap:10px}.top h1{font-size:17px}.edit{grid-template-columns:1fr 1fr}.edit button{grid-column:span 2}.line{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="top"><h1>🔗 已分享文件</h1><div class="nav"><button class="btn outline" onclick="location.href='/files'">返回文件库</button><button class="btn outline" onclick="toggleTheme()" id="themeBtn">🌙</button></div></div><div id="list"></div></div><div class="toast" id="toast"></div>
+<script>
+const API='/api',TOKEN=localStorage.getItem('xingyue_token')||'';let shares=[];
+function hasRole(r,n){if(!r)return false;const roles=(' '+String(r).replace(/,/g,' ')+' ');return roles.indexOf(' '+n+' ')>=0||roles.indexOf(' admin ')>=0}
+function headers(){return {'Content-Type':'application/json','X-Auth-Token':TOKEN}}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function toast(s){const e=document.getElementById('toast');e.textContent=s;e.style.display='block';setTimeout(()=>e.style.display='none',2400)}
+function fmt(t){return t?new Date(t).toLocaleString('zh-CN'):'永不过期'}
+function toggleTheme(){const l=document.body.classList.toggle('theme-light');localStorage.setItem('imagehost_theme',l?'light':'dark');document.getElementById('themeBtn').textContent=l?'☀️':'🌙'}
+function copyLink(id){const text=location.origin+'/s/'+id;if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('链接已复制'));else{const i=document.createElement('input');i.value=text;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove();toast('链接已复制')}}
+function render(){const el=document.getElementById('list');if(!shares.length){el.innerHTML='<div class="empty">暂无已分享文件夹</div>';return}el.innerHTML=shares.map(s=>'<div class="share"><div class="line"><div><div class="name">'+esc(s.name)+'</div><div class="path">📁 '+esc(s.folderPath||'根目录')+'</div></div><div class="actions"><button class="btn outline" onclick="copyLink(\''+esc(s.id)+'\')">复制链接</button><button class="btn danger" onclick="removeShare(\''+esc(s.id)+'\')">取消分享</button></div></div><div class="meta">创建：'+fmt(s.createdAt)+'　到期：'+(s.expireAt?fmt(s.expireAt):'永不过期')+'　密码：'+(s.hasPassword?'已设置':'无')+'</div><div class="edit"><input id="n-'+esc(s.id)+'" value="'+esc(s.name)+'" placeholder="分享名称"><select id="e-'+esc(s.id)+'"><option value="7">7天</option><option value="30">30天</option><option value="90">90天</option><option value="365">365天</option><option value="0">永不过期</option></select><input id="p-'+esc(s.id)+'" type="password" placeholder="新密码，留空则无密码"><button class="btn" onclick="saveShare(\''+esc(s.id)+'\')">保存修改</button></div></div>').join('')}
+async function load(){if(!TOKEN){location.href='/';return}try{const u=JSON.parse(localStorage.getItem('xingyue_user')||'{}');if(!hasRole(u.role,'admin')&&!hasRole(u.role,'fileadmin')){location.href='/files';return}}catch(e){location.href='/files';return}try{const r=await fetch(API+'/file-library/share/list',{headers:headers()});const d=await r.json();if(d.error){toast(d.error);return}shares=d.shares||[];render()}catch(e){toast('加载失败')}}
+async function saveShare(id){const s=shares.find(x=>x.id===id);const name=document.getElementById('n-'+id).value.trim();const days=Number(document.getElementById('e-'+id).value);const password=document.getElementById('p-'+id).value;if(!name){toast('名称不能为空');return}try{const r=await fetch(API+'/file-library/share/update',{method:'POST',headers:headers(),body:JSON.stringify({id,name,password,expireDays:days})});const d=await r.json();if(d.error){toast(d.error);return}toast('分享已更新');load()}catch(e){toast('保存失败')}}
+async function removeShare(id){if(!confirm('确定取消这个分享吗？'))return;try{const r=await fetch(API+'/file-library/share/delete',{method:'POST',headers:headers(),body:JSON.stringify({id})});const d=await r.json();if(d.error){toast(d.error);return}toast('已取消分享');load()}catch(e){toast('操作失败')}}
+if(localStorage.getItem('imagehost_theme')!=='dark'){document.body.classList.add('theme-light');document.getElementById('themeBtn').textContent='☀️'}load();
+</script>
+</body>
+</html>

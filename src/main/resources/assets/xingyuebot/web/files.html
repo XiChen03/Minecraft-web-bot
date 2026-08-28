@@ -115,6 +115,7 @@ input:focus,select:focus{border-color:var(--accent)!important}
     <div class="header-nav">
       <a href="/">🏠 主页</a>
       <a id="settingsBtn" href="/file-library-settings" style="display:none">⚙️ 设置</a>
+       <a id="sharesBtn" href="/file-library-shares" style="display:none">🔗 管理分享</a>
       <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
     </div>
   </div>
@@ -819,9 +820,10 @@ window.addEventListener('pageshow', e => {
   if (!isAdmin) {
     const ub = document.getElementById('uploadBtn'); if (ub) ub.style.display = 'none';
     const mb = document.getElementById('mkdirBtn'); if (mb) mb.style.display = 'none';
-  } else {
-    const sb = document.getElementById('settingsBtn'); if (sb) sb.style.display = '';
-  }
+    } else {
+     const sb = document.getElementById('settingsBtn'); if (sb) sb.style.display = '';
+     const mb = document.getElementById('sharesBtn'); if (mb) mb.style.display = '';
+    }
   // 加载 Logo 和标题（来自 landing 配置）
   try {
     const landing = await (await fetch(API + '/landing')).json();

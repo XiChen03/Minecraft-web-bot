@@ -136,6 +136,7 @@ public class WebServer {
         server.createContext("/admin-panel", this::handleAdminPanelFragment);
         server.createContext("/files", this::handleFilesPage);
         server.createContext("/file-library-settings", this::handleFileLibrarySettingsPage);
+        server.createContext("/file-library-shares", this::handleFileLibrarySharesPage);
         server.createContext("/mcskin", this::handleMcskinPage);
         server.createContext("/mcskin-settings", this::handleMcskinSettingsPage);
         server.createContext("/s/", this::handleSharePageCtx);
@@ -2102,6 +2103,15 @@ public class WebServer {
         }
     }
 
+    private void handleFileLibrarySharesPage(HttpExchange exchange) throws IOException {
+        String path = exchange.getRequestURI().getPath();
+        if (!path.equals("/file-library-shares") && !path.equals("/file-library-shares/")) { handleStatic(exchange); return; }
+        InputStream is = getClass().getResourceAsStream("/assets/xingyuebot/web/file-library-shares.html");
+        if (is == null) { sendResponse(exchange, 404, "Not Found"); return; }
+        exchange.getResponseHeaders().add("Content-Type", "text/html; charset=utf-8");
+        sendResponse(exchange, 200, new String(is.readAllBytes(), StandardCharsets.UTF_8));
+    }
+
     private void handleMcskinSettingsPage(HttpExchange exchange) throws IOException {
         String path = exchange.getRequestURI().getPath();
         if (!path.equals("/mcskin-settings") && !path.equals("/mcskin-settings/")) {
@@ -2899,6 +2909,17 @@ public class WebServer {
                     }
                     sb.append("]}");
                     sendResponse(exchange, 200, sb.toString());
+                }
+                case "/file-library/share/update" -> {
+                    if (!"POST".equals(method)) { sendResponse(exchange, 405, "{\"error\":\"method not allowed\"}"); return; }
+                    JsonObject json = JsonParser.parseString(readBody(exchange)).getAsJsonObject();
+                    String id = json.has("id") ? json.get("id").getAsString() : "";
+                    String name = json.has("name") ? json.get("name").getAsString().trim() : "";
+                    String password = json.has("password") && !json.get("password").isJsonNull() ? json.get("password").getAsString() : "";
+                    long expireDays = json.has("expireDays") ? json.get("expireDays").getAsLong() : 7;
+                    if (name.isEmpty()) throw new IllegalArgumentException("分享名称不能为空");
+                    if (!FileLibraryStore.updateShare(id, name, password, expireDays)) { sendResponse(exchange, 404, "{\"error\":\"分享不存在\"}"); return; }
+                    sendResponse(exchange, 200, "{\"ok\":true}");
                 }
                 case "/file-library/share/delete" -> {
                     if (!"POST".equals(method)) { sendResponse(exchange, 405, "{\"error\":\"method not allowed\"}"); return; }
