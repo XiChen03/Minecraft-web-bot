@@ -2144,6 +2144,7 @@ public class WebServer {
             if (name.contains("..") || name.contains("/")) { send404(exchange); return; }
             java.util.Map<String, String> q = parseQuery(exchange);
             String pwd = q.get("password");
+            String subPath = q.getOrDefault("path", "").replace('\\', '/');
             FileLibraryStore.ShareEntry se = FileLibraryStore.findShare(id);
             if (se == null) { send404(exchange); return; }
             if (se.expireAt > 0 && System.currentTimeMillis() > se.expireAt) {
@@ -2154,8 +2155,9 @@ public class WebServer {
             }
             // 查找文件：先本地，再 TG
             String folderPath = se.folderPath;
+            String requestedPath = subPath.isEmpty() ? folderPath : folderPath + "/" + subPath;
             try {
-                Path localFile = FileLibraryStore.resolveFile(folderPath, name);
+                Path localFile = FileLibraryStore.resolveFile(requestedPath, name);
                 String mime = probeMime(localFile);
                 long size = Files.size(localFile);
                 exchange.getResponseHeaders().add("Content-Type", mime);
@@ -2165,7 +2167,7 @@ public class WebServer {
                 return;
             } catch (Exception ignored) {}
             // 检查 TG
-            FileLibraryStore.TgEntry te = FileLibraryStore.findTgEntry(folderPath, name);
+            FileLibraryStore.TgEntry te = FileLibraryStore.findTgEntry(requestedPath, name);
             if (te != null) {
                 String workerUrl = ImageHostStore.getTgConfig().workerUrl;
                 if (workerUrl != null && !workerUrl.isEmpty()) {
@@ -2183,6 +2185,7 @@ public class WebServer {
         if (path.equals("/s/" + id + "/info")) {
             java.util.Map<String, String> q = parseQuery(exchange);
             String pwd = q.get("password");
+            String subPath = q.getOrDefault("path", "").replace('\\', '/');
             FileLibraryStore.ShareEntry se = FileLibraryStore.findShare(id);
             if (se == null) { sendResponse(exchange, 404, "{\"error\":\"分享不存在或已失效\"}"); return; }
             if (se.expireAt > 0 && System.currentTimeMillis() > se.expireAt) {
@@ -2192,16 +2195,31 @@ public class WebServer {
             if (needPwd && (pwd == null || !FileLibraryStore.sha256Hex(pwd).equals(se.passwordHash))) {
                 sendResponse(exchange, 200, "{\"needPassword\":true,\"name\":\"" + FileLibraryStore.escPublic(se.name) + "\"}"); return;
             }
-            // 列出文件夹内容
             String workerBase = ImageHostStore.getTgConfig().workerUrl;
             if (workerBase != null) workerBase = workerBase.replaceAll("/$", "");
+            if (subPath.contains("..") || subPath.startsWith("/") || subPath.contains("//")) { sendResponse(exchange, 400, "{\"error\":\"非法路径\"}"); return; }
+            String requestedPath = subPath.isEmpty() ? se.folderPath : se.folderPath + "/" + subPath;
             StringBuilder sb = new StringBuilder("{\"needPassword\":false,\"name\":\"")
                 .append(FileLibraryStore.escPublic(se.name)).append("\",\"expireAt\":").append(se.expireAt)
-                .append(",\"files\":[");
-            boolean first = true;
-            // 本地文件
+                .append(",\"folders\":[");
+            boolean firstFolder = true;
             try {
-                Path dir = FileLibraryStore.resolveDir(se.folderPath);
+                Path dir = FileLibraryStore.resolveDir(requestedPath);
+                if (Files.isDirectory(dir)) {
+                    try (Stream<Path> st = Files.list(dir)) {
+                        for (Path p : st.sorted().toList()) {
+                            if (!Files.isDirectory(p)) continue;
+                            if (!firstFolder) sb.append(',');
+                            firstFolder = false;
+                            sb.append('"').append(FileLibraryStore.escPublic(p.getFileName().toString())).append('"');
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+            sb.append("],\"files\":[");
+            boolean first = true;
+            try {
+                Path dir = FileLibraryStore.resolveDir(requestedPath);
                 if (Files.isDirectory(dir)) {
                     try (Stream<Path> st = Files.list(dir)) {
                         for (Path p : st.sorted().toList()) {
@@ -2215,8 +2233,7 @@ public class WebServer {
                     }
                 }
             } catch (Exception ignored) {}
-            // TG 文件
-            List<FileLibraryStore.TgEntry> tgs = FileLibraryStore.listTgEntries(se.folderPath);
+            List<FileLibraryStore.TgEntry> tgs = FileLibraryStore.listTgEntries(requestedPath);
             for (FileLibraryStore.TgEntry te : tgs) {
                 if (!first) sb.append(',');
                 first = false;

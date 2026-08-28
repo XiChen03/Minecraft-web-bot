@@ -82,7 +82,10 @@ function iconOf(name) {
 async function loadInfo() {
   try {
     let url = BASE + '/info';
-    if (password) url += '?password=' + encodeURIComponent(password);
+    const params = [];
+    if (password) params.push('password=' + encodeURIComponent(password));
+    if (sharePath) params.push('path=' + encodeURIComponent(sharePath));
+    if (params.length) url += '?' + params.join('&');
     const r = await fetch(url);
     const d = await r.json();
     if (d.error) { toast(d.error); return; }
@@ -98,20 +101,32 @@ async function loadInfo() {
       const left = Math.max(0, Math.ceil((d.expireAt - Date.now()) / 86400000));
       document.getElementById('shareExpire').textContent = left > 0 ? '⏰ 剩余 ' + left + ' 天过期' : '⚠️ 已过期';
     }
-    renderFiles(d.files || []);
+    renderFiles(d.folders || [], d.files || []);
   } catch(e) { toast('加载失败'); }
 }
 function authPwd() {
   password = document.getElementById('pwdInput').value;
   loadInfo();
 }
-function renderFiles(files) {
+let sharePath = '';
+function shareQuery(extra) {
+  const q = [];
+  if (password) q.push('password=' + encodeURIComponent(password));
+  if (sharePath) q.push('path=' + encodeURIComponent(sharePath));
+  return q.length ? '?' + q.join('&') : '';
+}
+function renderFiles(folders, files) {
   const el = document.getElementById('fileList');
   const emp = document.getElementById('emptyState');
-  if (!files.length) { el.style.display = 'none'; emp.style.display = 'block'; return; }
+  folders = folders || []; files = files || [];
+  if (!folders.length && !files.length) { el.style.display = 'none'; emp.style.display = 'block'; return; }
   emp.style.display = 'none'; el.style.display = 'block';
-  el.innerHTML = files.map(f => {
-    const dlUrl = BASE + '/dl/' + encodeURIComponent(f.name) + (password ? '?password=' + encodeURIComponent(password) : '');
+  let html = '';
+  if (sharePath) html += '<div class="file-item" onclick="openSharePath(parentSharePath())" style="cursor:pointer"><span class="file-icon">↩️</span><span class="file-name">返回上级目录</span></div>';
+  html += folders.map(f => '<div class="file-item" onclick="openSharePath(\'' + esc(sharePath ? sharePath + '/' + f : f) + '\')" style="cursor:pointer">'
+    + '<span class="file-icon">📁</span><span class="file-name">' + esc(f) + '</span><span class="file-size">文件夹</span></div>').join('');
+  html += files.map(f => {
+    const dlUrl = BASE + '/dl/' + encodeURIComponent(f.name) + shareQuery();
     return '<div class="file-item">'
       + '<span class="file-icon">' + iconOf(f.name) + '</span>'
       + '<span class="file-name">' + esc(f.name) + '</span>'
@@ -119,7 +134,10 @@ function renderFiles(files) {
       + '<a class="file-dl" href="' + dlUrl + '">下载</a>'
       + '</div>';
   }).join('');
+  el.innerHTML = html;
 }
+function parentSharePath() { const i = sharePath.lastIndexOf('/'); return i < 0 ? '' : sharePath.slice(0, i); }
+function openSharePath(path) { sharePath = String(path || '').replace(/^\/+|\/+$/g, ''); loadInfo(); }
 function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 loadInfo();
 </script>
