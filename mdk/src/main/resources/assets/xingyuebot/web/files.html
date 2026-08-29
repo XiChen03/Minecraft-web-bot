@@ -708,7 +708,7 @@ function showUpProgress(label, total) {
 }
 function hideUpProgress() { document.getElementById('upProgress').style.display = 'none'; }
 function setUploadProgress(t) { if (t == null) hideUpProgress(); else setUpLabel(t); }
-const CHUNK_SIZE = 19.5 * 1024 * 1024;      // 19.5MB 分片（TG 下载接口上限 20MB，留余量）
+const CHUNK_SIZE = 20 * 1024 * 1024;      // 20MB 分片
 const CHUNK_THRESHOLD = 20 * 1024 * 1024;
 const MAX_TG_FILE = 900 * 1024 * 1024;      // 单文件上限：免费版 Worker 每请求 50 子请求，48 片 × 19.5MB ≈ 936MB
 function uploadToWorker(blob, name, onProgress) {

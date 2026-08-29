@@ -772,7 +772,7 @@ function applyTgMode() {
 }
 
 // 浏览器直传 Worker（不经过本服务器，省上传流量）
-const CHUNK_SIZE = 19.5 * 1024 * 1024;      // 19.5MB 分片（TG 下载接口上限 20MB，留余量）
+const CHUNK_SIZE = 20 * 1024 * 1024;      // 20MB 分片
 const CHUNK_THRESHOLD = 20 * 1024 * 1024;   // 超过 20MB 走分片（CF 限 100MB / TG 上传限 50MB）
 const MAX_VIDEO_SIZE = 900 * 1024 * 1024;   // 单文件上限：免费版 Worker 每请求 50 子请求，48 片 × 19.5MB ≈ 936MB
 function sleepMs(ms) { return new Promise(r => setTimeout(r, ms)); }
