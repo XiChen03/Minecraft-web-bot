@@ -548,20 +548,23 @@ function fallbackCopy(text) {
 function downloadOne(name, folder) {
   const it = findItem(name);
   const path = folder || curPath;
-  if (it && it.url && it.size > SEG_WIN) { segDownload(it, name); return; }
+  const directUrl = (it && it.url) ? it.url : API + '/file-library/download?path=' + encodeURIComponent(path) + '&name=' + encodeURIComponent(name) + '&t=' + TOKEN;
+  if (it && it.size > SEG_WIN) { segDownload({size: it.size, url: directUrl}, name); return; }
   const a = document.createElement('a');
-  a.href = (it && it.url) ? it.url : API + '/file-library/download?path=' + encodeURIComponent(path) + '&name=' + encodeURIComponent(name) + '&t=' + TOKEN;
+  a.href = directUrl;
   a.download = name;
   if ((it && it.url)) a.target = '_blank';
   a.click();
 }
 // ====== 分段下载：直连 Worker 发 Range 请求，浏览器内存拼装，零服务器带宽 ======
-const SEG_WIN = 64 * 1024 * 1024;
+const SEG_WIN = 60 * 1024 * 1024;
 async function fetchRange(url, pos, end, tries) {
   const maxT = tries || 4;
   for (let t = 1; t <= maxT; t++) {
     try {
-      const r = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'seg=' + pos, { headers: { Range: 'bytes=' + pos + '-' + end } });
+      const h = { Range: 'bytes=' + pos + '-' + end };
+      if (url.indexOf(API + '/') === 0) h['X-Auth-Token'] = TOKEN;
+      const r = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'seg=' + pos, { headers: h });
       if (!r.ok && r.status !== 206) throw new Error('HTTP ' + r.status);
       const b = new Uint8Array(await r.arrayBuffer());
       if (b.length !== end - pos + 1) throw new Error('数据不完整(' + formatBytes(b.length) + '/' + formatBytes(end - pos + 1) + ')');

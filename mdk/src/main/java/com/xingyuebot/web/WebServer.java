@@ -2839,11 +2839,29 @@ public class WebServer {
                         exchange.getResponseHeaders().add("Content-Disposition", "inline");
                         exchange.getResponseHeaders().add("Cache-Control", "private, max-age=3600");
                     }
-                    long size = Files.size(file);
-                    exchange.sendResponseHeaders(200, size > 0 ? size : -1);
-                    try (OutputStream os = exchange.getResponseBody()) {
-                        Files.copy(file, os);
-                    }
+                     long size = Files.size(file);
+                     String range = exchange.getRequestHeaders().getFirst("Range");
+                     if (range != null && range.startsWith("bytes=")) {
+                         String[] parts = range.substring(6).split("-", 2);
+                         long start = Long.parseLong(parts[0]);
+                         long end = parts.length > 1 && !parts[1].isEmpty() ? Long.parseLong(parts[1]) : size - 1;
+                         if (start < 0 || start >= size || end < start) { exchange.getResponseHeaders().add("Content-Range", "bytes */" + size); sendResponse(exchange, 416, ""); return; }
+                         end = Math.min(end, size - 1);
+                         long length = end - start + 1;
+                         exchange.getResponseHeaders().add("Accept-Ranges", "bytes");
+                         exchange.getResponseHeaders().add("Content-Range", "bytes " + start + "-" + end + "/" + size);
+                         exchange.sendResponseHeaders(206, length);
+                         try (InputStream in = Files.newInputStream(file); OutputStream os = exchange.getResponseBody()) {
+                             in.skipNBytes(start);
+                             byte[] buffer = new byte[8192];
+                             long remaining = length;
+                             while (remaining > 0) { int n = in.read(buffer, 0, (int)Math.min(buffer.length, remaining)); if (n < 0) break; os.write(buffer, 0, n); remaining -= n; }
+                         }
+                     } else {
+                         exchange.getResponseHeaders().add("Accept-Ranges", "bytes");
+                         exchange.sendResponseHeaders(200, size > 0 ? size : -1);
+                         try (OutputStream os = exchange.getResponseBody()) { Files.copy(file, os); }
+                     }
                 }
                 case "/file-library/download-zip" -> {
                     if (!"POST".equals(method)) { sendResponse(exchange, 405, "{\"error\":\"method not allowed\"}"); return; }
