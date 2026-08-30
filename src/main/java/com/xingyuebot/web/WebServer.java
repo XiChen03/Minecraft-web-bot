@@ -941,7 +941,7 @@ public class WebServer {
         cfg.addProperty("rconEnabled", Config.rconEnabled);
         cfg.addProperty("rconHost", Config.rconHost);
         cfg.addProperty("rconPort", Config.rconPort);
-        cfg.addProperty("rconPassword", Config.rconPassword);
+        cfg.addProperty("rconPassword", Config.rconPassword == null || Config.rconPassword.isEmpty() ? "" : "********");
         cfg.addProperty("rconLogPath", Config.rconLogPath);
         cfg.addProperty("rconCoinAddCmd", Config.rconCoinAddCmd);
         cfg.addProperty("rconEventToQQ", Config.rconEventToQQ);
@@ -949,7 +949,7 @@ public class WebServer {
         cfg.addProperty("forceBindEnabled", Config.forceBindEnabled);
         cfg.addProperty("sslEnabled", Config.sslEnabled);
         cfg.addProperty("sslCertPem", Config.sslCertPem);
-        cfg.addProperty("sslKeyPem", Config.sslKeyPem);
+        cfg.addProperty("sslKeyPem", Config.sslKeyPem == null || Config.sslKeyPem.isEmpty() ? "" : "********");
         return cfg.toString();
     }
 
@@ -1026,7 +1026,10 @@ public class WebServer {
         if (json.has("rconEnabled")) Config.rconEnabled = json.get("rconEnabled").getAsBoolean();
         if (json.has("rconHost")) Config.rconHost = json.get("rconHost").getAsString();
         if (json.has("rconPort")) Config.rconPort = json.get("rconPort").getAsInt();
-        if (json.has("rconPassword")) Config.rconPassword = json.get("rconPassword").getAsString();
+        if (json.has("rconPassword")) {
+            String v = json.get("rconPassword").getAsString();
+            if (!v.contains("****")) Config.rconPassword = v;
+        }
         if (json.has("rconLogPath")) Config.rconLogPath = json.get("rconLogPath").getAsString();
         if (json.has("rconCoinAddCmd")) Config.rconCoinAddCmd = json.get("rconCoinAddCmd").getAsString();
         if (json.has("rconEventToQQ")) Config.rconEventToQQ = json.get("rconEventToQQ").getAsBoolean();
@@ -1062,7 +1065,10 @@ public class WebServer {
         if (json.has("serverIp")) Config.serverIp = json.get("serverIp").getAsString();
         if (json.has("sslEnabled")) Config.sslEnabled = json.get("sslEnabled").getAsBoolean();
         if (json.has("sslCertPem")) Config.sslCertPem = json.get("sslCertPem").getAsString();
-        if (json.has("sslKeyPem")) Config.sslKeyPem = json.get("sslKeyPem").getAsString();
+        if (json.has("sslKeyPem")) {
+            String v = json.get("sslKeyPem").getAsString();
+            if (!v.contains("****")) Config.sslKeyPem = v;
+        }
         Config.save();
         return "{\"ok\":true}";
     }
