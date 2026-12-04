@@ -23,11 +23,8 @@ public class BindEnforcer {
     private static final ConcurrentHashMap<String, double[]> loginPositions = new ConcurrentHashMap<>();
 
     private static String bindHelp() {
-        return "§e=== QQ绑定教程 ===\n"
-                + "§7方式一: §f在QQ群发送 " + Config.commandPrefix + "bind 你的游戏ID\n"
-                + "§7方式二: §f在游戏内输入 /xingyue bind 你的QQ号\n"
-                + "§7然后按提示在另一个端确认即可完成绑定\n"
-                + "§c绑定后才能正常游戏！";
+        // 教程文案由后台「绑定验证提示 → 未绑定玩家」配置，{prefix} 为指令前缀
+        return BindPrompts.tutorialGame(null);
     }
 
     @SubscribeEvent
@@ -43,8 +40,11 @@ public class BindEnforcer {
 
         unboundPlayers.add(name);
         loginPositions.put(name, new double[]{player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()});
-        player.sendSystemMessage(Component.literal(bindHelp()));
-        player.sendSystemMessage(Component.literal("§c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
+        String help = bindHelp();
+        if (help != null && !help.isBlank()) {
+            player.sendSystemMessage(Component.literal(help));
+            player.sendSystemMessage(Component.literal("§c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
+        }
     }
 
     @SubscribeEvent
@@ -113,7 +113,11 @@ public class BindEnforcer {
             if (player.tickCount % 100 == 0) {
                 player.sendSystemMessage(Component.literal("§c⚠ 你还没有绑定QQ！请按上方提示完成绑定"));
             }
-            player.displayClientMessage(Component.literal("§c⚠ 请进行QQ绑定后游玩！ §e/xingyue bind <QQ号>"), true);
+            // 左下角（动作栏）常驻提示，文案后台可配；留空则不显示
+            String bar = BindPrompts.actionbarGame(name);
+            if (bar != null && !bar.isBlank()) {
+                player.displayClientMessage(Component.literal(bar), true);
+            }
             return;
         }
 

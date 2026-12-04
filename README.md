@@ -1,6 +1,6 @@
 # 星玥未眠 — Xingyue Bot
 
-> 版本 1.4.6 | Forge 1.20.1 / NeoForge 1.21.1 / 独立运行 | 作者：曦辰
+> 版本 1.4.7 | Forge 1.20.1 / NeoForge 1.21.1 / 独立运行 | 作者：曦辰
 
 ---
 
@@ -57,9 +57,9 @@
 
 | 形态 | 产物 | 适用场景 | Java |
 |------|------|----------|------|
-| 独立运行 | `xingyuebot-1.4.6.jar` | 任意机器单独跑 Web 面板（`java -jar xingyuebot-1.4.6.jar --port 8080`） | 17+ |
-| Forge | `xingyuebot-1.4.6-forge-1.20.1.jar` | Minecraft Forge 1.20.1 服务端 | 17 |
-| NeoForge | `xingyuebot-1.4.6-neoforge-1.21.1.jar` | Minecraft NeoForge 1.21.1 服务端 | 21 |
+| 独立运行 | `xingyuebot-1.4.7.jar` | 任意机器单独跑 Web 面板（`java -jar xingyuebot-1.4.7.jar --port 8080`） | 17+ |
+| Forge | `xingyuebot-1.4.7-forge-1.20.1.jar` | Minecraft Forge 1.20.1 服务端 | 17 |
+| NeoForge | `xingyuebot-1.4.7-neoforge-1.21.1.jar` | Minecraft NeoForge 1.21.1 服务端 | 21 |
 
 ### 安装（Forge / NeoForge）
 
@@ -71,8 +71,8 @@
 
 ### 安装（独立运行）
 
-1. 把 `xingyuebot-1.4.6.jar` 放到任意目录
-2. 执行 `java -jar xingyuebot-1.4.6.jar --port 8080`
+1. 把 `xingyuebot-1.4.7.jar` 放到任意目录
+2. 执行 `java -jar xingyuebot-1.4.7.jar --port 8080`
 3. 首次启动会在当前目录生成 `config/xingyuebot/`、`mcskin/` 等数据目录
 4. 浏览器访问 `http://localhost:8080`
 
@@ -398,17 +398,17 @@
 # 独立运行版（根目录）
 cd C:\AI\web-bot
 gradlew.bat build -x test
-# 产物：build/libs/xingyuebot-1.4.6.jar（含主清单，可直接 java -jar）
+# 产物：build/libs/xingyuebot-1.4.7.jar（含主清单，可直接 java -jar）
 
 # Forge 1.20.1
 cd mdk-forge-1.20.1
 gradlew.bat build -x test
-# 产物：build/libs/xingyuebot-1.4.6-forge-1.20.1.jar
+# 产物：build/libs/xingyuebot-1.4.7-forge-1.20.1.jar
 
 # NeoForge 1.21.1
 cd mdk-neoforge-1.21.1
 gradlew.bat build -x test
-# 产物：build/libs/xingyuebot-1.4.6-neoforge-1.21.1.jar
+# 产物：build/libs/xingyuebot-1.4.7-neoforge-1.21.1.jar
 ```
 
 > 修改源码后需同步到两个 MDK 目录的 `src/main/java/com/xingyuebot/...` 与

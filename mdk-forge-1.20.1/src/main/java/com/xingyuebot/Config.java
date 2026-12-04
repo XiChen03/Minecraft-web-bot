@@ -48,6 +48,17 @@ public class Config {
     public static String bindSuccessGame = "§a✅ 绑定成功！QQ已关联游戏ID §e{player}";
     /** QQ：绑定成功 */
     public static String bindSuccessQQ = "§a绑定成功！QQ §e{qq} §a↔ §e{player}";
+
+    // ===== 未绑定玩家提示（强制绑定开启时发给还没绑定的玩家） =====
+    // 留空 = 不显示这一条
+    /** 登录时推送的绑定教程（支持多行） */
+    public static String bindTutorialGame = "§e=== QQ绑定教程 ===\n"
+            + "§7方式一: §f在QQ群发送 {prefix}bind 你的游戏ID\n"
+            + "§7方式二: §f在游戏内输入 /xingyue bind 你的QQ号\n"
+            + "§7然后按提示在另一个端确认即可完成绑定\n"
+            + "§c绑定后才能正常游戏！";
+    /** 左下角（动作栏）常驻提示 */
+    public static String bindActionbarGame = "§c⚠ 请进行QQ绑定后游玩！ §e/xingyue bind <QQ号>";
     public static String serverName = "Xingyue Server";
     /** MOTD 卡片标题（可在 Web 后台修改） */
     public static String motdCardTitle = "星玥未眠查服系统";
@@ -205,6 +216,12 @@ public class Config {
         bindAskGame = getString(json, "bindAskGame", "§a已发起绑定请求！验证码: §6{code}");
         bindSuccessGame = getString(json, "bindSuccessGame", "§a✅ 绑定成功！QQ已关联游戏ID §e{player}");
         bindSuccessQQ = getString(json, "bindSuccessQQ", "§a绑定成功！QQ §e{qq} §a↔ §e{player}");
+        bindTutorialGame = getString(json, "bindTutorialGame", "§e=== QQ绑定教程 ===\n"
+                + "§7方式一: §f在QQ群发送 {prefix}bind 你的游戏ID\n"
+                + "§7方式二: §f在游戏内输入 /xingyue bind 你的QQ号\n"
+                + "§7然后按提示在另一个端确认即可完成绑定\n"
+                + "§c绑定后才能正常游戏！");
+        bindActionbarGame = getString(json, "bindActionbarGame", "§c⚠ 请进行QQ绑定后游玩！ §e/xingyue bind <QQ号>");
         serverName = getString(json, "serverName", "Xingyue Server");
         motdCardTitle = getString(json, "motdCardTitle", "星玥未眠查服系统");
         commandPrefix = getString(json, "commandPrefix", "/");
@@ -340,6 +357,8 @@ public class Config {
         json.addProperty("bindAskGame", bindAskGame);
         json.addProperty("bindSuccessGame", bindSuccessGame);
         json.addProperty("bindSuccessQQ", bindSuccessQQ);
+        json.addProperty("bindTutorialGame", bindTutorialGame);
+        json.addProperty("bindActionbarGame", bindActionbarGame);
         json.addProperty("serverName", serverName);
         json.addProperty("motdCardTitle", motdCardTitle);
         json.addProperty("commandPrefix", commandPrefix);

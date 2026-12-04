@@ -1170,6 +1170,8 @@ public class WebServer {
         cfg.addProperty("bindAskGame", Config.bindAskGame);
         cfg.addProperty("bindSuccessGame", Config.bindSuccessGame);
         cfg.addProperty("bindSuccessQQ", Config.bindSuccessQQ);
+        cfg.addProperty("bindTutorialGame", Config.bindTutorialGame);
+        cfg.addProperty("bindActionbarGame", Config.bindActionbarGame);
         cfg.addProperty("serverName", Config.serverName);
         cfg.addProperty("motdCardTitle", Config.motdCardTitle);
         cfg.addProperty("commandPrefix", Config.commandPrefix);
@@ -1335,6 +1337,9 @@ public class WebServer {
         if (json.has("bindAskGame") && !json.get("bindAskGame").getAsString().isBlank()) Config.bindAskGame = json.get("bindAskGame").getAsString();
         if (json.has("bindSuccessGame") && !json.get("bindSuccessGame").getAsString().isBlank()) Config.bindSuccessGame = json.get("bindSuccessGame").getAsString();
         if (json.has("bindSuccessQQ") && !json.get("bindSuccessQQ").getAsString().isBlank()) Config.bindSuccessQQ = json.get("bindSuccessQQ").getAsString();
+        // 未绑定提示：允许留空（留空 = 不显示该条）
+        if (json.has("bindTutorialGame")) Config.bindTutorialGame = json.get("bindTutorialGame").getAsString();
+        if (json.has("bindActionbarGame")) Config.bindActionbarGame = json.get("bindActionbarGame").getAsString();
         if (json.has("serverName")) Config.serverName = json.get("serverName").getAsString();
         if (json.has("motdCardTitle")) Config.motdCardTitle = json.get("motdCardTitle").getAsString();
         if (json.has("commandPrefix")) Config.commandPrefix = json.get("commandPrefix").getAsString();

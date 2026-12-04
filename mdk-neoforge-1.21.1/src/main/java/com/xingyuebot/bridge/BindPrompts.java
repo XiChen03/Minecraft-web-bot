@@ -69,4 +69,14 @@ public final class BindPrompts {
     public static String successQQ(String player, String qq) {
         return render(Config.bindSuccessQQ, null, player, qq, null, false);
     }
+
+    /** 游戏内：登录时推送的绑定教程（多行，留空则不显示） */
+    public static String tutorialGame(String player) {
+        return render(Config.bindTutorialGame, null, player, null, null, true);
+    }
+
+    /** 游戏内：左下角（动作栏）常驻提示（留空则不显示） */
+    public static String actionbarGame(String player) {
+        return render(Config.bindActionbarGame, null, player, null, null, true);
+    }
 }

@@ -3387,7 +3387,9 @@ async function fetchConfig() {
     if (_nge) _nge.checked = data.notifyGameEnabled === true;
     var _bindText = function (id, key, def) {
       var el = document.getElementById(id);
-      if (el) el.value = data[key] || def;
+      // 用 nullish 而不是 || ：「未绑定教程/动作栏」允许留空表示不显示，
+      // 若用 || 会把空值回填成默认文案，导致清空后再刷新又冒出默认文字
+      if (el) el.value = (data[key] === undefined || data[key] === null) ? def : data[key];
     };
     _bindText('bindCodeGame', 'bindCodeGame', '§e=== 绑定请求 ===\n§7你的QQ号正在发起绑定\n§7验证码: §6{code}\n§7请输入 §6{confirm} {code} §7完成绑定');
     _bindText('bindAskGame', 'bindAskGame', '§a已发起绑定请求！验证码: §6{code}');
@@ -3395,6 +3397,8 @@ async function fetchConfig() {
     _bindText('bindCodeQQ', 'bindCodeQQ', '{at} [{player}] 向你发起绑定，验证码: {code}，同意则输入 {confirm} {code}');
     _bindText('bindAskQQ', 'bindAskQQ', '§a已发起绑定请求！验证码已私信发送给 §e{player}');
     _bindText('bindSuccessQQ', 'bindSuccessQQ', '§a绑定成功！QQ §e{qq} §a↔ §e{player}');
+    _bindText('bindTutorialGame', 'bindTutorialGame', '§e=== QQ绑定教程 ===\n§7方式一: §f在QQ群发送 {prefix}bind 你的游戏ID\n§7方式二: §f在游戏内输入 /xingyue bind 你的QQ号\n§7然后按提示在另一个端确认即可完成绑定\n§c绑定后才能正常游戏！');
+    _bindText('bindActionbarGame', 'bindActionbarGame', '§c⚠ 请进行QQ绑定后游玩！ §e/xingyue bind <QQ号>');
     document.getElementById('commandPrefix').value = data.commandPrefix || '/';
     window._customCommands = Array.isArray(data.customCommands) ? data.customCommands : [];
     window._customCommandsLoaded = true;
@@ -4700,7 +4704,9 @@ function saveMiscConfig() {
     bindSuccessGame: (document.getElementById('bindSuccessGame') || {}).value || '',
     bindCodeQQ: (document.getElementById('bindCodeQQ') || {}).value || '',
     bindAskQQ: (document.getElementById('bindAskQQ') || {}).value || '',
-    bindSuccessQQ: (document.getElementById('bindSuccessQQ') || {}).value || ''
+    bindSuccessQQ: (document.getElementById('bindSuccessQQ') || {}).value || '',
+    bindTutorialGame: (document.getElementById('bindTutorialGame') || {}).value ?? '',
+    bindActionbarGame: (document.getElementById('bindActionbarGame') || {}).value ?? ''
   };
   api('/config', {method: 'POST', body: JSON.stringify(body)}).then(r => {
     if (r.ok) toast('杂类配置已保存', 'success');

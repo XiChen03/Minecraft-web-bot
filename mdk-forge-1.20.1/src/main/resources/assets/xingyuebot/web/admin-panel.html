@@ -283,6 +283,19 @@
             <label>绑定成功</label>
             <input id="bindSuccessQQ" placeholder="§a绑定成功！QQ §e{qq} §a↔ §e{player}" oninput="saveMiscConfig()">
           </div>
+          <div class="form-group" style="grid-column:span 2;border-top:1px solid var(--border);padding-top:10px;margin-top:4px">
+            <label style="font-size:13px;color:var(--text-secondary)">🚫 未绑定玩家（强制绑定开启时，留空 = 不显示该条）</label>
+          </div>
+          <div class="form-group" style="grid-column:span 2">
+            <label>登录推送的绑定教程</label>
+            <textarea id="bindTutorialGame" rows="5" style="resize:vertical" oninput="saveMiscConfig()"></textarea>
+            <div class="msg-format-preview">{prefix} 指令前缀 | {player} 玩家名 | {confirm} 确认指令</div>
+          </div>
+          <div class="form-group" style="grid-column:span 2">
+            <label>左下角（动作栏）常驻提示</label>
+            <input id="bindActionbarGame" placeholder="§c⚠ 请进行QQ绑定后游玩！ §e/xingyue bind &lt;QQ号&gt;" oninput="saveMiscConfig()">
+            <div class="msg-format-preview">{prefix} 指令前缀 | {player} 玩家名</div>
+          </div>
         </div>
       </div>
 
