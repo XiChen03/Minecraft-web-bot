@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <title>星玥未眠 - 文件库</title>
 <style>
 :root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--accent:#667eea;--accent2:#764ba2;--hover-bg:rgba(255,255,255,.05);--btn-outline-border:#2a2a3e;--text-muted:#555;--danger:#f44336;--title-color:#e0e0e0;--gradient:linear-gradient(135deg,#667eea,#764ba2)}
@@ -19,10 +24,12 @@ input:focus,select:focus{border-color:var(--accent)!important}
 .header-logo{font-size:17px;font-weight:700;white-space:nowrap;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;display:flex;align-items:center;gap:8px}
 .header-logo .logo-icon{background:none;-webkit-background-clip:initial;-webkit-text-fill-color:initial;color:var(--text-primary)}
 .header-nav{display:flex;align-items:center;gap:8px}
-.header-nav a{padding:6px 14px;border-radius:8px;font-size:13px;color:var(--text-secondary);transition:all .2s}
-.header-nav a:hover{color:var(--accent);background:var(--hover-bg)}
-.theme-toggle-btn{background:none;border:1px solid var(--border);border-radius:20px;padding:4px 10px;cursor:pointer;font-size:14px;color:var(--text-secondary);transition:all .2s}
+.header-nav a{padding:8px 16px;border-radius:8px;font-size:13px;color:var(--text-secondary);transition:all .2s;text-decoration:none;border:1px solid var(--border);background:rgba(255,255,255,.08)}
+.header-nav a:hover{color:var(--accent);border-color:var(--accent);background:var(--hover-bg);opacity:1}
+.theme-toggle-btn{background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px;color:var(--text-secondary);transition:all .2s;display:inline-flex;align-items:center;justify-content:center}
 .theme-toggle-btn:hover{background:var(--hover-bg);color:var(--accent);border-color:var(--accent)}
+.theme-light .header-nav a{background:#fff}
+.theme-light .theme-toggle-btn{background:#fff}
 .container{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
 .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .btn{padding:9px 16px;border-radius:8px;border:none;font-size:13px;font-weight:500;background:var(--gradient);color:#fff;transition:all .2s}
@@ -50,6 +57,7 @@ input:focus,select:focus{border-color:var(--accent)!important}
 .frow .ficon{font-size:20px;width:26px;text-align:center;flex-shrink:0}
 .frow .cell-size,.frow .cell-time{width:90px;font-size:12px;color:var(--text-secondary);flex-shrink:0}
 .frow .cell-time{width:150px}
+.frow .cell-meta{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .frow input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;flex-shrink:0;cursor:pointer}
 .row-actions{display:flex;gap:4px;flex-shrink:0}
 .row-actions button{padding:4px 9px;border-radius:6px;font-size:11px;border:1px solid var(--btn-outline-border);background:transparent;color:var(--text-secondary);transition:all .2s}
@@ -70,13 +78,26 @@ input:focus,select:focus{border-color:var(--accent)!important}
 #previewArea audio{width:100%;margin:30px 0}
 #previewArea iframe{width:100%;height:64vh;border:none;border-radius:8px;background:#fff}
 #previewArea pre{max-height:64vh;overflow:auto;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:12px;white-space:pre-wrap;word-break:break-all}
+.pv-meta{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:grid;gap:8px;font-size:12.5px}
+.pv-meta .pv-row{display:flex;gap:10px;align-items:flex-start}
+.pv-meta .pv-k{flex:0 0 74px;color:var(--text-secondary);flex-shrink:0}
+.pv-meta .pv-v{flex:1;min-width:0;color:var(--text-primary);word-break:break-all}
+.pv-meta code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;background:var(--bg-input);border:1px solid var(--border);border-radius:5px;padding:1px 5px}
+.pv-meta .pv-hash{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pv-meta .pv-hash span{word-break:break-all;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px}
+.pv-meta .mini{font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);cursor:pointer;transition:all .2s}
+.pv-meta .mini:hover{color:var(--accent);border-color:var(--accent)}
 .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--bg-card);border:1px solid var(--accent);color:var(--text-primary);padding:10px 22px;border-radius:10px;font-size:13px;z-index:2000;box-shadow:0 8px 30px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
 .toast.error{border-color:var(--danger);background:rgba(244,67,54,.15)}
 @media(max-width:700px){
   .page-header{padding:10px 14px;gap:8px}
   .page-header h1{font-size:15px}
+  .header-logo{font-size:15px}
   .header-right{gap:6px}
-  .header-nav a{padding:4px 8px;font-size:12px}
+  .header-inner{padding:8px 10px;flex-wrap:wrap;gap:4px}
+  .header-nav{margin-left:auto;justify-content:flex-end;width:auto}
+  .header-nav a{padding:5px 8px;font-size:11px;border-radius:6px}
+  .theme-toggle-btn{padding:4px 8px;font-size:12px;border-radius:6px}
   .container{padding:12px 10px 60px}
   .toolbar{gap:6px}
   .toolbar .btn{padding:7px 10px;font-size:12px;white-space:nowrap}
@@ -99,33 +120,103 @@ input:focus,select:focus{border-color:var(--accent)!important}
   .modal-box{width:100%;max-width:100%;padding:16px;border-radius:12px}
   #previewArea img,#previewArea video{max-height:50vh}
   .overlay{padding:10px}
+  /* ===== 手机端：每个文件两行显示 ===== */
+  .frow{flex-wrap:wrap;padding:10px 12px;gap:4px 8px}
+  .frow .cell-name{flex:1;min-width:0;margin-right:0}
+  .frow .cell-name .fname{white-space:nowrap}
+  .frow .cell-meta{flex:1 1 100%;display:flex;align-items:center;gap:8px;width:100%;flex-wrap:nowrap}
+  .frow .cell-size{width:auto;font-size:11px;flex-shrink:0}
+  .frow .cell-time{display:inline;width:auto;font-size:11px;flex:0 1 auto;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1}
+  .frow .row-actions{margin-left:auto;flex-shrink:0;flex-wrap:nowrap;justify-content:flex-end}
+  .frow .row-actions button{white-space:nowrap;padding:4px 8px}
+  .frow.head{display:none}
 }
 @media(max-width:400px){
   .toolbar{flex-direction:column;align-items:stretch}
   .toolbar .btn{width:100%;text-align:center}
   .toolbar>#searchInput{width:100%}
-  .row-actions button:not(.del){display:none}
+  .frow .cell-meta{gap:8px}
+  .frow .cell-time{font-size:10px}
 }
+/* ===== 页面加载过渡页（完全加载后移除，颜色跟随主题变量） ===== */
+#loader-wrapper{position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;overflow:hidden}
+#loader-wrapper .loader{width:100%;height:100%;position:absolute;top:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#loader-wrapper .loader .loader-circle{width:150px;height:150px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent,#667eea);animation:loaderSpin 1.8s linear infinite;z-index:2;position:relative}
+#loader-wrapper .loader .loader-circle:before{content:"";position:absolute;top:5px;left:5px;right:5px;bottom:5px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent2,#764ba2);animation:loaderSpinReverse .6s linear infinite}
+#loader-wrapper .loader .loader-circle:after{content:"";position:absolute;top:15px;left:15px;right:15px;bottom:15px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent,#667eea);opacity:.6;animation:loaderSpin 1s linear infinite}
+#loader-wrapper .loader .loader-text{display:flex;flex-direction:column;align-items:center;color:var(--text-primary,#e0e0e0);z-index:2;margin-top:40px;font-size:24px;font-weight:700;text-align:center}
+#loader-wrapper .loader .loader-text .tip{margin-top:6px;font-size:16px;font-weight:400;color:var(--text-secondary,#8888aa);opacity:.75}
+#loader-wrapper .loader-section{position:fixed;top:0;width:51%;height:100%;background:var(--bg-body,#0f0f1a);z-index:1}
+#loader-wrapper .loader-section.section-left{left:0}
+#loader-wrapper .loader-section.section-right{right:0}
+#loader-wrapper.loaded{visibility:hidden;transform:translateY(-100%);transition:transform .3s 1s ease-out,visibility .3s 1s ease-out}
+#loader-wrapper.loaded .loader .loader-circle,#loader-wrapper.loaded .loader .loader-text{opacity:0;transition:opacity .3s ease-out}
+#loader-wrapper.loaded .loader-section.section-left{transform:translate(-100%);transition:transform .5s .3s cubic-bezier(.645,.045,.355,1)}
+#loader-wrapper.loaded .loader-section.section-right{transform:translate(100%);transition:transform .5s .3s cubic-bezier(.645,.045,.355,1)}
+@keyframes loaderSpin{0%{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes loaderSpinReverse{0%{transform:rotate(0)}to{transform:rotate(-360deg)}}
+@media(max-width:480px){#loader-wrapper .loader .loader-circle{width:110px;height:110px}#loader-wrapper .loader .loader-text{font-size:20px;margin-top:28px}}
 </style>
+<script src="/theme-follow.js"></script>
+<link rel="stylesheet" href="/ui-enhance.css">
+<script src="/ui-enhance.js" defer></script>
 </head>
 <body>
+
+<script>try{if(localStorage.getItem('imagehost_theme')!=='dark')document.body.classList.add('theme-light')}catch(e){}</script>
+<!-- 页面加载过渡页：网页完全加载后播放退场动画并移除 -->
+<div id="loader-wrapper">
+  <div class="loader">
+    <div class="loader-circle"></div>
+    <div class="loader-text">
+      <span class="name" id="loaderName">文件库</span>
+      <span class="tip">正在加载，请稍候...</span>
+    </div>
+  </div>
+  <div class="loader-section section-left"></div>
+  <div class="loader-section section-right"></div>
+</div>
+<script>
+(function(){
+  var el = document.getElementById('loader-wrapper');
+  if (!el) return;
+  var done = false, loadDone = false, readyDone = false;
+  function maybeFinish() {
+    if (done || !loadDone || !readyDone) return;
+    done = true;
+    el.classList.add('loaded');
+    setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 1700);
+  }
+  window.__setPageReady = function () { readyDone = true; maybeFinish(); };
+  function onLoad() { loadDone = true; setTimeout(maybeFinish, 300); }
+  if (document.readyState === 'complete') onLoad();
+  else window.addEventListener('load', onLoad);
+  setTimeout(function () { loadDone = true; readyDone = true; maybeFinish(); }, 15000);
+})();
+</script>
 <header class="page-header">
   <div class="header-inner">
     <div class="header-logo" id="pageLogo" onclick="logoHome()"><span class="logo-icon">📁</span> 文件库</div>
     <div class="header-nav">
+      <a id="loginBtn" onclick="showLoginModal()" style="display:none">🔑 登录</a>
+      <a id="sharesBtn" href="/file-library-shares" style="display:none">🔗 管理分享</a>
       <a href="/">🏠 主页</a>
-      <a id="settingsBtn" href="/file-library-settings" style="display:none">⚙️ 设置</a>
-       <a id="sharesBtn" href="/file-library-shares" style="display:none">🔗 管理分享</a>
       <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
+      <a id="settingsBtn" href="/file-library-settings" style="display:none;padding:8px 12px" title="文件库设置">⚙️</a>
     </div>
   </div>
 </header>
 
 <div class="container">
+  <div class="empty" id="guestPrompt" style="display:none">
+    <span class="icon">🔒</span>
+    <span>请登录后再浏览、下载或上传文件</span>
+    <button class="btn btn-primary btn-sm" onclick="showLoginModal()">🔑 登录</button>
+  </div>
   <div class="toolbar" id="toolbar">
     <button class="btn" id="uploadBtn" onclick="document.getElementById('fileInput').click()">⬆ 上传文件</button>
     <button class="btn btn-outline" id="mkdirBtn" onclick="showMkdirModal()">📁 新建文件夹</button>
-    <input id="searchInput" name="noautofill" type="text" inputmode="text" placeholder="搜索全部文件（回车）" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:140px">
+    <input id="searchInput" name="filesearch" type="search" inputmode="search" placeholder="搜索全部文件（回车）" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" style="flex:1;min-width:140px">
 
     <input type="file" id="fileInput" multiple style="display:none">
   </div>
@@ -138,9 +229,23 @@ input:focus,select:focus{border-color:var(--accent)!important}
       <div id="upProgBar" style="width:0%;height:100%;background:var(--gradient);border-radius:3px;transition:width .3s"></div>
     </div>
   </div>
+  <style>
+    /* 总大小未知（如云储存直链不返回 Content-Length）时的流动进度动画 */
+    #dlProgBar.dl-ind{background-image:linear-gradient(90deg,var(--accent,#667eea),var(--accent2,#764ba2),var(--accent,#667eea))!important;background-size:200% 100%!important;animation:dlInd 1.2s linear infinite}
+    @keyframes dlInd{from{background-position:200% 0}to{background-position:0 0}}
+  </style>
+  <div id="dlProgress" style="display:none;margin:8px 0;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px 14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;color:var(--text-secondary)">
+      <span id="dlProgLabel">⬇ 下载中...</span>
+      <span id="dlProgText">0 B / 0 B</span>
+    </div>
+    <div style="width:100%;height:6px;background:var(--bg-input);border-radius:3px;overflow:hidden">
+      <div id="dlProgBar" style="width:0%;height:100%;background:var(--gradient);border-radius:3px;transition:width .3s"></div>
+    </div>
+  </div>
 
   <div class="breadcrumb" id="breadcrumb"></div>
-  <div class="usage-bar"><span id="usageText">统计中...</span><div class="usage-track"><div class="usage-fill" id="usageFill" style="width:0"></div></div><span class="usage-limit">每次上传文件最大总和 900MB</span></div>
+  <div class="usage-bar"><span id="usageText">统计中...</span><div class="usage-track"><div class="usage-fill" id="usageFill" style="width:0"></div></div><span class="usage-limit" id="usageLimitText">每次上传文件最大总和 5GB</span></div>
 
   <div class="batchbar" id="batchBar" style="display:none">
     <span>已选 <b id="selCount">0</b> 项</span>
@@ -165,6 +270,25 @@ input:focus,select:focus{border-color:var(--accent)!important}
   </div>
 </div>
 
+<!-- 文件夹设置密码 -->
+<div class="overlay" id="folderPwdModal" style="display:none">
+  <div class="modal-box">
+    <h3 id="folderPwdTitle">设置文件夹密码</h3>
+    <div class="form-group"><label>文件夹密码（留空 = 清除密码）</label><input id="folderPwdInput" type="password" autocomplete="new-password" placeholder="输入密码"></div>
+    <div class="form-group"><label>确认密码</label><input id="folderPwdInput2" type="password" autocomplete="new-password" placeholder="再次输入密码"></div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('folderPwdModal')">取消</button><button class="btn" onclick="doSetFolderPwd()">保存</button></div>
+  </div>
+</div>
+
+<!-- 文件夹解锁 -->
+<div class="overlay" id="folderUnlockModal" style="display:none">
+  <div class="modal-box">
+    <h3>🔒 文件夹已加密</h3>
+    <div class="form-group"><label id="folderUnlockLabel">请输入访问密码</label><input id="folderUnlockInput" type="password" autocomplete="new-password" placeholder="输入密码"></div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('folderUnlockModal')">取消</button><button class="btn" onclick="doUnlockFolder()">解锁</button></div>
+  </div>
+</div>
+
 <!-- 重命名 -->
 <div class="overlay" id="renameModal" style="display:none">
   <div class="modal-box">
@@ -186,9 +310,10 @@ input:focus,select:focus{border-color:var(--accent)!important}
 <!-- 分享 -->
 <div class="overlay" id="shareModal" style="display:none">
   <div class="modal-box">
-    <h3>🔗 分享文件夹</h3>
+    <h3 id="shareTitle">🔗 分享文件夹</h3>
+    <p id="shareHint" style="font-size:12px;color:var(--text-secondary);margin:-6px 0 12px"></p>
     <div class="form-group"><label>分享名称</label><input id="shareName" placeholder="自动使用文件夹名"></div>
-    <div class="form-group"><label>提取密码（可选，留空=无密码）</label><input id="sharePwd" type="password" placeholder="不填则无需密码"></div>
+    <div class="form-group"><label>提取密码（可选，留空=无密码）</label><input id="sharePwd" type="password" autocomplete="new-password" placeholder="不填则无需密码"></div>
     <div class="form-group">
       <label>有效期</label>
       <select id="shareExpire">
@@ -204,6 +329,7 @@ input:focus,select:focus{border-color:var(--accent)!important}
       <div style="display:flex;gap:8px;margin-top:4px">
         <input id="shareLink" readonly style="flex:1;padding:8px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--accent);font-size:13px">
         <button class="btn btn-outline" onclick="copyShareLink()" style="padding:8px 16px">复制</button>
+        <button class="btn btn-outline" onclick="openShareLink()" style="padding:8px 16px">打开</button>
       </div>
     </div>
     <div class="modal-foot">
@@ -224,6 +350,7 @@ input:focus,select:focus{border-color:var(--accent)!important}
       </div>
     </div>
     <div id="previewArea"></div>
+    <div id="pvMeta" class="pv-meta"></div>
   </div>
 </div>
 
@@ -243,7 +370,19 @@ let isAdmin = false;
 try { currentUser = JSON.parse(localStorage.getItem('xingyue_user') || '{}'); } catch(e) {}
 isAdmin = currentUser && (hasRole(currentUser.role,'admin') || hasRole(currentUser.role,'fileadmin'));
 
-if (!TOKEN) { location.href = '/'; }
+// ====== 登录 ======
+function requireLogin(msg) {
+  toast(msg || '请登录后再操作', 'error');
+  showLoginModal();
+}
+function applyGuestUI() {
+  const lb = document.getElementById('loginBtn'); if (lb) lb.style.display = '';
+  ['uploadBtn','mkdirBtn','sharesBtn','settingsBtn','toolbar','batchBar','usageFill','breadcrumb','fileList','emptyState','upProgress','dlProgress']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+  document.querySelectorAll('.usage-bar').forEach(el => el.style.display = 'none');
+  const gp = document.getElementById('guestPrompt'); if (gp) gp.style.display = 'flex';
+}
+if (!TOKEN) applyGuestUI();
 
 function headers() { return {'Content-Type': 'application/json', 'X-Auth-Token': TOKEN}; }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
@@ -256,7 +395,14 @@ function toast(msg, type) {
 }
 async function api(path, opts = {}) {
   const res = await fetch(API + path, {headers: headers(), ...opts});
-  if (res.status === 401) { try { localStorage.removeItem('xingyue_token'); } catch(e) {} location.href = '/'; throw new Error('unauthorized'); }
+  if (res.status === 401) {
+    try { localStorage.removeItem('xingyue_token'); } catch(e) {}
+    TOKEN = '';
+    applyGuestUI();
+    toast('请登录后再操作', 'error');
+    showLoginModal();
+    throw new Error('unauthorized');
+  }
   return res.json();
 }
 function formatBytes(b) {
@@ -320,6 +466,11 @@ async function loadList() {
       new Promise((_, rej) => setTimeout(() => rej(new Error('请求超时，请检查网络后下拉重试')), 20000))
     ]);
     if (seq !== _loadSeq) return;
+    // 文件夹加密：返回 403 需要密码
+    if (d && d.requiresPwd) {
+      showUnlockModal(d.folder || curPath);
+      return;
+    }
     items = d;
     selected.clear();
     renderBreadcrumb();
@@ -365,20 +516,25 @@ function renderList() {
   }
   list.style.display = 'block';
   empty.style.display = 'none';
-  const actW = isAdmin ? 'width:150px' : 'width:100px';
+  const actW = isAdmin ? 'width:190px' : 'width:100px';
   let html = '<div class="frow head">' + (isAdmin ? '<input type="checkbox" id="checkAll" onchange="toggleAll(this.checked)">' : '') + '<span style="flex:1">名称</span><span class="cell-size">大小</span><span class="cell-time">修改时间</span><span style="' + actW + ';text-align:right">操作</span></div>';
   for (const f of folders) {
+    const fName = typeof f === 'string' ? f : (f.name || '');
+    const fLocked = typeof f === 'object' && f.locked;
+    const lockIcon = fLocked ? ' <span style="font-size:11px" title="已加密">🔒</span>' : '';
     html += '<div class="frow">'
-      + (isAdmin ? '<input type="checkbox" data-n="' + esc(f) + '" onchange="updateSelection()" data-kind="folder">' : '')
-      + '<div class="cell-name" onclick="navTo(\'' + esc(joinPath(f)) + '\')"><span class="ficon">📁</span><span class="fname">' + esc(f) + '</span></div>'
-      + '<span class="cell-size">—</span><span class="cell-time">—</span>'
+      + (isAdmin ? '<input type="checkbox" data-n="' + esc(fName) + '" onchange="updateSelection()" data-kind="folder">' : '')
+      + '<div class="cell-name" onclick="navTo(\'' + esc(joinPath(fName)) + '\')"><span class="ficon">📁</span><span class="fname">' + esc(fName) + '</span>' + lockIcon + '</div>'
+      + '<div class="cell-meta"><span class="cell-size">—</span><span class="cell-time">—</span>'
       + '<div class="row-actions">'
-        + (isAdmin ? '<button onclick="showShareModal(\'' + esc(f) + '\')" title="分享">🔗</button><button onclick="showRenameModal(\'' + esc(f) + '\')">重命名</button><button class="del" onclick="deleteOne(\'' + esc(f) + '\')">删除</button>' : '<button onclick="downloadZip()" style="font-size:11px">打包</button>')
-      + '</div></div>';
+        + (isAdmin
+            ? '<button onclick="showFolderPwdModal(\'' + esc(joinPath(fName)) + '\')" title="' + (fLocked ? '修改密码' : '设置密码') + '">🔒</button><button onclick="showShareModal(\'' + esc(fName) + '\')" title="分享">🔗</button><button onclick="showRenameModal(\'' + esc(fName) + '\')">重命名</button><button class="del" onclick="deleteOne(\'' + esc(fName) + '\')">删除</button>'
+            : '<button onclick="downloadZip()" style="font-size:11px">打包</button>')
+      + '</div></div></div>';
   }
   for (const f of files) {
-    const tgBadge = f.tg ? ' <span style="font-size:11px;color:#8899ff" title="TG 云储存">☁</span>' : '';
-    const folderTag = f.folder ? ' <span style="font-size:11px;color:#666" title="' + esc(f.folder) + '">📂' + esc(f.folder) + '</span>' : '';
+    const tgBadge = f.tg ? ' <span style="font-size:11px;color:var(--accent)" title="TG 云储存">☁</span>' : '';
+    const folderTag = f.folder ? ' <span style="font-size:11px;color:var(--text-secondary)" title="' + esc(f.folder) + '">📂' + esc(f.folder) + '</span>' : '';
     const thumbUrl = f.thumbUrl || '';
     const previewClick = thumbUrl
       ? 'onclick="openPreview(\'' + esc(f.name) + '\',\'' + esc(thumbUrl) + '\')"'
@@ -386,12 +542,12 @@ function renderList() {
     html += '<div class="frow">'
       + (isAdmin ? '<input type="checkbox" data-n="' + esc(f.name) + '" onchange="updateSelection()" data-kind="file">' : '')
       + '<div class="cell-name" ' + previewClick + '><span class="ficon">' + iconOf(f.name) + '</span><span class="fname">' + esc(f.name) + '</span>' + tgBadge + folderTag + '</div>'
-      + '<span class="cell-size">' + formatBytes(f.size) + '</span><span class="cell-time">' + fmtTime(f.mtime) + '</span>'
+      + '<div class="cell-meta"><span class="cell-size">' + formatBytes(f.size) + '</span><span class="cell-time">' + fmtTime(f.mtime) + '</span>'
       + '<div class="row-actions">'
         + '<button ' + previewClick + '>预览</button>'
         + '<button onclick="downloadOne(\'' + esc(f.name) + '\',\'' + esc(f.folder || '') + '\')">下载</button>'
-        + (isAdmin ? '<button onclick="showRenameModal(\'' + esc(f.name) + '\',\'' + esc(f.folder || '') + '\')">重命名</button><button class="del" onclick="deleteOne(\'' + esc(f.name) + '\',\'' + esc(f.folder || '') + '\')">删除</button>' : '')
-      + '</div></div>';
+        + (isAdmin ? '<button onclick="showFileShareModal(\'' + esc(f.name) + '\',\'' + esc(f.folder || '') + '\')" title="分享这个文件">🔗</button><button onclick="showRenameModal(\'' + esc(f.name) + '\',\'' + esc(f.folder || '') + '\')">重命名</button><button class="del" onclick="deleteOne(\'' + esc(f.name) + '\',\'' + esc(f.folder || '') + '\')">删除</button>' : '')
+      + '</div></div></div>';
   }
   list.innerHTML = html;
   updateBatchBar();
@@ -420,6 +576,45 @@ function updateBatchBar() {
 }
 
 // ====== 操作 ======
+// ====== 文件夹密码 ======
+let _folderPwdPath = '';
+let _unlockTargetPath = null; // 待解锁后进入的路径
+function showFolderPwdModal(path) {
+  _folderPwdPath = path || '';
+  document.getElementById('folderPwdInput').value = '';
+  document.getElementById('folderPwdInput2').value = '';
+  document.getElementById('folderPwdModal').style.display = 'flex';
+  document.getElementById('folderPwdInput').focus();
+}
+async function doSetFolderPwd() {
+  const pwd = document.getElementById('folderPwdInput').value;
+  const pwd2 = document.getElementById('folderPwdInput2').value;
+  if (pwd !== pwd2) { toast('两次输入的密码不一致', 'error'); return; }
+  try {
+    const d = await api('/file-library/folder/set-password', {method:'POST', body: JSON.stringify({path: _folderPwdPath, password: pwd})});
+    if (d && d.error) { toast(d.error, 'error'); return; }
+    closeModal('folderPwdModal');
+    toast(pwd ? '✅ 密码已设置' : '✅ 密码已清除');
+    loadList();
+  } catch(e) { toast('操作失败', 'error'); }
+}
+function showUnlockModal(path) {
+  _unlockTargetPath = path || '';
+  document.getElementById('folderUnlockInput').value = '';
+  document.getElementById('folderUnlockLabel').textContent = '请输入访问密码：' + (path || '');
+  document.getElementById('folderUnlockModal').style.display = 'flex';
+  document.getElementById('folderUnlockInput').focus();
+}
+async function doUnlockFolder() {
+  const pwd = document.getElementById('folderUnlockInput').value;
+  if (!pwd) return;
+  try {
+    const d = await api('/file-library/folder/unlock', {method:'POST', body: JSON.stringify({path: _unlockTargetPath, password: pwd})});
+    if (d && d.error) { toast(d.error || '密码错误', 'error'); return; }
+    closeModal('folderUnlockModal');
+    navTo(_unlockTargetPath);
+  } catch(e) { toast('密码错误', 'error'); }
+}
 function showMkdirModal() { document.getElementById('mkdirName').value = ''; document.getElementById('mkdirModal').style.display = 'flex'; document.getElementById('mkdirName').focus(); }
 document.getElementById('mkdirName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doMkdir(); } });
 async function doMkdir() {
@@ -491,10 +686,24 @@ async function doMove() {
 }
 function findItem(name) { return (items.files || []).find(f => f.name === name) || null; }
 
-// ====== 分享 ======let shareFolderPath = '';
+// ====== 分享 ======let shareFolderPath = ''; let shareKind = 'folder'; let shareFileName = '';
 function showShareModal(folder) {
+  shareKind = 'folder'; shareFileName = '';
+  document.getElementById('shareTitle').textContent = '🔗 分享文件夹';
+  document.getElementById('shareHint').textContent = '打开链接会进入分享页面，可以浏览文件夹里的内容。';
   shareFolderPath = joinPath(folder);
   document.getElementById('shareName').value = folder;
+  document.getElementById('sharePwd').value = '';
+  document.getElementById('shareExpire').value = '7';
+  document.getElementById('shareResult').style.display = 'none';
+  document.getElementById('shareModal').style.display = 'flex';
+}
+function showFileShareModal(fileName, folder) {
+  shareKind = 'file'; shareFileName = fileName;
+  document.getElementById('shareTitle').textContent = '🔗 分享单个文件';
+  document.getElementById('shareHint').textContent = '打开链接会直接下载这个文件（设置密码时会先弹出密码框，确认后自动下载）。';
+  shareFolderPath = folder ? folder : curPath;
+  document.getElementById('shareName').value = fileName;
   document.getElementById('sharePwd').value = '';
   document.getElementById('shareExpire').value = '7';
   document.getElementById('shareResult').style.display = 'none';
@@ -505,7 +714,7 @@ async function doShare() {
   const pwd = document.getElementById('sharePwd').value.trim() || null;
   const expireDays = parseInt(document.getElementById('shareExpire').value) || 0;
   try {
-    const d = await api('/file-library/share/create', {method:'POST', body: JSON.stringify({path: shareFolderPath, name, password: pwd, expireDays})});
+    const d = await api('/file-library/share/create', {method:'POST', body: JSON.stringify({path: shareFolderPath, name, password: pwd, expireDays, kind: shareKind, fileName: shareKind === 'file' ? shareFileName : ''})});
     if (d.url) {
       document.getElementById('shareLink').value = d.url;
       document.getElementById('shareResult').style.display = 'block';
@@ -514,6 +723,18 @@ async function doShare() {
       toast(d.error || '生成失败', 'error');
     }
   } catch(e) { toast(e.error || '生成失败', 'error'); }
+}
+function openShareLink() {
+  const input = document.getElementById('shareLink');
+  const text = input && input.value;
+  if (!text) { toast('请先生成分享链接', 'error'); return; }
+  // 单文件分享：用脚本打开的弹窗，下载完能自动关闭（无密码时页面会直接触发下载）
+  if (shareKind === 'file') {
+    const w = window.open(text, 'share_' + encodeURIComponent(shareFileName), 'popup=yes,width=460,height=520');
+    if (!w) toast('浏览器拦截了弹窗，请允许弹窗后重试');
+    return;
+  }
+  window.open(text, '_blank');
 }
 function copyShareLink() {
   const input = document.getElementById('shareLink');
@@ -536,54 +757,159 @@ function fallbackCopy(text) {
   document.body.removeChild(input);
 }
 
+// ====== 下载进度条 ======
+function setDlLabel(t) { document.getElementById('dlProgLabel').textContent = t; }
+let _dlPaintAt = 0, _dlStartAt = 0, _dlHideTimer = 0;
+function setDlBar(loaded, total, force) {
+  const now = Date.now();
+  if (!force && now - _dlPaintAt < 90) return; // 节流，高速下载时避免频繁重绘
+  _dlPaintAt = now;
+  const bar = document.getElementById('dlProgBar');
+  const txt = document.getElementById('dlProgText');
+  let speed = '';
+  if (_dlStartAt && now > _dlStartAt + 400) {
+    const bps = loaded / ((now - _dlStartAt) / 1000);
+    if (isFinite(bps) && bps > 0) speed = ' · ' + formatBytes(bps) + '/s';
+  }
+  if (!(total > 0)) {
+    // 总大小未知：流动动画 + 已接收字节数/速度（保证进度一直在动）
+    if (bar.className.indexOf('dl-ind') < 0) bar.className = (bar.className + ' dl-ind').trim();
+    bar.style.width = '100%';
+    txt.textContent = formatBytes(loaded) + ' 已接收' + speed;
+    return;
+  }
+  if (bar.className) bar.className = bar.className.replace(/\s*dl-ind/g, '');
+  const pct = Math.min(100, Math.round(loaded / total * 100));
+  bar.style.width = pct + '%';
+  txt.textContent = formatBytes(loaded) + ' / ' + formatBytes(total) + ' (' + pct + '%)' + speed;
+}
+function showDlProgress(label, total) {
+  const el = document.getElementById('dlProgress');
+  clearTimeout(_dlHideTimer);
+  el.style.display = 'block';
+  setDlLabel(label);
+  _dlStartAt = Date.now(); _dlPaintAt = 0;
+  setDlBar(0, total || 0, true);
+}
+// 下载完成：进度条停在 100% 并显示完成态，稍后再隐藏（避免“直接消失”）
+function dlDone(label) {
+  clearTimeout(_dlHideTimer);
+  const bar = document.getElementById('dlProgBar');
+  if (bar.className) bar.className = bar.className.replace(/\s*dl-ind/g, '');
+  bar.style.width = '100%';
+  document.getElementById('dlProgText').textContent = '✅ 下载完成';
+  if (label) setDlLabel(label);
+  _dlHideTimer = setTimeout(hideDlProgress, 2500);
+}
+function hideDlProgress() { clearTimeout(_dlHideTimer); document.getElementById('dlProgress').style.display = 'none'; }
+
+// 带进度的流式下载：fetch + ReadableStream → Blob → 浏览器保存
+// knownTotal：调用方已知的文件大小（云储存直链常不返回 Content-Length，用它兜底）
+async function fetchDownload(url, name, headersObj, knownTotal) {
+  const resp = await fetch(url, { headers: headersObj || {} });
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  const total = parseInt(resp.headers.get('Content-Length') || '0', 10) || knownTotal || 0;
+  const reader = resp.body.getReader();
+  const chunks = [];
+  let received = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.length;
+    setDlBar(received, total); // 无论是否有总大小都更新（无总大小时显示字节数+速度）
+  }
+  setDlBar(received, total, true);
+  const blob = new Blob(chunks, { type: resp.headers.get('Content-Type') || 'application/octet-stream' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
 function downloadOne(name, folder) {
   const it = findItem(name);
   const path = folder || curPath;
   const directUrl = (it && it.url) ? it.url : API + '/file-library/download?path=' + encodeURIComponent(path) + '&name=' + encodeURIComponent(name) + '&t=' + TOKEN;
   if (it && it.size > SEG_WIN) { segDownload({size: it.size, url: directUrl}, name); return; }
-  const a = document.createElement('a');
-  a.href = directUrl;
-  a.download = name;
-  if ((it && it.url)) a.target = '_blank';
-  a.click();
+  const total = it && it.size ? it.size : 0;
+  showDlProgress('⬇ 下载：' + name, total);
+  const headersObj = {};
+  if (directUrl.indexOf(API + '/') === 0) headersObj['X-Auth-Token'] = TOKEN;
+  fetchDownload(directUrl, name, headersObj, total)
+    .then(() => { dlDone('⬇ 下载：' + name); toast('✅ 下载完成：' + name); })
+    .catch(e => { hideDlProgress(); toast('下载失败：' + (e.message || e), 'error'); });
 }
 // ====== 分段下载：直连 Worker 发 Range 请求，浏览器内存拼装，零服务器带宽 ======
 const SEG_WIN = 60 * 1024 * 1024;
-async function fetchRange(url, pos, end, tries) {
+// 分段流式读取：边收边更新进度条（不再等整段下完才动）
+// pBase/pTotal：本段数据在整体进度中的起始偏移与总大小（不传则用 pos 且不更新进度）
+async function fetchRange(url, pos, end, tries, pBase, pTotal) {
   const maxT = tries || 4;
+  const need = end - pos + 1;
+  const base = (pBase == null) ? pos : pBase;
   for (let t = 1; t <= maxT; t++) {
     try {
       const h = { Range: 'bytes=' + pos + '-' + end };
       if (url.indexOf(API + '/') === 0) h['X-Auth-Token'] = TOKEN;
       const r = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'seg=' + pos, { headers: h });
       if (!r.ok && r.status !== 206) throw new Error('HTTP ' + r.status);
-      const b = new Uint8Array(await r.arrayBuffer());
-      if (b.length !== end - pos + 1) throw new Error('数据不完整(' + formatBytes(b.length) + '/' + formatBytes(end - pos + 1) + ')');
-      return b;
+      const out = new Uint8Array(need);
+      const rd = r.body.getReader();
+      let got = 0;
+      while (true) {
+        const { done, value } = await rd.read();
+        if (done) break;
+        if (got + value.length > need) throw new Error('数据超出预期(' + formatBytes(got + value.length) + '/' + formatBytes(need) + ')');
+        out.set(value, got);
+        got += value.length;
+        if (pTotal != null) setDlBar(base + got, pTotal);
+      }
+      if (got !== need) throw new Error('数据不完整(' + formatBytes(got) + '/' + formatBytes(need) + ')');
+      if (pTotal != null) setDlBar(base + need, pTotal, true);
+      return out;
     } catch (e) {
       if (t >= maxT) throw e;
       await sleep(800 * t);
     }
   }
 }
+// 普通下载并返回字节数组（带进度），用于 ZIP 打包
+async function fetchToArray(url, base, total, headersObj) {
+  const r = await fetch(url, { headers: headersObj || {} });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const chunks = []; let got = 0;
+  const rd = r.body.getReader();
+  while (true) {
+    const { done, value } = await rd.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    setDlBar(base + got, total);
+  }
+  if (chunks.length === 1) return chunks[0];
+  const out = new Uint8Array(got); let off = 0;
+  for (const c of chunks) { out.set(c, off); off += c.length; }
+  setDlBar(base + got, total, true);
+  return out;
+}
 async function segDownload(it, name) {
   const total = it.size, wins = Math.ceil(total / SEG_WIN);
   let writer = null; const parts = [];
-  showUpProgress('⬇ 分段下载：' + name, total);
+  showDlProgress('⬇ 分段下载：' + name, total);
   try {
     if (window.showSaveFilePicker) {
       let h;
       try { h = await window.showSaveFilePicker({ suggestedName: name }); }
-      catch (e) { hideUpProgress(); if (e && e.name === 'AbortError') return; throw e; }
+      catch (e) { hideDlProgress(); if (e && e.name === 'AbortError') return; throw e; }
       writer = await h.createWritable();
     }
     for (let i = 0; i < wins; i++) {
       const pos = i * SEG_WIN, end = Math.min(pos + SEG_WIN, total) - 1;
-      setUpLabel('⬇ 分段下载：' + name + '（第' + (i + 1) + '/' + wins + '段）');
-      let buf = await fetchRange(it.url, pos, end);
+      setDlLabel('⬇ 分段下载：' + name + '（第' + (i + 1) + '/' + wins + '段）');
+      let buf = await fetchRange(it.url, pos, end, 4, pos, total);
       if (writer) await writer.write(buf); else parts.push(buf);
       buf = null;
-      setUpBar(Math.min(pos + SEG_WIN, total), total);
+      setDlBar(Math.min(pos + SEG_WIN, total), total, true);
     }
     if (writer) await writer.close();
     else {
@@ -593,12 +919,12 @@ async function segDownload(it, name) {
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     }
-    hideUpProgress();
+    dlDone();
     toast('✅ 下载完成：' + name);
   } catch (e) {
     parts.length = 0;
     if (writer) { try { await writer.abort(); } catch (_) {} }
-    hideUpProgress();
+    hideDlProgress();
     toast('下载失败：' + (e.message || e), 'error');
   }
 }
@@ -611,6 +937,10 @@ async function downloadZip() {
   const names = [...selected].filter(n => (items.files || []).some(f => f.name === n));
   if (!names.length) { toast('请选择文件（文件夹不支持打包）', 'error'); return; }
   toast('正在打包（直连云储存）...');
+  let grand = 0;
+  for (const n of names) { const it0 = findItem(n); if (it0 && it0.size) grand += it0.size; }
+  showDlProgress('⬇ 打包下载：' + names.length + ' 个文件', grand);
+  let doneBytes = 0;
   try {
     const parts = []; const cd = []; let offset = 0;
     for (const name of names) {
@@ -620,11 +950,13 @@ async function downloadZip() {
       if (it && it.url && it.size > SEG_WIN) {
         data = new Uint8Array(it.size);
         const w2 = Math.ceil(it.size / SEG_WIN);
-        for (let i = 0; i < w2; i++) { const p = i * SEG_WIN; data.set(await fetchRange(fileUrl, p, Math.min(p + SEG_WIN, it.size) - 1), p); }
+        for (let i = 0; i < w2; i++) { const p = i * SEG_WIN; data.set(await fetchRange(fileUrl, p, Math.min(p + SEG_WIN, it.size) - 1, 4, doneBytes + p, grand), p); }
       } else {
-        const res = await fetch(fileUrl); if (!res.ok) throw new Error(name + ' 下载失败');
-        data = new Uint8Array(await res.blob().then(b => b.arrayBuffer()));
+        try { data = await fetchToArray(fileUrl, doneBytes, grand); }
+        catch (e) { throw new Error(name + ' 下载失败（' + (e.message || e) + '）'); }
       }
+      doneBytes += (it && it.size) ? it.size : data.length;
+      if (grand) setDlBar(Math.min(doneBytes, grand), grand, true);
       const nb = zipStr(name), crc = crc32(data);
       // Local file header
       const lh = new Uint8Array(30 + nb.length);
@@ -651,11 +983,56 @@ async function downloadZip() {
     const blob = new Blob([zip], { type: 'application/zip' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = 'library_' + Date.now() + '.zip'; a.click(); URL.revokeObjectURL(a.href);
+    dlDone('⬇ 打包下载：' + names.length + ' 个文件');
     toast('打包完成');
-  } catch(e) { toast(e.message || '打包失败', 'error'); }
+  } catch(e) { hideDlProgress(); toast(e.message || '打包失败', 'error'); }
 }
 
 // ====== 预览 ======
+function pvCopy(text) {
+  if (!text) { toast('没有可复制的内容', 'error'); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast('已复制'), () => fallbackCopy(text));
+  } else { fallbackCopy(text); }
+}
+function pvRow(k, v) { return '<div class="pv-row"><span class="pv-k">' + k + '</span><span class="pv-v">' + v + '</span></div>'; }
+function renderPreviewMeta(name) {
+  var it = findItem(name) || {};
+  var path = (curPath ? curPath + '/' : '') + name;
+  var directUrl = it.url ? it.url
+    : location.origin + '/api/file-library/raw?path=' + encodeURIComponent(curPath) + '&name=' + encodeURIComponent(name) + '&t=' + TOKEN;
+  window._pvDirectUrl = directUrl;
+  var meta = document.getElementById('pvMeta');
+  if (!meta) return;
+  meta.innerHTML =
+      pvRow('文件', esc(name))
+    + pvRow('大小', it.size != null ? formatBytes(it.size) : '—')
+    + '<div class="pv-row" id="pvDimRow" style="display:none"><span class="pv-k">尺寸</span><span class="pv-v" id="pvDim"></span></div>'
+    + pvRow('修改时间', it.mtime ? fmtTime(it.mtime) : '—')
+    + pvRow('位置', '<code>' + esc(path) + '</code>')
+    + '<div class="pv-row"><span class="pv-k">SHA-256</span><span class="pv-v"><div class="pv-hash">'
+      + '<span id="pvHash" data-v="">计算中…</span>'
+      + '<button class="mini" onclick="pvCopy(document.getElementById(\'pvHash\').dataset.v)">复制</button>'
+      + '</div></span></div>'
+    + '<div class="pv-row"><span class="pv-k">操作</span><span class="pv-v" style="display:flex;gap:8px;flex-wrap:wrap">'
+      + '<button class="mini" onclick="pvCopy(window._pvDirectUrl)">复制直链</button>'
+      + '</span></div>';
+  fetch(API + '/file-library/hash?path=' + encodeURIComponent(curPath) + '&name=' + encodeURIComponent(name) + '&t=' + TOKEN,
+        { headers: { 'X-Auth-Token': TOKEN } })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var el = document.getElementById('pvHash');
+      if (!el) return;
+      if (d && d.sha256) { el.textContent = d.sha256; el.dataset.v = d.sha256; }
+      else if (d && d.remote) { el.textContent = '云端文件（不参与计算）'; }
+      else { el.textContent = (d && d.error) ? d.error : '不可用'; }
+    })
+    .catch(function () {
+      var el = document.getElementById('pvHash');
+      if (el) el.textContent = '计算失败';
+    });
+}
+
 function openPreview(name) {
   const ext = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
   const it = findItem(name);
@@ -663,7 +1040,16 @@ function openPreview(name) {
   const area = document.getElementById('previewArea');
   document.getElementById('pvName').textContent = name;
   document.getElementById('pvDownload').onclick = () => downloadOne(name);
-  if (['png','jpg','jpeg','gif','webp','svg','bmp'].includes(ext)) area.innerHTML = '<img src="' + esc(base) + '">';
+  if (['png','jpg','jpeg','gif','webp','svg','bmp'].includes(ext)) {
+    area.innerHTML = '<img src="' + esc(base) + '" id="pvImage">';
+    var _pvImg = document.getElementById('pvImage');
+    if (_pvImg) _pvImg.addEventListener('load', function () {
+      var row = document.getElementById('pvDimRow'), v = document.getElementById('pvDim');
+      if (!row || !v) return;
+      v.textContent = _pvImg.naturalWidth + ' × ' + _pvImg.naturalHeight + ' px';
+      row.style.display = '';
+    });
+  }
   else if (['mp4','webm','mov'].includes(ext)) area.innerHTML = '<video src="' + esc(base) + '" controls autoplay></video>';
   else if (['mp3','wav','ogg','flac','m4a'].includes(ext)) area.innerHTML = '<audio src="' + esc(base) + '" controls autoplay></audio>';
   else if (ext === 'pdf') area.innerHTML = '<iframe src="' + esc(base) + '"></iframe>';
@@ -672,10 +1058,12 @@ function openPreview(name) {
     fetch(base).then(r => r.text()).then(t => { area.innerHTML = '<pre>' + esc(t.length > 200000 ? t.substring(0, 200000) + '\n...（过大截断）' : t) + '</pre>'; });
   } else { toast('该类型不支持预览，请下载查看'); return; }
   document.getElementById('previewModal').style.display = 'flex';
+  renderPreviewMeta(name);
 }
 function closePreview() {
   document.getElementById('previewModal').style.display = 'none';
   document.getElementById('previewArea').innerHTML = '';
+  var _pm = document.getElementById('pvMeta'); if (_pm) _pm.innerHTML = '';
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePreview(); closeModal('mkdirModal'); closeModal('renameModal'); closeModal('moveModal'); } });
 
@@ -684,6 +1072,7 @@ document.getElementById('fileInput').addEventListener('change', e => { if (e.tar
 let fileTgInfo = null;
 async function loadFileTgInfo() {
   try { fileTgInfo = await api('/file-library/tg-info'); } catch(e) { fileTgInfo = {enabled:false}; }
+  applyFileMaxSize();
 }
 function setUpLabel(t) { document.getElementById('upProgLabel').textContent = t; }
 function setUpBar(loaded, total) {
@@ -699,22 +1088,172 @@ function showUpProgress(label, total) {
 }
 function hideUpProgress() { document.getElementById('upProgress').style.display = 'none'; }
 function setUploadProgress(t) { if (t == null) hideUpProgress(); else setUpLabel(t); }
-const CHUNK_SIZE = 20 * 1024 * 1024;      // 20MB 分片
-const CHUNK_THRESHOLD = 20 * 1024 * 1024;
-const MAX_TG_FILE = 900 * 1024 * 1024;      // 单文件上限：免费版 Worker 每请求 50 子请求，48 片 × 19.5MB ≈ 936MB
-function uploadToWorker(blob, name, onProgress) {
+let CHUNK_SIZE = 20 * 1024 * 1024;      // 分片大小（由后台 imageChunkMb 配置覆盖）
+let CHUNK_THRESHOLD = 20 * 1024 * 1024;
+/** 按后台配置同步分片大小（文件库跟图床共用 imageChunkMb） */
+/** 字节 → 人类可读（1024 进制，最多 1 位小数） */
+function fmtSize(bytes) {
+  const n = Number(bytes) || 0;
+  if (n >= 1073741824) return (n / 1073741824).toFixed(n % 1073741824 === 0 ? 0 : 1) + "GB";
+  if (n >= 1048576) return (n / 1048576).toFixed(n % 1048576 === 0 ? 0 : 1) + "MB";
+  return n + "B";
+}
+
+/** 单文件上限跟随后台配置，并刷新使用条文案 */
+function applyFileMaxSize() {
+  if (fileTgInfo && fileTgInfo.maxSize) {
+    MAX_TG_FILE = Math.max(1, parseInt(fileTgInfo.maxSize, 10) || 5368709120);
+  }
+  const el = document.getElementById("usageLimitText") || document.querySelector(".usage-limit");
+  if (el) el.textContent = "每次上传文件最大总和 " + fmtSize(MAX_TG_FILE);
+}
+
+function applyFileChunkConfig() {
+  const mb = Math.max(1, Math.min(20, parseInt((fileTgInfo && fileTgInfo.imageChunkMb) || 20, 10) || 20));
+  CHUNK_SIZE = mb * 1024 * 1024;
+  CHUNK_THRESHOLD = CHUNK_SIZE;
+  return CHUNK_SIZE;
+}
+let MAX_TG_FILE = 5 * 1024 * 1024 * 1024;  // 单文件上限（后台可配，每片独立 POST，不受 CF 50 子请求约束）
+// 单片上传超时：正常几秒到几十秒，120s 兜底，避免请求永远挂着
+const UPLOAD_TIMEOUT_MS = 120 * 1000;
+
+/**
+ * 上传单片到 Worker。
+ * 网络类错误（断连/超时/5xx/拿不到 JSON）打成 err.network=true，供上层决定是否重试；
+ * 业务类错误（401 密钥错、413 过大等）不重试，直接失败。
+ */
+/**
+ * Worker 能力探测：是否支持 /upload-raw（原始二进制流式直传）。
+ * 故意用错误密钥发空请求——新 Worker 回 401 JSON，老 Worker 对未知路径兜底回 200 纯文本。
+ * 用错密钥所以不会真的上传任何东西，结果缓存，老 Worker 上不会反复探测。
+ */
+let _rawProbe = null;
+/**
+ * 探测结果落到 localStorage（同一 Worker 地址 7 天有效）：
+ * 只放内存的话，每刷新一次文件库页面就白烧一次 Worker 请求；
+ * 这个能力只在部署新版 Worker 时才会变，没必要每次重探。
+ */
+const RAW_PROBE_KEY = 'ih_raw_probe_v1';
+function rawProbeCached(base) {
+  try {
+    const raw = localStorage.getItem(RAW_PROBE_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o || o.base !== base) return null;
+    if (Date.now() - (o.t || 0) > 7 * 86400 * 1000) return null;
+    return !!o.ok;
+  } catch (e) { return null; }
+}
+function rawProbeRemember(base, ok) {
+  try { localStorage.setItem(RAW_PROBE_KEY, JSON.stringify({base: base, ok: !!ok, t: Date.now()})); } catch (e) {}
+}
+function probeRawUpload(base) {
+  if (_rawProbe) return _rawProbe;
+  const cached = rawProbeCached(base);
+  if (cached !== null) {
+    _rawProbe = Promise.resolve(cached);
+    return _rawProbe;
+  }
+  _rawProbe = new Promise(function(resolve) {
+    var done = false;
+    function fin(v) { if (!done) { done = true; resolve(v); } }
+    try {
+      var x = new XMLHttpRequest();
+      x.open('POST', base + '/upload-raw', true);
+      x.timeout = 12000;
+      x.setRequestHeader('X-Store-Key', '__probe__');
+      x.setRequestHeader('X-File-Name', 'probe');
+      x.setRequestHeader('Content-Type', 'application/octet-stream');
+      x.onload = function() {
+        var isNew = false;
+        try { var d = JSON.parse(x.responseText); isNew = (x.status === 401 && d && d.error === 'unauthorized'); } catch (e) { isNew = false; }
+        // 只有拿到确定答复才落盘；断网/超时的 false 不缓存，免得一次抖动退化 7 天
+        rawProbeRemember(base, isNew);
+        fin(isNew);
+      };
+      x.onerror = x.ontimeout = x.onabort = function() { fin(false); };
+      x.send(new Uint8Array(0));
+    } catch (e) { fin(false); }
+  });
+  return _rawProbe;
+}
+
+/** 响应是否为合法 {ok:true} JSON（老 Worker 兜底返回纯文本，应判否） */
+function isJsonOk(xhr) {
+  try { var d = JSON.parse(xhr.responseText); return !!(d && d.ok); } catch (e) { return false; }
+}
+
+function uploadToWorker(blob, name, onProgress, mime) {
+  var base = fileTgInfo.workerUrl.replace(/\/$/, '');
+  return probeRawUpload(base).then(function(useRaw) {
+    return uploadVia(blob, name, onProgress, mime, useRaw, base);
+  });
+}
+
+function uploadVia(blob, name, onProgress, mime, useRaw, base) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', fileTgInfo.workerUrl.replace(/\/$/, '') + '/upload', true);
+    xhr.open('POST', base + (useRaw ? '/upload-raw' : '/upload'), true);
+    xhr.timeout = UPLOAD_TIMEOUT_MS;
     xhr.setRequestHeader('X-Store-Key', fileTgInfo.storeKey);
+    if (useRaw) {
+      xhr.setRequestHeader('X-File-Name', encodeURIComponent(name));
+      xhr.setRequestHeader('Content-Type', mime || blob.type || 'application/octet-stream');
+    }
     xhr.upload.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(e.loaded, e.total); };
-    xhr.onload = () => { try { const d = JSON.parse(xhr.responseText); if (xhr.status === 200 && d.ok) resolve(d); else reject(new Error(d.error || 'HTTP ' + xhr.status)); } catch(err) { reject(new Error('响应解析失败')); } };
-    xhr.onerror = () => reject(new Error('网络错误'));
-    const fd = new FormData(); fd.append('file', blob, name);
-    xhr.send(fd);
+    xhr.onload = () => {
+      // 只有「通道不存在」才回退（404/405 或 200 纯文本）；5xx 按网络错误重试
+      if (useRaw && (xhr.status === 404 || xhr.status === 405 || (xhr.status === 200 && !isJsonOk(xhr)))) {
+        _rawProbe = Promise.resolve(false);
+        rawProbeRemember(base, false);
+        uploadVia(blob, name, onProgress, mime, false, base).then(resolve, reject);
+        return;
+      }
+      try {
+      const d = JSON.parse(xhr.responseText);
+      if (xhr.status === 200 && d.ok) { if (useRaw) rawProbeRemember(base, true); resolve(d); }
+      else {
+        const err = new Error(d.error || 'HTTP ' + xhr.status);
+        if (d.rateLimited || xhr.status === 429) { err.rateLimited = true; err.retryAfter = parseInt(d.retryAfter, 10) || 5; }
+        else if (xhr.status >= 500 || xhr.status === 0) { err.network = true; err.status = xhr.status; }
+        reject(err);
+      }
+    } catch(err) {
+      // 拿不到 JSON：多半是 Cloudflare 错误页（413/524），按网络错误重试
+      const e2 = new Error('响应异常（HTTP ' + xhr.status + '）');
+      e2.network = true; e2.status = xhr.status;
+      reject(e2);
+    } };
+    xhr.onerror = () => { const e = new Error('网络连接中断'); e.network = true; reject(e); };
+    xhr.ontimeout = () => { const e = new Error('上传超时'); e.network = true; e.timeout = true; reject(e); };
+    xhr.onabort = () => { const e = new Error('上传被中止'); e.network = true; reject(e); };
+    if (useRaw) {
+      xhr.send(blob);            // 原始字节，Worker 侧零解析
+    } else {
+      const fd = new FormData(); fd.append('file', blob, name);
+      xhr.send(fd);
+    }
   });
 }
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+/** 自适应节流：与图床页同一套策略（429 按 retry_after 等待，并逐次放大间隔） */
+const _frate = { interval: 1000, okStreak: 0, base: 1000 };
+function fRateInterval() { return _frate.interval; }
+function fRateSuccess() {
+  _frate.okStreak++;
+  if (_frate.okStreak >= 10 && _frate.interval > _frate.base) {
+    _frate.interval = Math.max(_frate.base, Math.round(_frate.interval * 0.7));
+    _frate.okStreak = 0;
+  }
+}
+async function fRateLimited(retryAfter) {
+  _frate.interval = Math.min(6000, Math.max(_frate.interval, 1000) * 2);
+  _frate.okStreak = 0;
+  const wait = (parseInt(retryAfter, 10) || 5) * 1000 + 500;
+  toast('⏳ 云储存限流，等待 ' + Math.round(wait / 1000) + 's 后继续…');
+  await sleep(wait);
+}
 async function tgCleanup(msgIds) {
   if (!fileTgInfo || !msgIds || !msgIds.length) return;
   try {
@@ -729,12 +1268,46 @@ async function registerTg(payload) {
   if (!d || d.error) throw new Error(d && d.error ? d.error : '登记失败');
   return d;
 }
+/**
+ * 单片上传 + 网络错误重试。
+ * 重试 3 次，间隔依次递增（2s / 4s / 8s）；3 次都失败才真正抛出，
+ * 由上层决定是否清理已经传好的分片。
+ * 业务类错误（401 密钥错、413 过大等）不重试，立即失败。
+ */
+const NET_RETRY_MAX = 3;
+const NET_RETRY_BASE_MS = 2000;
+async function uploadChunkWithRetry(blob, name, onProgress) {
+  let netTries = 0, rateTries = 0;
+  for (;;) {
+    try {
+      return await uploadToWorker(blob, name, onProgress);
+    } catch (e) {
+      // 限流：按 retry_after 等待后重试（沿用原有策略，最多 4 次）
+      if (e && e.rateLimited && rateTries < 4) {
+        rateTries++;
+        await fRateLimited(e.retryAfter);
+        continue;
+      }
+      // 网络类错误：间隔递增重试 3 次
+      if (e && e.network && netTries < NET_RETRY_MAX) {
+        netTries++;
+        const wait = NET_RETRY_BASE_MS * Math.pow(2, netTries - 1);  // 2s / 4s / 8s
+        toast('⚠️ ' + (e.message || '网络异常') + '，' + Math.round(wait / 1000) + 's 后重试（' + netTries + '/' + NET_RETRY_MAX + '）');
+        await sleep(wait);
+        continue;
+      }
+      throw e;
+    }
+  }
+}
 async function tgUploadOne(f) {
   const uploadedMsgIds = [];
   try {
+    applyFileChunkConfig();
+    applyFileMaxSize();
     if (f.size <= CHUNK_THRESHOLD) {
       showUpProgress('☁ 直传云储存: ' + f.name, f.size);
-      const up = await uploadToWorker(f, f.name, (l, t) => setUpBar(l, t));
+      const up = await uploadChunkWithRetry(f, f.name, (l, t) => setUpBar(l, t));
       if (up.message_id) uploadedMsgIds.push(up.message_id);
       setUpLabel('☁ ' + f.name + ': 登记中...');
       const d = await registerTg({
@@ -745,27 +1318,35 @@ async function tgUploadOne(f) {
       hideUpProgress();
       return d;
     }
-    // 大文件分片：19.5MB/片；片间隔自适应——上传本身耗时≥3s 则不再额外等待（TG 防洪泛 ≈20 条/分钟）
+    // 大文件分片：按后台阶石大小切片；片间隔自适应，遇 429 按 retry_after 等待后重试同一片
+    applyFileChunkConfig();
+    applyFileMaxSize();
     const total = Math.ceil(f.size / CHUNK_SIZE);
     showUpProgress('☁ 直传云储存: ' + f.name + '（分片 1/' + total + '）', f.size);
     let done = 0;
     const chunks = [];
+    // 首片缩略图（上传视频时 TG 会生成首帧）：登记进清单后列表用 thumbUrl 直接出图，
+    // 不用再为预览拉文件头
+    let thumbFid = null, thumbFp = null;
     for (let i = 0; i < total; i++) {
       setUpLabel('☁ 直传云储存: ' + f.name + '（分片 ' + (i + 1) + '/' + total + '）');
       const blob = f.slice(i * CHUNK_SIZE, Math.min((i + 1) * CHUNK_SIZE, f.size));
       const t0 = Date.now();
-      const up = await uploadToWorker(blob, f.name + '.part' + i, l => setUpBar(done + l, f.size));
+      const up = await uploadChunkWithRetry(blob, f.name + '.part' + i, l => setUpBar(done + l, f.size));
+      fRateSuccess();
       done += blob.size;
       setUpBar(done, f.size);
       if (up.message_id) uploadedMsgIds.push(up.message_id);
+      if (i === 0 && up.thumb_fid) { thumbFid = up.thumb_fid; thumbFp = up.thumb_fp || null; }
       chunks.push({fileId: up.file_id || up.fileId, filePath: up.file_path || up.filePath || null, messageId: up.message_id || up.messageId, size: blob.size});
       if (i < total - 1) {
-        const remain = 3000 - (Date.now() - t0);
+        const remain = fRateInterval() - (Date.now() - t0);
         if (remain > 0) await sleep(remain);
       }
     }
     setUpLabel('☁ ' + f.name + ': 登记中...');
-    const d = await registerTg({path: curPath, name: f.name, size: f.size, chunks});
+    const d = await registerTg({path: curPath, name: f.name, size: f.size, chunks,
+      thumb_fid: thumbFid, thumb_fp: thumbFp});
     hideUpProgress();
     return d;
   } catch(e) {
@@ -778,11 +1359,11 @@ async function uploadFiles(files) {
   const useTg = fileTgInfo && fileTgInfo.enabled && fileTgInfo.workerUrl && fileTgInfo.storeKey;
   if (useTg) {
     const totalSize = files.reduce((s, f) => s + f.size, 0);
-    if (totalSize > MAX_TG_FILE) { toast('❌ 单次上传总大小 ' + formatBytes(totalSize) + '，超过900MB限制，请分批上传', 'error'); return; }
+    if (totalSize > MAX_TG_FILE) { toast('❌ 单次上传总大小 ' + formatBytes(totalSize) + '，超过' + fmtSize(MAX_TG_FILE) + '限制，请分批上传', 'error'); return; }
   }
   for (const f of files) {
     try {
-      if (useTg && f.size > MAX_TG_FILE) { toast('❌ ' + f.name + ': 超过单文件900MB限制', 'error'); continue; }
+      if (useTg && f.size > MAX_TG_FILE) { toast('❌ ' + f.name + ': 超过单文件' + fmtSize(MAX_TG_FILE) + '限制', 'error'); continue; }
       if (useTg) {
         const d = await tgUploadOne(f);
         toast('✅ ' + (d.name || f.name) + ' (' + formatBytes(d.size || f.size) + ')');
@@ -806,37 +1387,51 @@ window.addEventListener('pageshow', e => {
     curPath = '';
     var si = document.getElementById('searchInput');
     if (si) si.value = '';
-    loadList();
+    if (TOKEN) loadList();
   }
 });
 
 // ====== init ======
 (async function init() {
-  // 强制初始状态：根目录 + 清空搜索框
-  // （Edge 等浏览器恢复会话/bfcache 时会还原上次的表单值和路径，导致打开即处于旧搜索模式）
   try {
-    curPath = '';
-    const si0 = document.getElementById('searchInput');
-    if (si0) si0.value = '';
-  } catch(e) {}
-  // 权限：非 admin 隐藏上传/新建/删除/重命名
-  if (!isAdmin) {
-    const ub = document.getElementById('uploadBtn'); if (ub) ub.style.display = 'none';
-    const mb = document.getElementById('mkdirBtn'); if (mb) mb.style.display = 'none';
-    } else {
-     const sb = document.getElementById('settingsBtn'); if (sb) sb.style.display = '';
-     const mb = document.getElementById('sharesBtn'); if (mb) mb.style.display = '';
-    }
-  // 加载 Logo 和标题（来自 landing 配置）
-  try {
-    const landing = await (await fetch(API + '/landing')).json();
-    const title = landing.fileLibraryTitle || '文件库';
-    document.getElementById('pageLogo').innerHTML = '<span class="logo-icon">📁</span> ' + esc(title);
-    document.title = landing.fileLibraryPageTitle || '星玥未眠 - 文件库';
-  } catch(e) {}
-  loadFileTgInfo();
-  loadList();
+    // 未登录：显示访客提示，不请求需要登录的接口，也不跳转主页
+    if (!TOKEN) { applyGuestUI(); return; }
+    const lb = document.getElementById('loginBtn'); if (lb) lb.style.display = 'none';
+    // 强制初始状态：根目录 + 清空搜索框
+    // （Edge 等浏览器恢复会话/bfcache 时会还原上次的表单值和路径，导致打开即处于旧搜索模式）
+    try {
+      curPath = '';
+      const si0 = document.getElementById('searchInput');
+      if (si0) si0.value = '';
+    } catch(e) {}
+    // 权限：非 admin 隐藏上传/新建/删除/重命名
+    if (!isAdmin) {
+      const ub = document.getElementById('uploadBtn'); if (ub) ub.style.display = 'none';
+      const mb = document.getElementById('mkdirBtn'); if (mb) mb.style.display = 'none';
+      } else {
+       const sb = document.getElementById('settingsBtn'); if (sb) sb.style.display = '';
+       const mb = document.getElementById('sharesBtn'); if (mb) mb.style.display = '';
+      }
+    // 加载 Logo 和标题（来自 landing 配置）
+    try {
+      const landing = await (await fetch(API + '/landing')).json();
+      const title = landing.fileLibraryTitle || '文件库';
+      document.getElementById('pageLogo').innerHTML = '<span class="logo-icon">📁</span> ' + esc(title);
+      var _ln = document.getElementById('loaderName');
+      if (_ln) _ln.textContent = title;
+    } catch(e) {}
+    await loadFileTgInfo();
+    applyFileMaxSize();
+    await loadList();
+    document.addEventListener('visibilitychange', function() {
+      if (!document.hidden) loadFileTgInfo();
+    });
+  } finally {
+    // 列表/用量/标题都加载完 → 通知过渡页退场
+    if (window.__setPageReady) window.__setPageReady();
+  }
 })();
 </script>
+  <script src="/login-modal.js"></script>
 </body>
 </html>

@@ -3,12 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <title>个人中心 - 星玥未眠</title>
+<link rel="stylesheet" href="/mui-player.min.css">
+<script src="/mui-player.min.js"></script>
+<script src="/mui-player-desktop-plugin.min.js"></script>
 <style>
 /* Theme from blog - sync with localStorage */
-:root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--gradient:linear-gradient(135deg,#667eea,#764ba2);--hover-bg:rgba(255,255,255,.05)}
-.theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#5a4a4a;--text-secondary:#a08080;--text-muted:#c0a8a8;--accent:#e080a0;--accent2:#d06080;--gradient:linear-gradient(135deg,#e080a0,#d06080);--hover-bg:rgba(224,128,160,.08)}
+:root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--gradient:linear-gradient(135deg,#667eea,#764ba2);--hover-bg:rgba(255,255,255,.05);--vm-veil:rgba(0,0,0,.86);color-scheme:dark}
+.theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#5a4a4a;--text-secondary:#a08080;--text-muted:#c0a8a8;--accent:#e080a0;--accent2:#d06080;--gradient:linear-gradient(135deg,#e080a0,#d06080);--hover-bg:rgba(224,128,160,.08);--vm-veil:rgba(72,42,56,.55);color-scheme:light}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);min-height:100vh}
 a{cursor:pointer;color:inherit;text-decoration:none}
@@ -71,7 +79,86 @@ footer{border-top-color:var(--border);color:var(--footer-text,var(--text-muted))
 .modal-close{float:right;font-size:22px;cursor:pointer;color:var(--text-muted);line-height:1}
 .modal-close:hover{color:#f44336}
 footer{text-align:center;padding:24px 20px;border-top:1px solid var(--border);font-size:13px;color:var(--text-muted)}
+/* 亮色主题下昵称用主题粉色，避免灰色看不清 */
+.theme-light #dispNickname{color:var(--accent)!important}
+/* 图床收藏夹预览 */
+.fav-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.fav-preview .fp-item{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:var(--bg-input);border:1px solid var(--border);cursor:pointer;transition:transform .15s,border-color .15s}
+.fav-preview .fp-item:hover{transform:translateY(-2px);border-color:var(--accent)}
+.fav-preview .fp-item img{width:100%;height:100%;object-fit:cover;display:block}
+.fav-preview .fp-item video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.fav-preview .fp-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;text-shadow:0 1px 8px rgba(0,0,0,.75);pointer-events:none}
+.fav-preview .fp-item .fp-vid{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--text-secondary)}
+@media(max-width:768px){.fav-preview{gap:8px}}
+.flb{position:fixed;inset:0;background:rgba(10,6,8,.92);z-index:9000;display:none;align-items:center;justify-content:center;padding:30px}
+.flb.on{display:flex}
+.flb video{max-width:92vw;max-height:86vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#000}
+.flb img{max-width:92vw;max-height:86vh;object-fit:contain;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#111}
+.flb .flb-x{position:absolute;top:16px;right:18px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.15);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.flb .flb-x:hover{background:var(--accent)}
+.flb .flb-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.flb .flb-nav:hover:not(:disabled){background:var(--accent);border-color:var(--accent)}
+.flb .flb-nav.prev{left:14px}
+.flb .flb-nav.next{right:14px}
+.flb .flb-nav:disabled{opacity:.25;cursor:not-allowed}
+.flb .flb-ct{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#fff;font-size:12.5px;opacity:.85}
+.vmp-overlay{position:fixed;inset:0;background:var(--vm-veil,rgba(0,0,0,.85));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:9500;display:none;align-items:center;justify-content:center;padding:24px;overflow:hidden;overscroll-behavior:contain}
+.vmp-box{position:relative;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;width:min(960px,100%);max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.vmp-stage{position:relative;z-index:0;flex:0 1 auto;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px);background:#000;overflow:hidden}
+/* 播放按钮随画面区尺寸缩放，与图床/分享页保持一致 */
+#favVmMui{--vmPlay:72px}
+@media(max-width:768px){#favVmMui{--vmPlay:56px}}
+@media(max-width:400px){#favVmMui{--vmPlay:48px}}
+#favVmMui{width:100%!important;height:100%!important;min-height:0;background:#000;overflow:hidden}
+#favVmMui .m-player,#favVmMui .player-wrapper{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}
+#favVmMui video{max-width:100%!important;max-height:100%!important}
+@media(min-width:769px){.vmp-stage{max-height:560px}}
+#favVmMui .mplayer-header{display:none!important}
+.vmp-close{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);font-size:16px;cursor:pointer;z-index:1200;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+.vmp-close:hover{border-color:#f44336;color:#f44336}
+.vmp-info{padding:12px 16px;flex:0 1 auto;min-height:0;overflow-y:auto}
+@media(max-width:768px){
+  .vmp-overlay{padding:12px;--vm-veil:rgba(0,0,0,.5)}
+  .theme-light .vmp-overlay{--vm-veil:rgba(72,42,56,.3)}
+  .vmp-box{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+  .vmp-stage{aspect-ratio:4/3;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}
+}
+.vmp-title{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ===== 收藏夹分享设置：链接行 / 9 宫格 / 选图弹窗 ===== */
+.link-row{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.link-row .link-label{width:70px;font-size:12px;color:var(--text-secondary);flex-shrink:0}
+.link-row input{flex:1;padding:7px 10px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:12px;outline:none}
+.link-row button{padding:6px 12px;border-radius:6px;font-size:12px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);cursor:pointer;transition:all .15s}
+.link-row button:hover{border-color:var(--accent);color:var(--accent)}
+.showcase-block{margin-bottom:16px}
+.showcase-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--text-secondary);margin-bottom:8px}
+.showcase-title .showcase-tip{font-size:11px;color:var(--text-muted)}
+.showcase-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sc-cell{position:relative;aspect-ratio:1/1;border-radius:9px;overflow:hidden;border:1px dashed var(--border);background:var(--bg-input);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--text-muted);cursor:pointer;transition:all .15s}
+.sc-cell:hover{border-color:var(--accent);color:var(--accent)}
+.sc-cell img{width:100%;height:100%;object-fit:cover;display:block}
+.sc-cell .sc-x{position:absolute;top:3px;right:4px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:12px;line-height:18px;text-align:center}
+.sc-cell .sc-x:hover{background:#f44336}
+.pick-tabs{display:flex;gap:6px}
+.pick-tab{padding:3px 11px;border-radius:999px;border:1px solid var(--border);background:var(--bg-input);font-size:12px;line-height:18px;cursor:pointer;color:var(--text-secondary);transition:all .15s;user-select:none}
+.pick-tab:hover{border-color:var(--accent);color:var(--accent)}
+.pick-tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pick-item video,.sc-cell video{width:100%;height:100%;object-fit:cover;display:block}
+.pick-play,.sc-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;text-shadow:0 1px 6px rgba(0,0,0,.7);pointer-events:none}
+.pick-search{width:100%;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-primary);padding:0 10px;font-size:13px;margin-bottom:10px;outline:none}
+.pick-search:focus{border-color:var(--accent)}
+.pick-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-height:46vh;overflow:auto;padding-right:2px}
+.pick-item{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;border:1px solid var(--border);background:var(--bg-input);cursor:pointer}
+.pick-item:hover{border-color:var(--accent)}
+.pick-item.on{outline:2px solid var(--accent);outline-offset:-2px}
+.pick-item img{width:100%;height:100%;object-fit:cover;display:block}
+.pick-item .pick-on{position:absolute;inset:0;background:rgba(200,70,120,.45);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center}
+.pick-item .pick-name{position:absolute;left:0;right:0;bottom:0;padding:2px 4px;font-size:9.5px;background:rgba(0,0,0,.55);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick-empty{grid-column:1/-1;padding:20px;text-align:center;color:var(--text-muted);font-size:12.5px}
+@media(max-width:600px){.pick-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
+<link rel="stylesheet" href="/ui-enhance.css">
+<script src="/ui-enhance.js" defer></script>
 </head>
 <body>
 
@@ -80,8 +167,8 @@ footer{text-align:center;padding:24px 20px;border-top:1px solid var(--border);fo
   <div class="header-inner">
     <div class="header-logo" style="cursor:pointer" onclick="location.href='/blog'">📝 星玥未眠</div>
     <div class="header-nav">
+      <a id="loginBtn" onclick="goLogin()" style="display:none">🔑 登录</a>
       <a onclick="location.href='/blog'">🏠 博客首页</a>
-      <a onclick="location.href='/'">🚪 返回主页</a>
     </div>
   </div>
 </div>
@@ -89,8 +176,16 @@ footer{text-align:center;padding:24px 20px;border-top:1px solid var(--border);fo
 <!-- Body -->
 <div class="body-wrap">
 
+  <!-- Guest Prompt -->
+  <div id="guestPrompt" class="card" style="display:none;text-align:center;padding:40px 20px">
+    <div style="font-size:40px;margin-bottom:10px">🔒</div>
+    <div style="font-size:15px;margin-bottom:6px">请登录后再操作</div>
+    <div style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">登录后即可查看和编辑个人档案、我的文章与通知。</div>
+    <button class="btn btn-primary" onclick="goLogin()">🔑 登录</button>
+  </div>
+
   <!-- Main -->
-  <div class="main">
+  <div class="main" id="mainContent" style="display:none">
 
     <!-- Profile Card -->
     <div class="card">
@@ -118,6 +213,32 @@ footer{text-align:center;padding:24px 20px;border-top:1px solid var(--border);fo
       </div>
     </div>
 
+    <!-- Favorites -->
+    <div class="card" id="favCard" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <h3 style="margin-bottom:0;border-bottom:none;padding-bottom:0">⭐ 我的图床收藏</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-outline" style="font-size:12px;padding:5px 10px" onclick="openFavSettings()">⚙️ 分享设置</button>
+          <a id="favOpenLink" style="display:none;font-size:12px;color:var(--accent);cursor:pointer;font-weight:600">打开 ↗</a>
+        </div>
+      </div>
+      <div class="fav-preview" id="favPreview" style="margin-top:14px"></div>
+      <div id="favEmpty" style="display:none;text-align:center;padding:24px;color:var(--text-muted);font-size:13px">还没有收藏，去图床页点 ⭐ 收藏图片或视频吧</div>
+      <div id="favShareHint" style="margin-top:12px;font-size:12px;color:var(--text-secondary);display:none">
+        🔗 分享未开启，别人看不到你的收藏夹。点「⚙️ 分享设置」可开启并选择是否在博客资料卡展示。
+      </div>
+    </div>
+
+    <!-- 收藏夹图片预览浮层 -->
+    <div class="flb" id="favLb" onclick="if(event.target===this)favLbClose()">
+      <button class="flb-x" onclick="favLbClose()">×</button>
+      <button class="flb-nav prev" id="favLbPrev" onclick="favLbStep(-1)">‹</button>
+      <img id="favLbImg" src="" alt="">
+      <video id="favLbVid" src="" controls playsinline style="display:none"></video>
+      <button class="flb-nav next" id="favLbNext" onclick="favLbStep(1)">›</button>
+      <div class="flb-ct" id="favLbCt"></div>
+    </div>
+
     <!-- My Posts -->
     <div class="card">
       <h3>📄 我的文章管理</h3>
@@ -143,7 +264,7 @@ footer{text-align:center;padding:24px 20px;border-top:1px solid var(--border);fo
         <div class="stat-item"><div class="stat-num" id="statPosts">0</div><div class="stat-label">📝 文章总数</div></div>
         <div class="stat-item"><div class="stat-num" id="statViews">0</div><div class="stat-label">👁️ 总阅读量</div></div>
         <div class="stat-item"><div class="stat-num" id="statLikes">0</div><div class="stat-label">❤️ 总点赞数</div></div>
-        <div class="stat-item"><div class="stat-num" id="statComments">0</div><div class="stat-label">💬 评论总数</div></div>
+        <div class="stat-item"><div class="stat-num" id="statComments">0</div><div class="stat-label">💬 总评论数</div></div>
       </div>
     </div>
 
@@ -163,13 +284,76 @@ footer{text-align:center;padding:24px 20px;border-top:1px solid var(--border);fo
   </div>
 </div>
 
+<!-- Fav Settings Modal -->
+<div id="favSetModal" class="modal-overlay">
+  <div class="modal-box" style="width:440px;max-width:calc(100vw - 24px)">
+    <span class="modal-close" onclick="closeFavSettings()">&times;</span>
+    <h3 style="margin-bottom:14px;color:var(--text-primary)">🔗 分享收藏夹</h3>
+    <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:14px">
+      开启后，任何拿到链接的人都能查看你的收藏夹（只读，不能改动）。
+    </div>
+    <div class="link-row" style="margin-bottom:12px">
+      <span class="link-label">公开链接</span>
+      <input id="favShareUrl" readonly onclick="this.select()" placeholder="尚未开启">
+      <button onclick="copyFavUrl()">复制</button>
+    </div>
+    <label style="display:flex;align-items:flex-start;gap:9px;font-size:13px;cursor:pointer;margin-bottom:12px;line-height:1.5">
+      <input type="checkbox" id="favSetShareOn" onchange="applyFavShareSetting()" style="margin-top:2px;accent-color:var(--accent)">
+      <span>允许通过链接分享我的收藏夹</span>
+    </label>
+    <label style="display:flex;align-items:flex-start;gap:9px;font-size:13px;cursor:pointer;margin-bottom:12px;line-height:1.5">
+      <input type="checkbox" id="favSetBlogOn" onchange="applyFavBlogSetting()" style="margin-top:2px;accent-color:var(--accent)">
+      <span>在博客个人资料卡显示收藏夹入口（需先开启分享）</span>
+    </label>
+    <div class="showcase-block">
+      <div class="showcase-title"><span>📱 博客主页 9 宫格预览</span><span class="showcase-tip">点格子里的 ＋ 从收藏夹挑选</span></div>
+      <div class="showcase-grid" id="favShowcaseGrid"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-outline" style="font-size:12.5px;padding:7px 16px" onclick="closeFavSettings()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 9 宫格选图弹窗 -->
+<div id="favPickModal" class="modal-overlay" style="z-index:10001">
+  <div class="modal-box" style="width:600px;max-width:calc(100vw - 24px)">
+    <span class="modal-close" onclick="closeFavPick()">&times;</span>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap">
+      <h3 style="margin:0;color:var(--text-primary)">📱 选择收藏内容</h3>
+      <div class="pick-tabs">
+        <span class="pick-tab on" onclick="setFavPickKind('all',this)">全部</span>
+        <span class="pick-tab" onclick="setFavPickKind('image',this)">图片</span>
+        <span class="pick-tab" onclick="setFavPickKind('video',this)">视频</span>
+      </div>
+    </div>
+    <input class="pick-search" id="favPickSearch" placeholder="搜索收藏内容名称…" oninput="renderFavPickList()">
+    <div class="pick-grid" id="favPickGrid"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <button class="btn btn-outline" style="font-size:12.5px;padding:7px 16px" onclick="closeFavPick()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div id="loginModal" class="modal-overlay">
+  <div class="modal-box">
+    <span class="modal-close" onclick="closeModal('loginModal')">&times;</span>
+    <h2>🔑 登录</h2>
+    <div class="form-group"><label>用户名</label><input id="loginUser" name="login-username" autocomplete="username" placeholder="用户名/邮箱"></div>
+    <div class="form-group"><label>密码</label><input id="loginPass" name="login-password" type="password" autocomplete="current-password" placeholder="密码" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn btn-primary" onclick="doLogin()">登录</button>
+    <div id="loginError" style="color:#f44336;font-size:13px;text-align:center;margin-top:12px;display:none"></div>
+  </div>
+</div>
+
 <!-- Change Password Modal -->
 <div id="changePassModal" class="modal-overlay">
   <div class="modal-box">
     <span class="modal-close" onclick="closeModal('changePassModal')">&times;</span>
     <h2>🔑 修改密码</h2>
-    <div class="form-group"><label>当前密码</label><input id="cpOldPass" type="password" placeholder="输入当前密码"></div>
-    <div class="form-group"><label>新密码</label><input id="cpNewPass" type="password" placeholder="至少6位" onkeydown="if(event.key==='Enter')doChangePass()"></div>
+    <div class="form-group"><label>当前密码</label><input id="cpOldPass" type="password" autocomplete="new-password" placeholder="输入当前密码"></div>
+    <div class="form-group"><label>新密码</label><input id="cpNewPass" type="password" autocomplete="new-password" placeholder="至少6位" onkeydown="if(event.key==='Enter')doChangePass()"></div>
     <button class="btn btn-primary" onclick="doChangePass()">确认修改</button>
     <div id="cpError" style="color:#f44336;font-size:13px;text-align:center;margin-top:12px;display:none"></div>
   </div>
@@ -178,6 +362,68 @@ footer{text-align:center;padding:24px 20px;border-top:1px solid var(--border);fo
 <footer>© 2026 星玥未眠 &nbsp;|&nbsp; Powered by XingyueBot</footer>
 
 <script>
+// ===== 视频播放浮层（移植自分享页：先显示封面，点击才加载播放） =====
+let _favVidPending = null;
+function openFavVideo(it) {
+  _favVidPending = it;
+  document.getElementById('favVmTitle').textContent = it.name || '视频';
+  document.getElementById('favVm').style.display = 'flex';
+  favVmDestroy();
+  renderFavVmPoster(it);
+}
+function renderFavVmPoster(it) {
+  const box = document.getElementById('favVmMui');
+  if (!box) return;
+  const fill = 'width:100%;height:100%;object-fit:contain;background:#000;display:block';
+  const poster = it.thumb
+    ? '<img src="' + esc(it.thumb) + '" alt="" style="' + fill + '">'
+    : '<video src="' + esc(it.url) + '#t=0.1" preload="metadata" muted style="' + fill + ';pointer-events:none"></video>';
+  const wrap = document.createElement('div');
+  wrap.id = 'favVmPoster';
+  wrap.style.cssText = 'position:relative;width:100%;height:100%;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer';
+  // 按钮与文字放在同一个 flex 列里居中，窗口高度怎么变都贴在一起（原先用绝对定位会飘）
+  wrap.innerHTML = poster
+    + '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none">'
+    + '<span style="width:var(--vmPlay,72px);height:var(--vmPlay,72px);border-radius:50%;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.85);color:#fff;display:flex;align-items:center;justify-content:center;font-size:calc(var(--vmPlay,72px) * .42);box-shadow:0 4px 18px rgba(0,0,0,.5)">▶</span>'
+    + '<em style="font-style:normal;color:#fff;font-size:12.5px;opacity:.85;white-space:nowrap">点击播放</em></div>';
+  wrap.onclick = startFavVmPlay;
+  box.appendChild(wrap);
+}
+function startFavVmPlay() {
+  const it = _favVidPending;
+  if (!it) return;
+  _favVidPending = null;
+  favVmDestroy();
+  if (typeof MuiPlayer !== 'function') {
+    const box = document.getElementById('favVmMui');
+    if (box) box.innerHTML = '<video src="' + esc(it.url) + '" controls autoplay playsinline style="width:100%;height:100%;background:#000"></video>';
+    return;
+  }
+  window._favMp = new MuiPlayer({
+    container: '#favVmMui', src: it.url, autoplay: true, height: '100%', autoFit: false, objectFit: 'contain',
+    plugins: [typeof MuiPlayerDesktopPlugin === 'function' ? new MuiPlayerDesktopPlugin({leaveHiddenControls: false}) : null].filter(Boolean)
+  });
+}
+function favVmDestroy() {
+  if (window._favMp) { try { window._favMp.destroy(); } catch(e) {} window._favMp = null; }
+  const box = document.getElementById('favVmMui');
+  if (box) box.innerHTML = '';
+}
+function favVmClose() {
+  favVmDestroy();
+  _favVidPending = null;
+  const m = document.getElementById('favVm');
+  if (m) m.style.display = 'none';
+}
+function favCellClick(i) {
+  const it = _favImgs[i];
+  if (!it) return;
+  if (it.kind === 'video') openFavVideo(it); else openFavLb(_favImgs, i);
+}
+document.addEventListener('keydown', function (e) {
+  const m = document.getElementById('favVm');
+  if (m && m.style.display === 'flex' && e.key === 'Escape') favVmClose();
+});
 const API = '/api';
 let TOKEN = localStorage.getItem('xingyue_token') || '';
 let _page = 1;
@@ -205,13 +451,44 @@ function fileToBase64(file) {
   });
 }
 
-// Auth check
-if (!TOKEN) { location.href = '/'; }
+// Auth check（未登录不再跳转主页，改为登录提示 + 登录弹窗）
+function goLogin() {
+  const m = document.getElementById('loginModal');
+  m.classList.add('active');
+  document.getElementById('loginError').style.display = 'none';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+async function doLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginError');
+  if (!username || !password) { errEl.textContent = '请填写完整'; errEl.style.display = 'block'; return; }
+  try {
+    const r = await fetch(API + '/login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username, password})});
+    const d = await r.json();
+    if (d.token) {
+      TOKEN = d.token;
+      localStorage.setItem('xingyue_token', d.token);
+      localStorage.setItem('xingyue_user', JSON.stringify({username: d.username, role: d.role || 'user'}));
+      location.reload();
+    } else { errEl.textContent = d.error || '登录失败'; errEl.style.display = 'block'; }
+  } catch(e) { errEl.textContent = '连接失败'; errEl.style.display = 'block'; }
+}
+function applyGuestUI() {
+  const lb = document.getElementById('loginBtn'); if (lb) lb.style.display = '';
+  document.getElementById('guestPrompt').style.display = 'block';
+  const mc = document.getElementById('mainContent'); if (mc) mc.style.display = 'none';
+}
 // Sync theme from blog (default light)
 if (localStorage.getItem('blog_theme') !== 'dark') document.body.classList.add('theme-light');
 
 // ====== Init ======
 (async function init() {
+  const lb = document.getElementById('loginBtn');
+  if (!TOKEN) { applyGuestUI(); return; }
+  if (lb) lb.style.display = 'none';
+  const mc = document.getElementById('mainContent'); if (mc) mc.style.display = '';
   await loadProfile();
   await loadStats();
   await loadMyPosts();
@@ -234,6 +511,258 @@ async function loadProfile() {
       document.getElementById('avatarPlaceholder').style.display = 'none';
     }
   } catch(e) { toast('加载资料失败', 'error'); }
+  loadMyFavs();
+}
+
+/** 我的图床收藏（列表 + 分享入口 + 分享设置弹窗） */
+let _myFav = { shareEnabled: false, shareId: null, blogVisible: false, blogShowcase: [] };
+let _favItemsAll = [];
+// 收藏夹图片预览浮层
+let _favImgs = [], _favLbIdx = 0;
+function openFavLb(list, idx) { _favImgs = list || []; _favLbIdx = idx || 0; favLbShow(); }
+function favLbShow() {
+  const it = _favImgs[_favLbIdx]; if (!it) return;
+  const m = document.getElementById('favLb');
+  const im = document.getElementById('favLbImg');
+  const vd = document.getElementById('favLbVid');
+  if (it.kind === 'video') {
+    im.style.display = 'none'; im.src = '';
+    vd.style.display = 'block'; vd.src = it.url || '';
+  } else {
+    if (vd) { vd.pause(); vd.removeAttribute('src'); vd.load(); vd.style.display = 'none'; }
+    im.style.display = 'block';
+    im.src = it.src || ''; im.alt = it.name || '';
+  }
+  document.getElementById('favLbCt').textContent = (_favLbIdx + 1) + ' / ' + _favImgs.length;
+  document.getElementById('favLbPrev').disabled = _favLbIdx <= 0;
+  document.getElementById('favLbNext').disabled = _favLbIdx >= _favImgs.length - 1;
+  m.classList.add('on');
+}
+function favLbStep(d) {
+  const n = _favLbIdx + d;
+  if (n < 0 || n >= _favImgs.length) return;
+  _favLbIdx = n; favLbShow();
+}
+function favLbClose() {
+  const m = document.getElementById('favLb'); if (m) m.classList.remove('on');
+  const im = document.getElementById('favLbImg'); if (im) im.src = '';
+  const vd = document.getElementById('favLbVid');
+  if (vd) { vd.pause(); vd.removeAttribute('src'); vd.load(); vd.style.display = 'none'; }
+}
+document.addEventListener('keydown', function (e) {
+  const m = document.getElementById('favLb');
+  if (!m || !m.classList.contains('on')) return;
+  if (e.key === 'Escape') favLbClose();
+  else if (e.key === 'ArrowLeft') favLbStep(-1);
+  else if (e.key === 'ArrowRight') favLbStep(1);
+});
+async function loadMyFavs() {
+  const card = document.getElementById('favCard');
+  const box = document.getElementById('favPreview');
+  const empty = document.getElementById('favEmpty');
+  const hint = document.getElementById('favShareHint');
+  const openLink = document.getElementById('favOpenLink');
+  if (!card) return;
+  try {
+    const d = await (await fetch(API + '/image-host/favorites', {headers:{'X-Auth-Token':TOKEN}})).json();
+    _myFav = { shareEnabled: !!d.shareEnabled, shareId: d.shareId || null, blogVisible: !!d.blogVisible, blogShowcase: Array.isArray(d.blogShowcase) ? d.blogShowcase.slice(0, 9) : [] };
+    // 资料卡预览：优先用自定义 9 宫格顺序，否则取前 9 项（图片 + 视频）；点击直接在浮层里预览
+    const allItems = (d.images || []).map(x => ({id: x.id, name: x.name || '图片', url: x.url || '', thumb: x.url || '', kind: 'image'}))
+      .concat((d.videos || []).map(x => ({id: x.id, name: x.name || x.filename || '视频', url: x.url || '', thumb: x.thumb || '', kind: 'video'})));
+    _favItemsAll = allItems;
+    const sc = Array.isArray(d.blogShowcase) ? d.blogShowcase : [];
+    let picked = sc.length ? sc.map(id => allItems.find(x => x.id === id)).filter(Boolean) : allItems;
+    if (!picked.length) picked = allItems;
+    const items = picked.slice(0, 9);
+    _favImgs = items.map(it => ({src: it.thumb || it.url || '', name: it.name, kind: it.kind, url: it.url || ''}));
+    card.style.display = '';
+    if (!items.length) {
+      box.innerHTML = '';
+      empty.style.display = 'block';
+    } else {
+      empty.style.display = 'none';
+      box.innerHTML = items.map((it, i) => {
+        let inner;
+        if (it.kind === 'video') {
+          inner = (it.thumb ? '<img src="' + esc(it.thumb) + '" loading="lazy" alt="">' : '<video src="' + esc(it.url) + '#t=0.1" preload="metadata" muted playsinline></video>')
+            + '<span class="fp-play">▶</span>';
+        } else {
+          inner = it.url ? '<img src="' + esc(it.url) + '" loading="lazy" alt="">' : '<div class="fp-vid">🖼️</div>';
+        }
+        return '<div class="fp-item" onclick="favCellClick(' + i + ')" title="' + esc(it.name) + '">' + inner + '</div>';
+      }).join('');
+    }
+    // 分享入口
+    if (_myFav.shareEnabled && _myFav.shareId) {
+      openLink.style.display = 'inline';
+      openLink.href = 'javascript:void(0)';
+      openLink.onclick = function () { window.open('/fav/' + _myFav.shareId, '_blank', 'noopener'); };
+      hint.style.display = 'none';
+    } else {
+      openLink.style.display = 'none';
+      hint.style.display = 'block';
+    }
+  } catch(e) {}
+}
+
+// ====== 分享收藏夹弹窗：链接 + 两个开关 + 博客 9 宫格 ======
+let favShowcase = [];
+let _pickSlot = -1, _pickKind = 'all';
+
+function escAttr(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function favItems() { return _favItemsAll.slice(); }
+function favItemThumb(it) {
+  if (!it) return '';
+  if (it.kind === 'video' && !it.thumb) return '<video src="' + esc(it.url) + '#t=0.1" preload="metadata" muted playsinline></video>';
+  const src = it.kind === 'video' ? it.thumb : (it.thumb || it.url);
+  return src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '';
+}
+function favShowcaseInit() {
+  const ids = favItems().map(x => x.id);
+  const picked = Array.isArray(_myFav.blogShowcase) ? _myFav.blogShowcase.slice(0, 9) : [];
+  favShowcase = picked.filter(id => ids.indexOf(id) >= 0);
+  if (!favShowcase.length) favShowcase = ids.slice(0, 9);
+  while (favShowcase.length < 9) favShowcase.push('');
+  renderFavShowcase();
+}
+function renderFavShowcase() {
+  const g = document.getElementById('favShowcaseGrid');
+  if (!g) return;
+  const map = {};
+  favItems().forEach(x => { map[x.id] = x; });
+  g.innerHTML = favShowcase.map((id, i) => {
+    if (!id) return '<div class="sc-cell" onclick="openFavPick(' + i + ')">＋</div>';
+    const it = map[id];
+    const html = it ? favItemThumb(it) : '';
+    return '<div class="sc-cell" onclick="openFavPick(' + i + ')">'
+      + (html || '<div class="sc-ph">🖼️</div>')
+      + (it && it.kind === 'video' ? '<span class="sc-play">▶</span>' : '')
+      + '<span class="sc-x" onclick="event.stopPropagation();clearFavSlot(' + i + ')" title="移除">×</span>'
+      + '</div>';
+  }).join('');
+}
+function clearFavSlot(i) { favShowcase[i] = ''; renderFavShowcase(); saveFavShowcase(); }
+function setFavPickKind(k, el) {
+  _pickKind = k;
+  const tabs = document.querySelectorAll('#favPickModal .pick-tab');
+  for (let i = 0; i < tabs.length; i++) tabs[i].classList.remove('on');
+  if (el) el.classList.add('on');
+  renderFavPickList();
+}
+function openFavPick(i) {
+  _pickSlot = i;
+  const s = document.getElementById('favPickSearch');
+  if (s) s.value = '';
+  renderFavPickList();
+  document.getElementById('favPickModal').classList.add('active');
+}
+function closeFavPick() { document.getElementById('favPickModal').classList.remove('active'); }
+function renderFavPickList() {
+  const box = document.getElementById('favPickGrid');
+  if (!box) return;
+  const input = document.getElementById('favPickSearch');
+  const q = (input && input.value ? input.value : '').trim().toLowerCase();
+  const list = favItems().filter(x =>
+    (_pickKind === 'all' || x.kind === _pickKind) &&
+    (!q || String(x.name || '').toLowerCase().indexOf(q) >= 0));
+  if (!list.length) { box.innerHTML = '<div class="pick-empty">没有匹配的收藏内容</div>'; return; }
+  box.innerHTML = list.map(x => {
+    const on = favShowcase.indexOf(x.id) >= 0;
+    return '<div class="pick-item' + (on ? ' on' : '') + '" onclick="pickFavItem(\'' + escAttr(x.id) + '\')" title="' + escAttr(x.name || '') + '">'
+      + favItemThumb(x)
+      + (x.kind === 'video' ? '<span class="pick-play">▶</span>' : '')
+      + (on ? '<span class="pick-on">✓</span>' : '')
+      + '<span class="pick-name">' + esc(x.name || '') + '</span>'
+      + '</div>';
+  }).join('');
+}
+function pickFavItem(id) {
+  if (_pickSlot < 0) return;
+  const old = favShowcase.indexOf(id);
+  if (old >= 0 && old !== _pickSlot) favShowcase[old] = favShowcase[_pickSlot] || '';
+  favShowcase[_pickSlot] = id;
+  renderFavShowcase();
+  closeFavPick();
+  saveFavShowcase();
+}
+async function saveFavShowcase() {
+  const ids = favShowcase.filter(Boolean);
+  try {
+    const r = await fetch(API + '/image-host/favorite-settings', {
+      method: 'POST', headers: {'Content-Type':'application/json','X-Auth-Token':TOKEN},
+      body: JSON.stringify({blogShowcase: ids})
+    });
+    const d = await r.json();
+    if (d.ok) { _myFav.blogShowcase = (d.blogShowcase || ids); toast('✅ 9 宫格已保存'); loadMyFavs(); }
+    else toast('❌ ' + (d.error || '保存失败'), 'error');
+  } catch(e) { toast('❌ 保存失败', 'error'); }
+}
+function syncFavSetModal() {
+  const m = document.getElementById('favSetModal');
+  if (!m) return;
+  const shareOn = document.getElementById('favSetShareOn');
+  const blogOn = document.getElementById('favSetBlogOn');
+  const urlEl = document.getElementById('favShareUrl');
+  shareOn.checked = !!_myFav.shareEnabled;
+  blogOn.checked = !!_myFav.blogVisible;
+  blogOn.disabled = !_myFav.shareEnabled;
+  blogOn.closest('label').style.opacity = _myFav.shareEnabled ? '1' : '.5';
+  urlEl.value = (_myFav.shareEnabled && _myFav.shareId) ? (location.origin + '/fav/' + _myFav.shareId) : '';
+  favShowcaseInit();
+}
+function openFavSettings() {
+  syncFavSetModal();
+  const m = document.getElementById('favSetModal');
+  if (m) m.classList.add('active');
+}
+function closeFavSettings() { const m = document.getElementById('favSetModal'); if (m) m.classList.remove('active'); }
+async function applyFavShareSetting() {
+  const on = document.getElementById('favSetShareOn').checked;
+  try {
+    const r = await fetch(API + '/image-host/favorite-settings', {
+      method:'POST', headers:{'Content-Type':'application/json','X-Auth-Token':TOKEN},
+      body: JSON.stringify({shareEnabled: on})
+    });
+    const d = await r.json();
+    if (d.ok) {
+      _myFav.shareEnabled = !!d.shareEnabled;
+      _myFav.shareId = d.shareId || _myFav.shareId;
+      if (!_myFav.shareEnabled) _myFav.blogVisible = false;
+      syncFavSetModal();
+      toast(on ? '✅ 已开启收藏夹分享' : '已关闭分享');
+      loadMyFavs();
+    }
+    else toast('❌ ' + (d.error || '操作失败'), 'error');
+  } catch(e) { toast('❌ 操作失败', 'error'); }
+}
+async function applyFavBlogSetting() {
+  const on = document.getElementById('favSetBlogOn').checked;
+  if (on && !_myFav.shareEnabled) {
+    toast('请先开启收藏夹分享', 'error');
+    document.getElementById('favSetBlogOn').checked = false;
+    return;
+  }
+  try {
+    const r = await fetch(API + '/image-host/favorite-settings', {
+      method:'POST', headers:{'Content-Type':'application/json','X-Auth-Token':TOKEN},
+      body: JSON.stringify({blogVisible: on})
+    });
+    const d = await r.json();
+    if (d.ok) {
+      _myFav.blogVisible = !!d.blogVisible;
+      syncFavSetModal();
+      toast(on ? '✅ 已显示在博客资料卡' : '已从博客资料卡隐藏');
+      loadMyFavs();
+    }
+    else toast('❌ ' + (d.error || '操作失败'), 'error');
+  } catch(e) { toast('❌ 操作失败', 'error'); }
+}
+function copyFavUrl() {
+  const el = document.getElementById('favShareUrl');
+  const u = el ? el.value : '';
+  if (!u) { toast('请先开启分享链接', 'error'); return; }
+  if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => toast('✅ 已复制'), () => toast('复制失败', 'error'));
+  else { el.select(); document.execCommand('copy'); toast('✅ 已复制'); }
 }
 
 async function saveProfile() {
@@ -272,7 +801,7 @@ async function loadStats() {
     document.getElementById('statLikes').textContent = data.totalLikes || 0;
     document.getElementById('statViews').textContent = data.totalViews || 0;
     // Comment count not available separately; show same as posts
-    document.getElementById('statComments').textContent = data.postCount || 0;
+    document.getElementById('statComments').textContent = data.totalComments || 0;
   } catch(e) {}
 }
 
@@ -348,5 +877,12 @@ async function doChangePass() {
   } catch(e) { document.getElementById('cpError').textContent = '请求失败'; document.getElementById('cpError').style.display = 'block'; }
 }
 </script>
+<div class="vmp-overlay" id="favVm" onclick="if(event.target===this)favVmClose()">
+  <div class="vmp-box">
+    <button class="vmp-close" onclick="favVmClose()" title="关闭 (Esc)">✕</button>
+    <div class="vmp-stage"><div id="favVmMui"></div></div>
+    <div class="vmp-info"><div class="vmp-title" id="favVmTitle"></div></div>
+  </div>
+</div>
 </body>
 </html>

@@ -22,11 +22,13 @@ public class BindEnforcer {
     private static final Set<String> unboundPlayers = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final ConcurrentHashMap<String, double[]> loginPositions = new ConcurrentHashMap<>();
 
-    private static final String BIND_HELP = "§e=== QQ绑定教程 ===\n"
-            + "§7方式一: §f在QQ群发送 /bind 你的游戏ID\n"
-            + "§7方式二: §f在游戏内输入 /xingyue bind 你的QQ号\n"
-            + "§7然后按提示在另一个端确认即可完成绑定\n"
-            + "§c绑定后才能正常游戏！";
+    private static String bindHelp() {
+        return "§e=== QQ绑定教程 ===\n"
+                + "§7方式一: §f在QQ群发送 " + Config.commandPrefix + "bind 你的游戏ID\n"
+                + "§7方式二: §f在游戏内输入 /xingyue bind 你的QQ号\n"
+                + "§7然后按提示在另一个端确认即可完成绑定\n"
+                + "§c绑定后才能正常游戏！";
+    }
 
     @SubscribeEvent
     public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
@@ -41,7 +43,7 @@ public class BindEnforcer {
 
         unboundPlayers.add(name);
         loginPositions.put(name, new double[]{player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()});
-        player.sendSystemMessage(Component.literal(BIND_HELP));
+        player.sendSystemMessage(Component.literal(bindHelp()));
         player.sendSystemMessage(Component.literal("§c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
     }
 

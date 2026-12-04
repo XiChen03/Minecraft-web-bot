@@ -68,6 +68,16 @@ public class ConfigStore {
         json.addProperty("notifyPlayerJoin", true);
         json.addProperty("notifyPlayerLeave", true);
         json.addProperty("notifyPlayerDeath", true);
+        json.addProperty("notifyFormatGame", "\u00a77[\u00a7b{server}\u00a77] \u00a7f{message}");
+        json.addProperty("notifyFormatQQ", "{message}");
+        json.addProperty("notifyGameEnabled", false);
+        json.addProperty("aiPrivateFormat", "\u00a7d{name} \u00a77\u79c1\u4fe1\u4f60: \u00a7f{reply}");
+        json.addProperty("bindCodeGame", "\u00a7e=== \u7ed1\u5b9a\u8bf7\u6c42 ===\n\u00a77\u4f60\u7684QQ\u53f7\u6b63\u5728\u53d1\u8d77\u7ed1\u5b9a\n\u00a77\u9a8c\u8bc1\u7801: \u00a76{code}\n\u00a77\u8bf7\u8f93\u5165 \u00a76{confirm} {code} \u00a77\u5b8c\u6210\u7ed1\u5b9a");
+        json.addProperty("bindAskQQ", "\u00a7a\u5df2\u53d1\u8d77\u7ed1\u5b9a\u8bf7\u6c42\uff01\u9a8c\u8bc1\u7801\u5df2\u79c1\u4fe1\u53d1\u9001\u7ed9 \u00a7e{player}");
+        json.addProperty("bindCodeQQ", "{at} [{player}] \u5411\u4f60\u53d1\u8d77\u7ed1\u5b9a\uff0c\u9a8c\u8bc1\u7801: {code}\uff0c\u540c\u610f\u5219\u8f93\u5165 {confirm} {code}");
+        json.addProperty("bindAskGame", "\u00a7a\u5df2\u53d1\u8d77\u7ed1\u5b9a\u8bf7\u6c42\uff01\u9a8c\u8bc1\u7801: \u00a76{code}");
+        json.addProperty("bindSuccessGame", "\u00a7a\u2705 \u7ed1\u5b9a\u6210\u529f\uff01QQ\u5df2\u5173\u8054\u6e38\u620fID \u00a7e{player}");
+        json.addProperty("bindSuccessQQ", "\u00a7a\u7ed1\u5b9a\u6210\u529f\uff01QQ \u00a7e{qq} \u00a7a\u2194 \u00a7e{player}");
         json.addProperty("serverName", "Xingyue Server");
         json.addProperty("commandPrefix", "/");
         json.add("qqAdmins", new com.google.gson.JsonArray());

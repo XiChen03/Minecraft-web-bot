@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XingYue Launcher - 星玥未眠 Minecraft 启动器 下载</title>
+<meta name="description" content="XingYue Launcher 是星玥未眠服务器的官方 Minecraft 启动器，支持一键安装整合包、自动更新、模组管理，免费下载 Windows 版。">
+<meta name="keywords" content="XingYue Launcher,星玥未眠,启动器,Minecraft启动器,我的世界启动器">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#667eea">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<style>
+:root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--gradient:linear-gradient(135deg,#667eea,#764ba2);--hover-bg:rgba(255,255,255,.05)}
+.theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#3a2a2a;--text-secondary:#7a6060;--text-muted:#b09898;--accent:#e080a0;--accent2:#d06080;--gradient:linear-gradient(135deg,#e080a0,#d06080);--hover-bg:rgba(224,128,160,.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg-body);color:var(--text-primary);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+/* ===== 顶栏 ===== */
+.nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg-body) 82%,transparent);border-bottom:1px solid var(--border)}
+.nav .wrap{display:flex;align-items:center;gap:18px;height:60px}
+.brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
+.brand .dot{width:26px;height:26px;border-radius:8px;background:var(--gradient);display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.nav-links{margin-left:auto;display:flex;gap:6px;font-size:14px;align-items:center}
+.nav-links a{padding:6px 12px;border-radius:8px;color:var(--text-secondary);transition:.18s}
+.nav-links a:hover{background:var(--hover-bg);color:var(--text-primary)}
+.nav-links a.edit{padding:5px 10px;border:1px solid var(--border);font-size:13px}
+/* ===== 首屏 ===== */
+.hero{padding:56px 0 40px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-40% 20% auto;height:420px;background:var(--gradient);filter:blur(120px);opacity:.22;pointer-events:none}
+.hero .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.4px;padding:5px 12px;border:1px solid var(--border);border-radius:999px;color:var(--text-secondary);background:var(--bg-card);margin-bottom:22px}
+.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.2;font-weight:800;letter-spacing:-.5px;margin-bottom:16px}
+.hero h1 .grad{background:var(--gradient);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:16px;color:var(--text-secondary);max-width:640px;margin:0 auto 30px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:12px;font-size:15px;font-weight:600;border:1px solid transparent;cursor:pointer;transition:transform .16s,box-shadow .16s,background .16s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--gradient);color:#fff;box-shadow:0 8px 24px -8px var(--accent)}
+.btn-ghost{background:var(--bg-card);border-color:var(--border);color:var(--text-primary)}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.meta-line{font-size:12.5px;color:var(--text-muted);display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.meta-line code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg-card);border:1px solid var(--border);padding:2px 7px;border-radius:6px;color:var(--text-secondary)}
+.ver{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--accent);background:var(--hover-bg);padding:3px 10px;border-radius:999px}
+/* ===== 通用区块 ===== */
+.section{padding:44px 0}
+.section h2{font-size:22px;font-weight:700;text-align:center;margin-bottom:8px}
+.section p.sub:empty{display:none}
+.sub{text-align:center;color:var(--text-secondary);font-size:14px;margin-bottom:30px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:20px;transition:transform .18s,border-color .18s}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card .ic{font-size:22px;margin-bottom:10px}
+.card h3{font-size:15px;font-weight:700;margin-bottom:6px}
+.card p{font-size:13.5px;color:var(--text-secondary);line-height:1.65}
+/* ===== 步骤 ===== */
+.steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));counter-reset:s}
+.step{position:relative;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:22px 20px 20px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-13px;left:18px;width:28px;height:28px;border-radius:50%;background:var(--gradient);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.step h3{font-size:14.5px;margin:6px 0 6px}
+.step p{font-size:13.5px;color:var(--text-secondary)}
+/* ===== 规格表 ===== */
+table.specs{width:100%;border-collapse:collapse;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;overflow:hidden;font-size:14px}
+table.specs th,table.specs td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--border)}
+table.specs tr:last-child th,table.specs tr:last-child td{border-bottom:none}
+table.specs th{width:170px;color:var(--text-secondary);font-weight:500;background:var(--hover-bg)}
+/* ===== 更新日志 ===== */
+.log{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:20px 22px}
+.log pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13.5px;color:var(--text-secondary);line-height:1.8;margin:0}
+.log .empty{color:var(--text-muted);font-size:13.5px}
+/* ===== FAQ ===== */
+details.faq{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+details.faq summary{cursor:pointer;font-weight:600;font-size:14.5px;list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::before{content:"＋";color:var(--accent);margin-right:8px;font-weight:700}
+details.faq[open] summary::before{content:"－"}
+details.faq p{margin-top:10px;font-size:13.5px;color:var(--text-secondary)}
+footer{border-top:1px solid var(--border);padding:26px 0;text-align:center;font-size:13px;color:var(--text-muted)}
+footer a{color:var(--text-secondary)}
+footer a:hover{color:var(--accent)}
+@media(max-width:600px){.hero{padding:36px 0 28px}.nav-links a{padding:6px 8px;font-size:13px}table.specs th{width:110px}}
+@keyframes loaderSpin{0%{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes loaderSpinReverse{0%{transform:rotate(0)}to{transform:rotate(-360deg)}}
+#loader-wrapper{position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;overflow:hidden}
+#loader-wrapper .loader{width:100%;height:100%;position:absolute;top:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#loader-wrapper .loader .loader-circle{width:150px;height:150px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent,#667eea);animation:loaderSpin 1.8s linear infinite;z-index:2;position:relative}
+#loader-wrapper .loader .loader-circle:before{content:"";position:absolute;top:5px;left:5px;right:5px;bottom:5px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent2,#764ba2);animation:loaderSpinReverse .6s linear infinite}
+#loader-wrapper .loader .loader-circle:after{content:"";position:absolute;top:15px;left:15px;right:15px;bottom:15px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent,#667eea);opacity:.6;animation:loaderSpin 1s linear infinite}
+#loader-wrapper .loader .loader-text{display:flex;flex-direction:column;align-items:center;color:var(--text-primary,#e0e0e0);z-index:2;margin-top:40px;font-size:24px;font-weight:700;text-align:center}
+#loader-wrapper .loader .loader-text .tip{margin-top:6px;font-size:16px;font-weight:400;color:var(--text-secondary,#8888aa);opacity:.75}
+#loader-wrapper .loader-section{position:fixed;top:0;width:51%;height:100%;background:var(--bg-body,#0f0f1a);z-index:1}
+#loader-wrapper .loader-section.section-left{left:0}
+#loader-wrapper .loader-section.section-right{right:0}
+#loader-wrapper.loaded{visibility:hidden;transform:translateY(-100%);transition:transform .3s 1s ease-out,visibility .3s 1s ease-out}
+#loader-wrapper.loaded .loader .loader-circle,#loader-wrapper.loaded .loader .loader-text{opacity:0;transition:opacity .3s ease-out}
+#loader-wrapper.loaded .loader-section.section-left{transform:translate(-100%);transition:transform .5s .3s cubic-bezier(.645,.045,.355,1)}
+#loader-wrapper.loaded .loader-section.section-right{transform:translate(100%);transition:transform .5s .3s cubic-bezier(.645,.045,.355,1)}
+@media(max-width:480px){#loader-wrapper .loader .loader-circle{width:110px;height:110px}#loader-wrapper .loader .loader-text{font-size:20px;margin-top:28px}}
+</style>
+<link rel="stylesheet" href="/ui-enhance.css">
+<script src="/ui-enhance.js" defer></script>
+</head>
+<body>
+<div id="loader-wrapper">
+  <div class="loader">
+    <div class="loader-circle"></div>
+    <div class="loader-text">
+      <span class="name" id="loaderName">{{NAV_TITLE}}</span>
+      <span class="tip">正在加载，请稍候...</span>
+    </div>
+  </div>
+  <div class="loader-section section-left"></div>
+  <div class="loader-section section-right"></div>
+</div>
+<script>
+(function(){
+  var el = document.getElementById('loader-wrapper');
+  if (!el) return;
+  var done = false, loadDone = false, readyDone = false;
+  function maybeFinish() {
+    if (done || !loadDone || !readyDone) return;
+    done = true;
+    el.classList.add('loaded');
+    setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 1700);
+  }
+  window.__setPageReady = function () { readyDone = true; maybeFinish(); };
+  function onLoad() { loadDone = true; setTimeout(maybeFinish, 250); }
+  if (document.readyState === 'complete') onLoad();
+  else window.addEventListener('load', onLoad);
+  setTimeout(function () { loadDone = true; readyDone = true; maybeFinish(); }, 15000);
+})();
+</script>
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="/launcher" id="brandLink" title="刷新本页"><span class="dot">⬇️</span><span>{{NAV_TITLE}}</span></a>
+    <div class="nav-links">
+      <a href="/">首页</a>
+      <a class="edit" id="editBtn" href="/launcher-settings" style="display:none" title="编辑本页内容">✏️ 编辑</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="badge">{{BADGE}}</div>
+    <h1><span class="grad">{{TITLE_TOP}}</span><br>{{TITLE_MAIN}}</h1>
+    <p class="lead">{{DESC}}</p>
+    <div class="cta">
+      <a class="btn btn-primary" id="downloadBtn" {{DL_ATTRS}}{{DL_DISABLED}}>{{DL_TEXT}}</a>
+      <a class="btn btn-ghost" href="#changelog">{{CL_TEXT}}</a>
+    </div>
+    <div class="meta-line">
+      <span class="ver">版本 <b>{{VERSION}}</b></span>
+      <span>{{PLATFORM}}</span>
+      {{SHA_ROW}}
+    </div>
+  </div>
+</header>
+
+<!--SEC:features-->
+<section class="section">
+  <div class="wrap">
+    <h2>{{FEATURES_TITLE}}</h2>
+    <p class="sub">{{FEATURES_SUB}}</p>
+    <div class="grid">
+      {{FEATURES_ITEMS}}
+    </div>
+  </div>
+</section>
+<!--/SEC:features-->
+
+<!--SEC:steps-->
+<section class="section">
+  <div class="wrap">
+    <h2>{{STEPS_TITLE}}</h2>
+    <p class="sub">{{STEPS_SUB}}</p>
+    <div class="steps">
+      {{STEPS_ITEMS}}
+    </div>
+  </div>
+</section>
+<!--/SEC:steps-->
+
+<!--SEC:specs-->
+<section class="section">
+  <div class="wrap">
+    <h2>{{SPECS_TITLE}}</h2>
+    <p class="sub">{{SPECS_SUB}}</p>
+    <table class="specs">
+      {{SPECS_ITEMS}}
+    </table>
+  </div>
+</section>
+<!--/SEC:specs-->
+
+<!--SEC:changelog-->
+<section class="section" id="changelog">
+  <div class="wrap">
+    <h2>{{LOG_TITLE}}</h2>
+    <p class="sub">{{LOG_SUB}}</p>
+    <div class="log">{{LOG_BODY}}</div>
+  </div>
+</section>
+<!--/SEC:changelog-->
+
+<!--SEC:faq-->
+<section class="section">
+  <div class="wrap">
+    <h2>{{FAQ_TITLE}}</h2>
+    <p class="sub">{{FAQ_SUB}}</p>
+    {{FAQ_ITEMS}}
+  </div>
+</section>
+<!--/SEC:faq-->
+
+<footer>
+  <div class="wrap">
+    <p>{{SITE}} · <a href="/">返回首页</a></p>
+    <p style="margin-top:6px">{{FOOT_NOTE}}</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // 主题：默认亮色，与主页/博客保持一致（blog_theme === 'dark' 时为深色）
+  try {
+    if (localStorage.getItem('blog_theme') === 'dark') document.body.classList.remove('theme-light');
+    else document.body.classList.add('theme-light');
+  } catch (e) { document.body.classList.add('theme-light'); }
+
+  // 管理员显示「编辑」入口
+  try {
+    var u = JSON.parse(localStorage.getItem('xingyue_user') || '{}');
+    var roles = ' ' + String(u.role || '').replace(/,/g, ' ') + ' ';
+    if (roles.indexOf(' admin ') > -1) {
+      var btn = document.getElementById('editBtn');
+      if (btn) btn.style.display = '';
+    }
+  } catch (e) {}
+  // 左上角标题：点击重新加载本页
+  var brand = document.getElementById('brandLink');
+  if (brand) brand.addEventListener('click', function (e) { e.preventDefault(); location.href = '/launcher'; });
+  if (window.__setPageReady) window.__setPageReady();
+})();
+</script>
+</body>
+</html>

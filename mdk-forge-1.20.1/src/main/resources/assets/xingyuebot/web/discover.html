@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <title>发现 - 星玥未眠</title>
 <style>
 /* Theme variables - sync with blog */
@@ -79,6 +84,8 @@ input:focus{border-color:var(--accent)!important}
   .user-card .msg-btn,.user-card .follow-btn{padding:3px 8px;font-size:11px}
 }
 </style>
+<link rel="stylesheet" href="/ui-enhance.css">
+<script src="/ui-enhance.js" defer></script>
 </head>
 <body>
 
@@ -117,9 +124,9 @@ input:focus{border-color:var(--accent)!important}
 
 <!-- Bottom nav -->
 <div class="bottom-nav">
-  <div class="nav-item" onclick="location.href='/blog'">
-    <span class="nav-icon">⬅</span>
-    <span>返回首页</span>
+  <div class="nav-item active" onclick="location.href='/discover'">
+    <span class="nav-icon">🔍</span>
+    <span>发现</span>
   </div>
   <div class="nav-item" onclick="location.href='/messages'">
     <span class="nav-icon">📩</span>
@@ -129,9 +136,9 @@ input:focus{border-color:var(--accent)!important}
     <span class="nav-icon">👥</span>
     <span>关注列表</span>
   </div>
-  <div class="nav-item active" onclick="location.href='/discover'">
-    <span class="nav-icon">🔍</span>
-    <span>发现</span>
+  <div class="nav-item" onclick="location.href='/blog'">
+    <span class="nav-icon">⬅</span>
+    <span>返回首页</span>
   </div>
 </div>
 

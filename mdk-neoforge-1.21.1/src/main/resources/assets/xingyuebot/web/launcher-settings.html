@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<title>发布页设置 - {{SITE}}</title>
+<style>
+:root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--gradient:linear-gradient(135deg,#667eea,#764ba2);--hover-bg:rgba(255,255,255,.05);--danger:#f44336}
+.theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#3a2a2a;--text-secondary:#7a6060;--text-muted:#b09898;--accent:#e080a0;--accent2:#d06080;--gradient:linear-gradient(135deg,#e080a0,#d06080);--hover-bg:rgba(224,128,160,.08);--danger:#d94a4a}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);min-height:100vh;display:flex;flex-direction:column}
+a{cursor:pointer;color:inherit;text-decoration:none}
+.header{background:var(--bg-card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.header-inner{max-width:960px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px}
+.header h1{font-size:18px;font-weight:700;color:var(--text-primary);cursor:pointer}
+.header-nav{display:flex;gap:4px;align-items:center}
+.header-nav a{padding:8px 16px;border-radius:8px;font-size:14px;color:var(--text-secondary);transition:all .2s}
+.header-nav a:hover{color:var(--text-primary);background:var(--hover-bg)}
+.body{flex:1;width:100%;max-width:960px;margin:0 auto;padding:30px 20px 90px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px}
+.card h2{font-size:16px;color:var(--text-secondary);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:13px;color:var(--text-secondary);margin-bottom:4px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:14px;outline:none;font-family:inherit}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--accent)}
+.form-group textarea{resize:vertical;line-height:1.6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.checkbox-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13.5px;color:var(--text-primary)}
+.checkbox-row input{width:16px;height:16px;accent-color:var(--accent)}
+.btn{border:none;border-radius:8px;padding:9px 20px;font-size:13px;font-weight:600;transition:all .2s;cursor:pointer;font-family:inherit}
+.btn-primary{background:var(--gradient);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text-secondary)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm{font-size:12px;padding:6px 12px}
+.btn-danger{background:transparent;border:1px solid var(--border);color:var(--danger)}
+.btn-danger:hover{border-color:var(--danger)}
+.save-bar{position:fixed;z-index:50;bottom:0;left:0;right:0;background:var(--bg-card);border-top:1px solid var(--border);padding:14px 20px;display:flex;justify-content:center;gap:12px}
+.info-note{font-size:12px;color:var(--text-muted);margin-top:4px;line-height:1.6}
+.toast{position:fixed;bottom:96px;pointer-events:none;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:8px;font-size:14px;z-index:9999;color:#fff;background:#4caf50;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.toast.error{background:var(--danger)}
+.list-item{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--bg-input)}
+.list-item .li-head{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.list-item .li-head .idx{font-size:12px;color:var(--text-muted);margin-right:auto}
+.list-item .li-head button{padding:3px 8px;font-size:12px}
+.list-item input,.list-item textarea{width:100%;padding:8px 10px;background:var(--bg-body);border:1px solid var(--border);border-radius:7px;color:var(--text-primary);font-size:13px;outline:none;font-family:inherit}
+.list-item input:focus,.list-item textarea:focus{border-color:var(--accent)}
+.list-item .fi{margin-bottom:6px}
+.list-item .fi:last-child{margin-bottom:0}
+.list-empty{font-size:13px;color:var(--text-muted);padding:6px 2px 10px}
+@media(max-width:768px){.header-inner{padding:0 12px}.header h1{font-size:15px}.header-nav a{padding:6px 10px;font-size:13px}.body{padding:16px 12px 96px}.card{padding:16px}.row2{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="/ui-enhance.css">
+<script src="/ui-enhance.js" defer></script>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <h1 onclick="location.href='/launcher'">⬇️ 发布页设置</h1>
+    <div class="header-nav">
+      <button class="btn btn-outline" style="font-size:12px;padding:4px 10px" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
+      <a href="/launcher">返回发布页</a>
+    </div>
+  </div>
+</div>
+
+<div class="body" id="bodyRoot">
+
+  <div class="card">
+    <h2>🔍 页面 SEO</h2>
+    <div class="form-group">
+      <label>浏览器标签页标题</label>
+      <input id="f_pageTitle" placeholder="留空则自动使用「XingYue Launcher - 站点名 Minecraft 启动器 下载」">
+    </div>
+    <div class="form-group">
+      <label>页面描述（meta description / og:description）</label>
+      <textarea id="f_metaDesc" rows="2" placeholder="留空则使用下方「一句话介绍」"></textarea>
+    </div>
+    <div class="form-group">
+      <label>关键词（逗号分隔）</label>
+      <input id="f_keywords" placeholder="XingYue Launcher,星玥未眠,启动器">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⬇️ 下载信息</h2>
+    <div class="row2">
+      <div class="form-group"><label>最新版本号</label><input id="f_version" placeholder="1.0.0"></div>
+      <div class="form-group"><label>平台说明</label><input id="f_platform" placeholder="支持 Windows 10 / 11"></div>
+    </div>
+    <div class="form-group">
+      <label>下载直链</label>
+      <input id="f_downloadUrl" placeholder="https://example.com/XingYueLauncher-1.0.0.exe（留空则按钮显示「下载地址配置中」）">
+    </div>
+    <div class="form-group">
+      <label>SHA256 校验值（可选）</label>
+      <input id="f_sha256" placeholder="填了会显示在下载按钮下方">
+    </div>
+    <div class="row2">
+      <div class="form-group"><label>下载按钮文字</label><input id="f_downloadText" placeholder="⬇️ 下载 Windows 版"></div>
+      <div class="form-group"><label>无下载地址时的按钮文字</label><input id="f_downloadTextEmpty" placeholder="下载地址配置中"></div>
+    </div>
+    <div class="form-group"><label>「更新日志」按钮文字</label><input id="f_changelogBtn" placeholder="📋 更新日志"></div>
+  </div>
+
+  <div class="card">
+    <h2>🌅 首屏文案</h2>
+    <div class="form-group">
+      <label>左上角标题（不含图标，图标固定为 ⬇️；点击标题重新加载本页）</label>
+      <input id="f_navTitle" placeholder="发布页">
+    </div>
+    <div class="form-group"><label>顶部小徽章</label><input id="f_badge" placeholder="✦ 官方启动器 · 免费 · 持续更新"></div>
+    <div class="row2">
+      <div class="form-group"><label>大标题第一行（渐变字）</label><input id="f_titleTop" placeholder="XingYue Launcher"></div>
+      <div class="form-group"><label>大标题第二行</label><input id="f_titleMain" placeholder="星玥未眠 Minecraft 启动器"></div>
+    </div>
+    <div class="form-group">
+      <label>一句话介绍</label>
+      <textarea id="f_desc" rows="3" placeholder="XingYue Launcher 是星玥未眠服务器官方出品的 Minecraft 启动器……"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>✨ 特性卡片</h2>
+    <div class="row2">
+      <div class="form-group"><label>区块标题</label><input id="f_featuresTitle"></div>
+      <div class="form-group"><label>区块副标题</label><input id="f_featuresSub"></div>
+    </div>
+    <div id="list_features"></div>
+    <button class="btn btn-outline btn-sm" onclick="addItem('features')">＋ 添加特性卡片</button>
+    <div class="info-note">图标可以填任意 emoji；标题或描述留空的行不会显示。</div>
+  </div>
+
+  <div class="card">
+    <h2>🧭 三步开始游戏</h2>
+    <div class="row2">
+      <div class="form-group"><label>区块标题</label><input id="f_stepsTitle"></div>
+      <div class="form-group"><label>区块副标题</label><input id="f_stepsSub"></div>
+    </div>
+    <div id="list_steps"></div>
+    <button class="btn btn-outline btn-sm" onclick="addItem('steps')">＋ 添加步骤</button>
+    <div class="info-note">序号由页面自动生成，最多建议 3–5 条。</div>
+  </div>
+
+  <div class="card">
+    <h2>💻 系统要求</h2>
+    <div class="row2">
+      <div class="form-group"><label>区块标题</label><input id="f_specsTitle"></div>
+      <div class="form-group"><label>区块副标题</label><input id="f_specsSub"></div>
+    </div>
+    <div id="list_specs"></div>
+    <button class="btn btn-outline btn-sm" onclick="addItem('specs')">＋ 添加一行</button>
+  </div>
+
+  <div class="card">
+    <h2>📝 更新日志</h2>
+    <div class="row2">
+      <div class="form-group"><label>区块标题</label><input id="f_changelogTitle"></div>
+      <div class="form-group"><label>区块副标题</label><input id="f_changelogSub"></div>
+    </div>
+    <div class="form-group">
+      <label>日志内容（一行一条，支持换行）</label>
+      <textarea id="f_changelog" rows="6" placeholder="v1.2.0&#10;- 新增模组冲突检测&#10;- 修复 1.21.1 启动失败"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>❓ 常见问题</h2>
+    <div class="row2">
+      <div class="form-group"><label>区块标题</label><input id="f_faqTitle"></div>
+      <div class="form-group"><label>区块副标题</label><input id="f_faqSub"></div>
+    </div>
+    <div id="list_faq"></div>
+    <button class="btn btn-outline btn-sm" onclick="addItem('faq')">＋ 添加问答</button>
+  </div>
+
+  <div class="card">
+    <h2>🔻 页脚与区块显示</h2>
+    <div class="form-group"><label>页脚说明文字</label><input id="f_footerNote" placeholder="XingYue Launcher 为星玥未眠服务器官方启动器"></div>
+    <div class="checkbox-row"><input type="checkbox" id="f_showFeatures"><label for="f_showFeatures">显示「特性卡片」区块</label></div>
+    <div class="checkbox-row"><input type="checkbox" id="f_showSteps"><label for="f_showSteps">显示「三步开始游戏」区块</label></div>
+    <div class="checkbox-row"><input type="checkbox" id="f_showSpecs"><label for="f_showSpecs">显示「系统要求」区块</label></div>
+    <div class="checkbox-row"><input type="checkbox" id="f_showChangelog"><label for="f_showChangelog">显示「更新日志」区块</label></div>
+    <div class="checkbox-row"><input type="checkbox" id="f_showFaq"><label for="f_showFaq">显示「常见问题」区块</label></div>
+    <div class="info-note">取消勾选后该区块整块不输出；区块内容为空时也会自动隐藏。</div>
+  </div>
+
+</div>
+
+<div class="save-bar">
+  <button class="btn btn-primary" onclick="saveAll()">💾 保存全部</button>
+  <a class="btn btn-outline" href="/launcher">预览页面</a>
+</div>
+
+<script>
+const API = '/api';
+let TOKEN = localStorage.getItem('xingyue_token') || '';
+const data = {};
+
+function toast(msg, type) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type === 'error' ? ' error' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+function hasRole(r, n) {
+  if (!r) return false;
+  const roles = ' ' + r.replace(/,/g, ' ') + ' ';
+  return roles.indexOf(' ' + n + ' ') > -1 || roles.indexOf(' admin ') > -1;
+}
+
+// 主题：跟随控制台
+function __consoleLight(){try{var a=localStorage.getItem('admin_theme');if(a)return a==='light';var b=localStorage.getItem('blog_theme');if(b)return b!=='dark';var l=localStorage.getItem('blog_theme');if(l)return l!=='dark';}catch(e){}return true;}
+function __consoleSave(light){try{var v=light?'light':'dark';localStorage.setItem('admin_theme',v);localStorage.setItem('blog_theme',v);localStorage.setItem('blog_theme',v);}catch(e){}}
+function __consoleBtn(){return document.getElementById('themeToggleBtn')||document.getElementById('themeBtn');}
+function __applyConsoleTheme(){var light=__consoleLight();document.body.classList.toggle('theme-light',light);var b=__consoleBtn();if(b)b.textContent=light?'☀️':'🌙';}
+function toggleTheme(){var light=document.body.classList.toggle('theme-light');__consoleSave(light);var b=__consoleBtn();if(b)b.textContent=light?'☀️':'🌙';}
+(function () { __applyConsoleTheme(); })();
+
+// 权限：仅 admin 可进入
+(function checkRole() {
+  const stored = localStorage.getItem('xingyue_user');
+  if (!TOKEN || !stored) { location.href = '/launcher'; return; }
+  try {
+    const u = JSON.parse(stored);
+    if (!hasRole(u.role, 'admin')) {
+      toast('无权限访问启动器设置', 'error');
+      setTimeout(() => location.href = '/launcher', 1200);
+    }
+  } catch (e) { location.href = '/launcher'; }
+})();
+
+function authHeaders() { return { 'Content-Type': 'application/json', 'X-Auth-Token': TOKEN }; }
+
+// 输入框定义：id 后缀 → 配置键（key 与 id 相同即可）
+const SCALARS = ['navTitle','pageTitle','metaDesc','keywords','version','platform','downloadUrl','sha256','downloadText',
+  'downloadTextEmpty','changelogBtn','badge','titleTop','titleMain','desc','featuresTitle','featuresSub',
+  'stepsTitle','stepsSub','specsTitle','specsSub','changelogTitle','changelogSub','changelog','faqTitle',
+  'faqSub','footerNote'];
+const BOOLS = ['showFeatures','showSteps','showSpecs','showChangelog','showFaq'];
+const LIST_FIELDS = {
+  features: [['icon', '图标', 'text'], ['title', '标题', 'text'], ['desc', '描述', 'textarea']],
+  steps: [['title', '标题', 'text'], ['desc', '描述', 'textarea']],
+  specs: [['label', '项目', 'text'], ['value', '内容', 'text']],
+  faq: [['q', '问题', 'text'], ['a', '回答', 'textarea']]
+};
+
+function fillForm() {
+  SCALARS.forEach(k => {
+    const el = document.getElementById('f_' + k);
+    if (el) el.value = data[k] == null ? '' : data[k];
+  });
+  BOOLS.forEach(k => {
+    const el = document.getElementById('f_' + k);
+    if (el) el.checked = data[k] !== false;
+  });
+  Object.keys(LIST_FIELDS).forEach(renderList);
+}
+
+function renderList(name) {
+  const box = document.getElementById('list_' + name);
+  if (!box) return;
+  const fields = LIST_FIELDS[name];
+  const arr = Array.isArray(data[name]) ? data[name] : (data[name] = []);
+  if (!arr.length) {
+    box.innerHTML = '<div class="list-empty">还没有内容，点下面的按钮添加。</div>';
+    return;
+  }
+  box.innerHTML = arr.map((item, i) => {
+    const head = '<div class="li-head"><span class="idx">#' + (i + 1) + '</span>' +
+      (i > 0 ? '<button class="btn btn-outline btn-sm" onclick="moveItem(\'' + name + '\',' + i + ',-1)">↑</button>' : '') +
+      (i < arr.length - 1 ? '<button class="btn btn-outline btn-sm" onclick="moveItem(\'' + name + '\',' + i + ',1)">↓</button>' : '') +
+      '<button class="btn btn-danger btn-sm" onclick="removeItem(\'' + name + '\',' + i + ')">删除</button></div>';
+    const body = fields.map(([key, label, type]) => {
+      const val = item[key] == null ? '' : item[key];
+      const ev = 'oninput="setItem(\'' + name + '\',' + i + ',\'' + key + '\',this.value)"';
+      const input = type === 'textarea'
+        ? '<textarea rows="2" ' + ev + '>' + escHtml(val) + '</textarea>'
+        : '<input ' + ev + ' value="' + escAttr(val) + '">';
+      return '<div class="fi"><label class="info-note" style="display:block;margin-bottom:2px">' + label + '</label>' + input + '</div>';
+    }).join('');
+    return '<div class="list-item">' + head + body + '</div>';
+  }).join('');
+}
+
+function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function escAttr(s) { return escHtml(s).replace(/"/g, '&quot;'); }
+
+function setItem(name, i, key, val) {
+  if (!data[name] || !data[name][i]) return;
+  data[name][i][key] = val;
+}
+function addItem(name) {
+  const blank = {};
+  LIST_FIELDS[name].forEach(([k]) => blank[k] = '');
+  if (name === 'features') blank.icon = '✨';
+  (data[name] = data[name] || []).push(blank);
+  renderList(name);
+  const box = document.getElementById('list_' + name);
+  const last = box.querySelector('.list-item:last-child input, .list-item:last-child textarea');
+  if (last) last.focus();
+}
+function removeItem(name, i) {
+  data[name].splice(i, 1);
+  renderList(name);
+}
+function moveItem(name, i, dir) {
+  const arr = data[name], j = i + dir;
+  if (j < 0 || j >= arr.length) return;
+  [arr[i], arr[j]] = [arr[j], arr[i]];
+  renderList(name);
+}
+
+async function load() {
+  try {
+    const r = await fetch(API + '/launcher/config');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    Object.assign(data, await r.json());
+    fillForm();
+  } catch (e) {
+    toast('读取配置失败：' + e.message, 'error');
+  }
+}
+
+function collect() {
+  SCALARS.forEach(k => {
+    const el = document.getElementById('f_' + k);
+    if (el) data[k] = el.value;
+  });
+  BOOLS.forEach(k => {
+    const el = document.getElementById('f_' + k);
+    if (el) data[k] = el.checked;
+  });
+  // 去掉完全是空行的条目
+  Object.keys(LIST_FIELDS).forEach(name => {
+    if (!Array.isArray(data[name])) return;
+    data[name] = data[name].filter(it => LIST_FIELDS[name].some(([k]) => String(it[k] || '').trim()));
+  });
+  return data;
+}
+
+async function saveAll() {
+  const btn = document.querySelector('.save-bar .btn-primary');
+  const cfg = collect();
+  // 关键字段去掉首尾空格
+  ['pageTitle','keywords','version','platform','downloadUrl','sha256'].forEach(k => { if (typeof cfg[k] === 'string') cfg[k] = cfg[k].trim(); });
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = '⏳ 保存中…';
+  try {
+    const r = await fetch(API + '/landing', { method: 'PUT', headers: authHeaders(), body: JSON.stringify({ launcher: cfg }) });
+    if (r.status === 401) throw new Error('登录已过期，请重新登录');
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.error) throw new Error(d.error || ('HTTP ' + r.status));
+    toast('✅ 已保存，刷新 /launcher 查看效果');
+  } catch (e) {
+    toast('❌ 保存失败：' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
+
+load();
+</script>
+</body>
+</html>

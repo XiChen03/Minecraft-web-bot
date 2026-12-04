@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<title>博客设置 - 星玥未眠</title>
+<style>
+/* Theme variables - sync with blog */
+:root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--gradient:linear-gradient(135deg,#667eea,#764ba2);--hover-bg:rgba(255,255,255,.05);--tag-bg:#2a1a3e;--tag-border:#3a2a5e}
+.theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#3a2a2a;--text-secondary:#7a6060;--text-muted:#b09898;--accent:#e080a0;--accent2:#d06080;--gradient:linear-gradient(135deg,#e080a0,#d06080);--hover-bg:rgba(224,128,160,.08);--tag-bg:#f5e8ec;--tag-border:#f0d0d8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);min-height:100vh;display:flex;flex-direction:column}
+a{cursor:pointer;color:inherit;text-decoration:none}
+.header{background:var(--bg-card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.header-inner{max-width:900px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px}
+.header h1{font-size:18px;font-weight:700;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer}
+.header-nav{display:flex;gap:4px}
+.header-nav a{padding:8px 16px;border-radius:8px;font-size:14px;color:var(--text-secondary);transition:all .2s}
+.header-nav a:hover{color:var(--text-primary);background:var(--hover-bg)}
+.body{flex:1;width:100%;max-width:900px;margin:0 auto;padding:30px 20px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px}
+.card h2{font-size:16px;color:var(--text-secondary);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:13px;color:var(--text-secondary);margin-bottom:4px}
+.form-group input,.form-group textarea{width:100%;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:14px;outline:none}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:8px;border:1px solid transparent;background:var(--gradient);color:#fff;font-size:14px;font-family:inherit;line-height:1.2;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--gradient);border-color:transparent;color:#fff}
+.btn-sm{padding:7px 12px;font-size:13px;border-radius:7px}
+.inline-group{display:flex;gap:8px;align-items:center}
+.inline-group input{flex:1;min-width:0;padding:9px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:14px;outline:none}
+.inline-group input:focus{border-color:var(--accent)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text-secondary)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.save-bar{position:sticky;z-index:50;bottom:0;background:var(--bg-card);border-top:1px solid var(--border);padding:16px 20px;display:flex;justify-content:center;gap:12px}
+.tag-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tag-item{display:inline-flex;align-items:center;gap:6px;background:var(--tag-bg);padding:5px 12px;border-radius:20px;font-size:12px;border:1px solid var(--tag-border);color:var(--text-primary)}
+.tag-item .remove{cursor:pointer;color:#f44336;font-weight:bold;font-size:16px;line-height:1;margin-left:4px}
+.empty-state{color:var(--text-muted);font-size:13px;padding:10px 0}
+.toast{position:fixed;bottom:96px;pointer-events:none;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:8px;font-size:14px;z-index:9999;color:#fff;background:#4caf50;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:86vw;text-align:center}
+.toast.error{background:#f44336}
+@media(max-width:768px){.toast{bottom:130px}
+  .header-inner{padding:0 12px}
+  .header h1{font-size:15px}
+  .header-nav a{padding:6px 10px;font-size:13px}
+  .body{padding:16px 12px}
+  .card{padding:16px}
+  .form-group input,.form-group textarea{font-size:13px;padding:8px 10px}
+  .save-bar{padding:12px;flex-wrap:wrap}
+  .btn{padding:8px 14px;font-size:12px}
+}
+
+</style>
+<link rel="stylesheet" href="/ui-enhance.css">
+<script src="/ui-enhance.js" defer></script>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <h1 style="cursor:pointer" onclick="location.href='/blog'">⚙️ 博客设置</h1>
+    <div class="header-nav">
+      <a onclick="location.href='/blog'">返回博客</a>
+      <button class="btn btn-sm btn-outline" id="themeToggleBtn" onclick="toggleTheme()" title="切换主题">🌙</button>
+    </div>
+  </div>
+</div>
+<div class="body">
+
+  <!-- Branding (仅 admin 可见) -->
+  <div class="card" id="brandingCard">
+    <h2>🎨 品牌设置</h2>
+    <div class="form-group"><label>主页用户菜单博客按钮名称</label><input id="cfgBlogBtnLabel" placeholder="📝 博客"></div>
+    <div class="form-group"><label>博客左上角 Logo</label><input id="cfgBlogTitle" placeholder="星玥未眠"></div>
+    <div class="form-group"><label>页脚文本</label><input id="cfgBlogFooter" placeholder="© 2026 星玥未眠 | Powered by XingyueBot"></div>
+  </div>
+
+  <!-- Categories -->
+  <div class="card">
+    <h2>📂 分类管理</h2>
+    <div id="catList" class="tag-list"></div>
+    <div class="inline-group">
+      <input id="newCatInput" placeholder="输入新分类名称">
+      <button class="btn btn-sm btn-primary" onclick="addCategory()">添加</button>
+    </div>
+  </div>
+
+  <!-- Tags -->
+  <div class="card">
+    <h2>🏷️ 标签管理</h2>
+    <div id="tagList" class="tag-list"></div>
+    <div class="inline-group">
+      <input id="newTagInput" placeholder="输入新标签名称">
+      <button class="btn btn-sm btn-primary" onclick="addTag()">添加</button>
+    </div>
+  </div>
+
+</div>
+<div class="save-bar">
+  <button class="btn btn-primary" onclick="saveAll()">💾 保存全部</button>
+  <button class="btn btn-outline" onclick="location.href='/blog'">取消</button>
+</div>
+
+<script>function hasRole(r,n){if(!r)return false;var roles=(" "+r.replace(/,/g," ")+" ");return roles.indexOf(" "+n+" ")>-1||roles.indexOf(" admin ")>-1}
+
+const API = '/api';
+let TOKEN = localStorage.getItem('xingyue_token') || '';
+if (!TOKEN) { location.href = '/'; }
+
+function toast(msg, type) {
+  const t = document.createElement('div'); t.className = 'toast' + (type === 'error' ? ' error' : ''); t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+// 主题：跟随控制台（admin_theme → blog_theme → 默认浅色）
+function __consoleLight(){try{var a=localStorage.getItem('admin_theme');if(a)return a==='light';var b=localStorage.getItem('blog_theme');if(b)return b!=='dark';var l=localStorage.getItem('blog_theme');if(l)return l!=='dark';}catch(e){}return true;}
+function __consoleSave(light){try{var v=light?'light':'dark';localStorage.setItem('admin_theme',v);localStorage.setItem('blog_theme',v);localStorage.setItem('blog_theme',v);}catch(e){}}
+function __consoleBtn(){return document.getElementById('themeToggleBtn')||document.getElementById('themeBtn');}
+function __applyConsoleTheme(){var light=__consoleLight();document.body.classList.toggle('theme-light',light);var b=__consoleBtn();if(b)b.textContent=light?'☀️':'🌙';}
+function toggleTheme(){var light=document.body.classList.toggle('theme-light');__consoleSave(light);var b=__consoleBtn();if(b)b.textContent=light?'☀️':'🌙';}
+(function() { __applyConsoleTheme(); })();
+
+// 检查角色并显示/隐藏品牌设置
+(async function checkRole() {
+  try {
+    const stored = localStorage.getItem('xingyue_user');
+    if (stored) {
+      const u = JSON.parse(stored);
+      if (!hasRole(u.role,'admin')) document.getElementById('brandingCard').style.display = 'none';
+    }
+  } catch(e) {}
+})();
+
+async function api(path, opts) {
+  const r = await fetch(API + path, opts);
+  let d = null; try { d = await r.json(); } catch(e) {}
+  if (r.status === 401) { onExpired(); throw new Error('登录已过期'); }
+  if (r.status === 403 || (d && d.error === 'forbidden')) throw new Error('无权限（账号角色不足）');
+  if (!r.ok || (d && d.error)) throw new Error((d && d.error) || ('HTTP ' + r.status));
+  return d || {};
+}
+function onExpired() {
+  toast('登录已过期，请重新登录', 'error');
+  try { localStorage.removeItem('xingyue_token'); } catch(e) {}
+  setTimeout(() => { location.href = '/'; }, 1500);
+}
+// 填充输入框：用户正在编辑时不覆盖
+function setVal(id, v) { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; }
+
+async function loadData() {
+  // Load landing config for blog title/footer
+  try {
+    const landing = await api('/landing');
+    setVal('cfgBlogTitle', landing.blogTitle || landing.adminTitle || '星玥未眠');
+    setVal('cfgBlogBtnLabel', landing.blogBtnLabel || '📝 博客');
+    setVal('cfgBlogFooter', landing.blogFooter || '© 2026 星玥未眠 | Powered by XingyueBot');
+    window._landingData = landing;
+  } catch(e) {}
+  // Load categories
+  try {
+    const cats = await (await fetch(API + '/blog/manage-categories')).json();
+    const list = cats.categories || cats || [];
+    document.getElementById('catList').innerHTML = list.length ? list.map(c => '<span class="tag-item">' + esc(c) + ' <span class="remove" onclick="deleteCategory(\'' + esc(c) + '\')">&times;</span></span>').join('') : '<div class="empty-state">暂无分类</div>';
+    window._cats = list;
+  } catch(e) { window._cats = []; }
+  // Load tags
+  try {
+    const tags = await (await fetch(API + '/blog/manage-tags')).json();
+    const list = tags.tags || tags || [];
+    document.getElementById('tagList').innerHTML = list.length ? list.map(t => '<span class="tag-item">' + esc(t) + ' <span class="remove" onclick="deleteTag(\'' + esc(t) + '\')">&times;</span></span>').join('') : '<div class="empty-state">暂无标签</div>';
+    window._tags = list;
+  } catch(e) { window._tags = []; }
+}
+
+async function addCategory() {
+  const input = document.getElementById('newCatInput');
+  const name = input.value.trim();
+  if (!name || !window._cats) return;
+  if (window._cats.includes(name)) { toast('分类已存在', 'error'); return; }
+  window._cats.push(name);
+  try { await saveCategories(); }
+  catch(e) { toast('❌ 添加失败：' + e.message, 'error'); loadData(); return; }
+  input.value = '';
+  loadData();
+  toast('已添加', 'success');
+}
+async function deleteCategory(name) {
+  const prev = window._cats;
+  window._cats = (window._cats || []).filter(c => c !== name);
+  try { await saveCategories(); }
+  catch(e) { toast('❌ 删除失败：' + e.message, 'error'); window._cats = prev; loadData(); return; }
+  loadData();
+  toast('已删除', 'success');
+}
+async function saveCategories() {
+  await api('/blog/manage-categories', {method:'POST', headers:{'Content-Type':'application/json','X-Auth-Token':TOKEN}, body:JSON.stringify({categories: window._cats || []})});
+}
+
+async function addTag() {
+  const input = document.getElementById('newTagInput');
+  const name = input.value.trim();
+  if (!name || !window._tags) return;
+  if (window._tags.includes(name)) { toast('标签已存在', 'error'); return; }
+  window._tags.push(name);
+  try { await saveTags(); }
+  catch(e) { toast('❌ 添加失败：' + e.message, 'error'); loadData(); return; }
+  input.value = '';
+  loadData();
+  toast('已添加', 'success');
+}
+async function deleteTag(name) {
+  const prev = window._tags;
+  window._tags = (window._tags || []).filter(t => t !== name);
+  try { await saveTags(); }
+  catch(e) { toast('❌ 删除失败：' + e.message, 'error'); window._tags = prev; loadData(); return; }
+  loadData();
+  toast('已删除', 'success');
+}
+async function saveTags() {
+  await api('/blog/manage-tags', {method:'POST', headers:{'Content-Type':'application/json','X-Auth-Token':TOKEN}, body:JSON.stringify({tags: window._tags || []})});
+}
+
+async function saveAll() {
+  const errs = [];
+  // Save blog title/footer via landing config（与分类、标签互不依赖，同时提交）
+  const landing = window._landingData || {};
+  landing.blogTitle = document.getElementById('cfgBlogTitle').value.trim() || '星玥未眠';
+  landing.blogBtnLabel = document.getElementById('cfgBlogBtnLabel').value.trim() || '📝 博客';
+  landing.blogFooter = document.getElementById('cfgBlogFooter').value.trim() || '© 2026 星玥未眠 | Powered by XingyueBot';
+  // 不修改 adminTitle（后台面板标题由后台独立设置）
+  const jobs = [
+    ['博客外观', () => api('/landing', {method:'PUT', headers:{'Content-Type':'application/json','X-Auth-Token':TOKEN}, body:JSON.stringify(landing)})],
+    ['分类', () => saveCategories()],
+    ['标签', () => saveTags()]
+  ];
+  await Promise.all(jobs.map(async ([label, run]) => { try { await run(); } catch(e) { errs.push(label + '：' + e.message); } }));
+  if (errs.length) { toast('❌ 保存失败 — ' + errs.join('；'), 'error'); return errs; }
+  toast('✅ 全部设置已保存', 'success');
+  return null;
+}
+
+// 保存按钮点击反馈：进行中禁用，结束在按钮上给出结果（避免“点了没反应”）
+const __saveAll = saveAll;
+saveAll = async function() {
+  const btn = document.querySelector('.save-bar .btn-primary');
+  if (!btn || btn.disabled) return;
+  const oldText = btn.textContent;
+  btn.disabled = true; btn.textContent = '⏳ 保存中...';
+  try {
+    const errs = await __saveAll();
+    btn.textContent = (errs && errs.length) ? '❌ 保存失败' : '✅ 已保存';
+  } catch(e) {
+    btn.textContent = '❌ 保存失败';
+  } finally {
+    setTimeout(function() { btn.disabled = false; btn.textContent = oldText; }, 1600);
+  }
+};
+
+loadData();
+</script>
+</body>
+</html>

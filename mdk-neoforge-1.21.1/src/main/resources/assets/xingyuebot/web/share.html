@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文件分享</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<style>
+:root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--accent:#667eea;--hover-bg:rgba(255,255,255,.05)}
+.theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#3a2a2a;--text-secondary:#7a6060;--accent:#e080a0;--hover-bg:rgba(224,128,160,.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);min-height:100vh;transition:background .3s,color .3s}
+.container{max-width:800px;margin:0 auto;padding:20px}
+.header{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px;text-align:center;transition:background .3s,border-color .3s}
+.header h1{font-size:20px;margin-bottom:8px}
+.header .folder{font-size:14px;color:var(--text-secondary)}
+.header .expire{font-size:12px;color:var(--text-muted);margin-top:8px}
+.pwd-box{margin:20px 0;text-align:center}
+.pwd-box input{padding:10px 16px;border-radius:8px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-primary);font-size:14px;width:250px;outline:none}
+.pwd-box input:focus{border-color:var(--accent)}
+.pwd-box button{padding:10px 24px;border:none;border-radius:8px;background:linear-gradient(135deg,#e080a0,#d06080);color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-left:8px;transition:opacity .2s}
+.pwd-box button:hover{opacity:.9}
+.file-list{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:background .3s,border-color .3s}
+.file-item{display:flex;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);transition:background .2s}
+.file-item:last-child{border-bottom:none}
+.file-item:hover{background:var(--hover-bg)}
+.file-icon{font-size:20px;margin-right:12px}
+.file-name{flex:1;font-size:14px;word-break:break-all}
+.file-size,.file-time{font-size:12px;color:var(--text-secondary);margin:0 16px;white-space:nowrap}
+.file-meta{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.file-dl{padding:6px 16px;border:1px solid var(--accent);border-radius:6px;color:var(--accent);font-size:12px;text-decoration:none;cursor:pointer;transition:all .2s;background:transparent;white-space:nowrap}
+.file-dl:hover{background:var(--accent);color:#fff}
+/* ===== 手机端：每个文件两行显示 ===== */
+@media(max-width:700px){
+  .file-item{flex-wrap:wrap;padding:12px 14px}
+  .file-item .file-icon{margin-right:10px}
+  .file-item .file-name{flex:1 1 100%;margin-bottom:8px}
+  .file-item .file-meta{flex:1 1 100%;display:flex;align-items:center;gap:10px;width:100%}
+  .file-item .file-size,.file-item .file-time{margin:0;font-size:11px}
+  .file-item .file-dl{margin-left:auto}
+}
+.empty{text-align:center;padding:40px;color:var(--text-secondary);font-size:14px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:8px;font-size:14px;z-index:9999;color:#fff;background:#f44336;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+/* 下载进度面板 */
+.dl-panel{position:fixed;right:20px;bottom:20px;width:300px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 8px 28px rgba(0,0,0,.25);z-index:9998;font-size:13px}
+.dl-panel .dl-name{font-weight:600;margin-bottom:10px;word-break:break-all;font-size:13px}
+.dl-bar{height:6px;border-radius:3px;background:var(--bg-input);overflow:hidden;margin-bottom:8px}
+.dl-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e080a0,#667eea);transition:width .25s}
+.dl-stat{color:var(--text-secondary);font-size:12px;display:flex;justify-content:space-between;gap:8px}
+.dl-note{color:var(--text-secondary);font-size:11px;margin-top:6px;min-height:14px}
+.dl-acts{display:flex;gap:8px;margin-top:12px}
+.dl-acts button{flex:1;padding:7px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--text-primary);font-size:12px;cursor:pointer}
+.dl-acts button:hover{background:var(--hover-bg)}
+@media(max-width:700px){.dl-panel{left:12px;right:12px;bottom:12px;width:auto}}
+</style>
+<link rel="stylesheet" href="/ui-enhance.css">
+<script src="/ui-enhance.js" defer></script>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1 id="shareTitle">⏳ 加载中...</h1>
+    <div class="folder" id="shareFolder"></div>
+    <div class="expire" id="shareExpire"></div>
+  </div>
+  <div class="pwd-box" id="pwdBox" style="display:none">
+    <input id="pwdInput" type="password" autocomplete="new-password" placeholder="请输入提取密码" onkeydown="if(event.key==='Enter')authPwd()">
+    <button onclick="authPwd()">验证</button>
+  </div>
+  <div class="file-list" id="fileList" style="display:none"></div>
+  <div class="empty" id="emptyState" style="display:none">暂无文件</div>
+</div>
+<div class="toast" id="toast" style="display:none"></div>
+<div class="dl-panel" id="dlPanel" style="display:none">
+  <div class="dl-name" id="dlName"></div>
+  <div class="dl-bar"><i id="dlBar"></i></div>
+  <div class="dl-stat"><span id="dlPct">0%</span><span id="dlSpd"></span></div>
+  <div class="dl-note" id="dlNote"></div>
+  <div class="dl-acts"><button id="dlCancel" type="button">取消</button><button id="dlHide" type="button">收起</button></div>
+</div>
+<script src="/share-dl.js"></script>
+<script>function hasRole(r,n){if(!r)return false;var roles=(" "+r.replace(/,/g," ")+" ");return roles.indexOf(" "+n+" ")>-1||roles.indexOf(" admin ")>-1}
+// 默认亮色主题
+document.body.classList.add('theme-light');
+const SHARE_ID = location.pathname.split('/')[2];
+const BASE = '/s/' + SHARE_ID;
+let shareInfo = null;
+let password = '';
+
+function fmtSize(b) {
+  if (!b || b <= 0) return '0 B';
+  const u = ['B','KB','MB','GB'];
+  let i = 0; let v = b;
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+  return v.toFixed(i > 0 ? 1 : 0) + ' ' + u[i];
+}
+function fmtTime(ms) {
+  if (!ms) return '-';
+  const d = new Date(ms);
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+function iconOf(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  if (['png','jpg','jpeg','gif','webp','svg','bmp'].includes(ext)) return '🖼️';
+  if (['mp4','webm','mov'].includes(ext)) return '🎬';
+  if (['mp3','wav','ogg','flac'].includes(ext)) return '🎵';
+  if (ext === 'pdf') return '📄';
+  if (['zip','rar','7z','tar','gz'].includes(ext)) return '📦';
+  if (['txt','md','log','json','xml','yml','yaml','ini','cfg','conf','java','js','ts','py','php','html','css','c','cpp','h','sh','bat','gradle','toml'].includes(ext)) return '📝';
+  return '📎';
+}
+
+async function loadInfo() {
+  try {
+    let url = BASE + '/info';
+    const params = [];
+    if (password) params.push('password=' + encodeURIComponent(password));
+    if (sharePath) params.push('path=' + encodeURIComponent(sharePath));
+    if (params.length) url += '?' + params.join('&');
+    const r = await fetch(url);
+    const d = await r.json();
+    if (d.error) { toast(d.error); return; }
+    if (d.needPassword) {
+      document.getElementById('pwdBox').style.display = 'block';
+      document.getElementById('shareTitle').textContent = '🔒 ' + d.name;
+      return;
+    }
+    shareInfo = d;
+    document.getElementById('pwdBox').style.display = 'none';
+    document.getElementById('shareTitle').textContent = '📁 ' + d.name;
+    document.getElementById('shareFolder').textContent = sharePath ? '当前文件夹：' + sharePath + '/' : '';
+    if (d.expireAt > 0) {
+      const left = Math.max(0, Math.ceil((d.expireAt - Date.now()) / 86400000));
+      document.getElementById('shareExpire').textContent = left > 0 ? '⏰ 剩余 ' + left + ' 天过期' : '⚠️ 已过期';
+    }
+    renderFiles(d.folders || [], d.files || []);
+  } catch(e) { toast('加载失败'); }
+}
+function authPwd() {
+  password = document.getElementById('pwdInput').value;
+  loadInfo();
+}
+let sharePath = '';
+function shareQuery(extra) {
+  const q = [];
+  if (password) q.push('password=' + encodeURIComponent(password));
+  if (sharePath) q.push('path=' + encodeURIComponent(sharePath));
+  return q.length ? '?' + q.join('&') : '';
+}
+function renderFiles(folders, files) {
+  const el = document.getElementById('fileList');
+  const emp = document.getElementById('emptyState');
+  folders = folders || []; files = files || [];
+  if (!folders.length && !files.length) { el.style.display = 'none'; emp.style.display = 'block'; return; }
+  emp.style.display = 'none'; el.style.display = 'block';
+  let html = '';
+  if (sharePath) html += '<div class="file-item" onclick="openSharePath(parentSharePath())" style="cursor:pointer"><span class="file-icon">↩️</span><span class="file-name">返回上级目录</span></div>';
+  html += folders.map(f => '<div class="file-item" onclick="openSharePath(\'' + esc(sharePath ? sharePath + '/' + f : f) + '\')" style="cursor:pointer">'
+    + '<span class="file-icon">📁</span><span class="file-name">' + esc(f) + '</span><span class="file-meta"><span class="file-size">文件夹</span></span></div>').join('');
+  html += files.map((f, i) => {
+    return '<div class="file-item">'
+      + '<span class="file-icon">' + iconOf(f.name) + '</span>'
+      + '<span class="file-name">' + esc(f.name) + '</span>'
+      + '<span class="file-meta">'
+      + '<span class="file-size">' + fmtSize(f.size) + '</span>'
+      + '<span class="file-time">' + fmtTime(f.mtime) + '</span>'
+      + '<button class="file-dl" type="button" data-idx="' + i + '">下载</button>'
+      + '</span>'
+      + '</div>';
+  }).join('');
+  curFiles = files;
+  el.innerHTML = html;
+}
+function parentSharePath() { const i = sharePath.lastIndexOf('/'); return i < 0 ? '' : sharePath.slice(0, i); }
+function openSharePath(path) { sharePath = String(path || '').replace(/^\/+|\/+$/g, ''); loadInfo(); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ===== 下载：Range 分段（详见 /share-dl.js 顶部说明）=====
+let curFiles = [];
+let curJob = null;
+const panel = () => document.getElementById('dlPanel');
+function showPanel(name) {
+  document.getElementById('dlName').textContent = name;
+  document.getElementById('dlBar').style.width = '0%';
+  document.getElementById('dlPct').textContent = '0%';
+  document.getElementById('dlSpd').textContent = '';
+  document.getElementById('dlNote').textContent = '';
+  document.getElementById('dlCancel').textContent = '取消';
+  document.getElementById('dlCancel').disabled = false;
+  panel().style.display = 'block';
+}
+function setNote(t) { const n = document.getElementById('dlNote'); if (n.textContent !== t) n.textContent = t; }
+
+async function startDownload(f) {
+  if (curJob) { toast('已有下载进行中'); return; }
+  const url = BASE + '/dl/' + encodeURIComponent(f.name) + shareQuery();
+  showPanel(f.name);
+  let lastAt = 0, lastDone = 0;
+  const job = XYSShare.download({
+    url: url,
+    name: f.name,
+    size: f.size,
+    onNote: setNote,
+    onProgress: function (p) {
+      const pct = p.total ? Math.floor(p.done * 100 / p.total) : 0;
+      document.getElementById('dlBar').style.width = pct + '%';
+      document.getElementById('dlPct').textContent = pct + '%  ' + fmtSize(p.done) + ' / ' + fmtSize(p.total);
+      const now = Date.now();
+      if (now - lastAt > 800) {
+        const spd = (p.done - lastDone) / ((now - lastAt) / 1000);
+        document.getElementById('dlSpd').textContent = spd > 0 ? fmtSize(spd) + '/s' : '';
+        lastAt = now; lastDone = p.done;
+      }
+    },
+  });
+  curJob = job;
+  try {
+    await job.promise;
+    document.getElementById('dlBar').style.width = '100%';
+    document.getElementById('dlPct').textContent = '100%  已完成';
+    setNote('下载完成');
+  } catch (e) {
+    const msg = (e && e.message) || '下载失败';
+    setNote('❌ ' + msg);
+    if (!/取消/.test(msg)) toast('下载失败：' + msg);
+  } finally {
+    curJob = null;
+    document.getElementById('dlCancel').textContent = '关闭';
+    document.getElementById('dlCancel').disabled = false;
+  }
+}
+
+document.getElementById('fileList').addEventListener('click', function (e) {
+  const btn = e.target.closest('.file-dl');
+  if (!btn) return;
+  const f = curFiles[Number(btn.dataset.idx)];
+  if (f) startDownload(f);
+});
+document.getElementById('dlCancel').addEventListener('click', function () {
+  if (curJob) { curJob.cancel(); curJob = null; }
+  else panel().style.display = 'none';
+});
+document.getElementById('dlHide').addEventListener('click', function () { panel().style.display = 'none'; });
+
+loadInfo();
+</script>
+</body>
+</html>

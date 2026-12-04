@@ -88,6 +88,7 @@ public class BlogStore {
     public static class BlogComment {
         public int id;
         public int postId;
+        public int parentId;   // 0=顶层评论，>0=回复的评论 id
         public String author;
         public String content;
         public String createdAt;
@@ -250,7 +251,8 @@ public class BlogStore {
                     if (obj.has("likedBy")) {
                         JsonArray la = obj.getAsJsonArray("likedBy");
                         for (int j = 0; j < la.size(); j++) p.likedBy.add(la.get(j).getAsString());
-                        p.likes = p.likedBy.size(); // 同步 likes 为实际数
+                        // 兼容旧数据：仅当 likedBy 记录更多时才覆盖 likes，避免历史计数被清零
+                        p.likes = Math.max(p.likes, p.likedBy.size());
                     }
                     posts.put(p.id, p);
                     postOwners.put(p.id, username);
@@ -336,6 +338,7 @@ public class BlogStore {
                     BlogComment c = new BlogComment();
                     c.id = obj.get("id").getAsInt();
                     c.postId = obj.get("postId").getAsInt();
+                    c.parentId = obj.has("parentId") ? obj.get("parentId").getAsInt() : 0;
                     c.author = obj.get("author").getAsString();
                     c.content = obj.get("content").getAsString();
                     c.createdAt = obj.get("createdAt").getAsString();
@@ -364,6 +367,7 @@ public class BlogStore {
                 JsonObject obj = new JsonObject();
                 obj.addProperty("id", c.id);
                 obj.addProperty("postId", c.postId);
+                if (c.parentId > 0) obj.addProperty("parentId", c.parentId);
                 obj.addProperty("author", c.author);
                 obj.addProperty("content", c.content);
                 obj.addProperty("createdAt", c.createdAt);
@@ -496,6 +500,21 @@ public class BlogStore {
         return count;
     }
 
+    /** 将来自某个用户的私信类通知标为已读（打开与该用户的会话时调用） */
+    public static synchronized int markMessageNotificationsRead(String username, String fromUser) {
+        if (username == null || fromUser == null) return 0;
+        int count = 0;
+        for (Notification n : notifications) {
+            if ("message".equals(n.type) && n.unread
+                    && username.equals(n.targetUser) && fromUser.equals(n.fromUser)) {
+                n.unread = false;
+                count++;
+            }
+        }
+        if (count > 0) saveNotifications();
+        return count;
+    }
+
     // ==================== 分类与标签管理 ====================
 
     /** 加载预定义分类 */
@@ -594,6 +613,32 @@ public class BlogStore {
             .collect(Collectors.toList());
     }
 
+    /**
+     * 按时间倒序排序（新的在前）。
+     * @param byEdited true=编辑时间(updatedAt)，false=发布时间(createdAt)
+     * 时间缺失时互相回退；时间相同按 id 倒序，保证分页结果稳定。
+     */
+    public static List<BlogPost> sortPostsByTime(List<BlogPost> source, boolean byEdited) {
+        List<BlogPost> out = new ArrayList<>(source);
+        out.sort((a, b) -> {
+            String da = byEdited ? pickUpdated(a) : pickCreated(a);
+            String db = byEdited ? pickUpdated(b) : pickCreated(b);
+            int c = db.compareTo(da);
+            return c != 0 ? c : Integer.compare(b.id, a.id);
+        });
+        return out;
+    }
+
+    private static String pickCreated(BlogPost p) {
+        if (p.createdAt != null && !p.createdAt.isEmpty()) return p.createdAt;
+        return p.updatedAt != null ? p.updatedAt : "";
+    }
+
+    private static String pickUpdated(BlogPost p) {
+        if (p.updatedAt != null && !p.updatedAt.isEmpty()) return p.updatedAt;
+        return p.createdAt != null ? p.createdAt : "";
+    }
+
     public static BlogPost getPost(int id) {
         return posts.get(id);
     }
@@ -620,21 +665,35 @@ public class BlogStore {
         return postOwners.get(postId);
     }
 
-    /** 获取某个用户的发帖总数 */
-    public static int getUserPostCount(String username) {
-        List<Integer> ids = userPosts.get(username);
-        return ids != null ? ids.size() : 0;
+    /** 汇总某用户名下所有文章 ID（兼容旧数据中 author/映射缺失的情况） */
+    private static Set<Integer> ownedPostIds(String username) {
+        Set<Integer> ids = new HashSet<>();
+        if (username == null) return ids;
+        List<Integer> list = userPosts.get(username);
+        if (list != null) ids.addAll(list);
+        for (Map.Entry<Integer, String> e : postOwners.entrySet()) {
+            if (username.equals(e.getValue())) ids.add(e.getKey());
+        }
+        for (BlogPost post : posts.values()) {
+            if (post != null && username.equals(post.author)) ids.add(post.id);
+        }
+        ids.removeIf(id -> !posts.containsKey(id));
+        return ids;
     }
 
-    /** 获取某个用户的所有帖子总点赞数 */
+    /** 获取某个用户的发帖总数 */
+    public static int getUserPostCount(String username) {
+        return ownedPostIds(username).size();
+    }
+
+    /** 获取某个用户的所有帖子总点赞数（兼容旧数据：likes 与 likedBy 取较大值） */
     public static int getUserTotalLikes(String username) {
         int total = 0;
-        List<Integer> ids = userPosts.get(username);
-        if (ids != null) {
-            for (int id : ids) {
-                BlogPost p = posts.get(id);
-                if (p != null) total += (p.likedBy != null ? p.likedBy.size() : p.likes);
-            }
+        for (int id : ownedPostIds(username)) {
+            BlogPost p = posts.get(id);
+            if (p == null) continue;
+            int byLiked = (p.likedBy != null) ? p.likedBy.size() : 0;
+            total += Math.max(p.likes, byLiked);
         }
         return total;
     }
@@ -642,22 +701,20 @@ public class BlogStore {
     /** 获取某个用户的所有帖子总浏览量 */
     public static int getUserTotalViews(String username) {
         int total = 0;
-        List<Integer> ids = userPosts.get(username);
-        if (ids != null) {
-            for (int id : ids) {
-                BlogPost p = posts.get(id);
-                if (p != null) total += p.views;
-            }
+        for (int id : ownedPostIds(username)) {
+            BlogPost p = posts.get(id);
+            if (p != null) total += p.views;
         }
         return total;
     }
 
-    /** 获取某个用户收到的评论总数 */
+    /** 获取某个用户文章下的总评论数（含回复；与文章页面 commentCount 口径一致） */
     public static int getUserTotalComments(String username) {
+        Set<Integer> ids = ownedPostIds(username);
+        if (ids.isEmpty()) return 0;
         int total = 0;
         for (BlogComment c : comments) {
-            BlogPost p = posts.get(c.postId);
-            if (p != null && p.author != null && p.author.equals(username)) total++;
+            if (ids.contains(c.postId)) total++;
         }
         return total;
     }
@@ -732,6 +789,23 @@ public class BlogStore {
         return true;
     }
 
+    /**
+     * 把 /blog-image/ 之后的相对路径限制在 BLOG_DIR 内部。
+     * 绝对路径（盘符/前导斜杠）、反斜杠、".." 越界一律返回 null。
+     */
+    private static Path safeBlogImagePath(String relativePath) {
+        if (relativePath == null) return null;
+        String name = relativePath.trim();
+        if (name.isEmpty()) return null;
+        if (name.indexOf(':') >= 0 || name.indexOf('\\') >= 0 || name.indexOf('\0') >= 0) return null;
+        if (name.startsWith("/") || name.startsWith("~")) return null;
+        Path base = BLOG_DIR.toAbsolutePath().normalize();
+        Path target;
+        try { target = base.resolve(name).normalize(); } catch (Exception e) { return null; }
+        if (!target.startsWith(base) || target.equals(base)) return null;
+        return target;
+    }
+
     /** 删除某篇文章内容中引用的所有图片 */
     public static synchronized void deletePostImages(int postId) {
         BlogPost p = posts.get(postId);
@@ -744,7 +818,8 @@ public class BlogStore {
             // 去掉开头的 /blog-image/
             String relativePath = url.startsWith("/blog-image/") ? url.substring("/blog-image/".length()) : url;
             if (relativePath.contains("..")) continue;
-            Path imgFile = BLOG_DIR.resolve(relativePath);
+            Path imgFile = safeBlogImagePath(relativePath);
+            if (imgFile == null) continue;
             try { Files.deleteIfExists(imgFile); } catch (IOException ignored) {}
             // 从图片索引中移除
             uploadedImages.remove(url);
@@ -774,6 +849,35 @@ public class BlogStore {
             String owner = postOwners.get(id);
             if (owner != null) saveUserPosts(owner);
         }
+    }
+
+    /** 浏览量去重：同一访客在窗口期内重复打开同一篇文章只计一次 */
+    private static final ConcurrentHashMap<String, Long> VIEW_SEEN = new ConcurrentHashMap<>();
+    private static final long VIEW_WINDOW_MS = 30L * 60 * 1000;
+
+    public static void incrementViewOnce(int id, String viewerKey) {
+        String key = id + "|" + (viewerKey == null || viewerKey.isEmpty() ? "anon" : viewerKey);
+        long now = System.currentTimeMillis();
+        Long prev = VIEW_SEEN.get(key);
+        if (prev != null && now - prev < VIEW_WINDOW_MS) return;
+        VIEW_SEEN.put(key, now);
+        if (VIEW_SEEN.size() > 20000) {
+            VIEW_SEEN.entrySet().removeIf(e -> now - e.getValue() > VIEW_WINDOW_MS);
+        }
+        incrementView(id);
+    }
+
+    /** 按发布时间排序的相邻文章：[0]=上一篇(更旧)，[1]=下一篇(更新) */
+    public static BlogPost[] getAdjacent(int id) {
+        List<BlogPost> all = sortPostsByTime(getAllPosts(), false);
+        int idx = -1;
+        for (int i = 0; i < all.size(); i++) {
+            if (all.get(i).id == id) { idx = i; break; }
+        }
+        if (idx < 0) return new BlogPost[]{null, null};
+        BlogPost newer = idx > 0 ? all.get(idx - 1) : null;
+        BlogPost older = idx + 1 < all.size() ? all.get(idx + 1) : null;
+        return new BlogPost[]{older, newer};
     }
 
     public static synchronized boolean toggleLike(int id, String username) {
@@ -832,11 +936,11 @@ public class BlogStore {
         if (keyword == null || keyword.trim().isEmpty()) return getAllPosts();
         String kw = keyword.trim().toLowerCase();
         return posts.values().stream()
-            .filter(p -> p.title.toLowerCase().contains(kw)
+            .filter(p -> (p.title != null && p.title.toLowerCase().contains(kw))
                       || (p.summary != null && p.summary.toLowerCase().contains(kw))
                       || (p.content != null && p.content.toLowerCase().contains(kw))
-                      || p.category.toLowerCase().contains(kw)
-                      || (p.tags != null && p.tags.stream().anyMatch(t -> t.toLowerCase().contains(kw))))
+                      || (p.category != null && p.category.toLowerCase().contains(kw))
+                      || (p.tags != null && p.tags.stream().anyMatch(t -> t != null && t.toLowerCase().contains(kw))))
             .sorted((a, b) -> Integer.compare(b.id, a.id))
             .collect(Collectors.toList());
     }
@@ -846,7 +950,7 @@ public class BlogStore {
     public static Map<String, Integer> getCategoryCounts() {
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (BlogPost p : posts.values()) {
-            String cat = p.category.isEmpty() ? "默认" : p.category;
+            String cat = (p.category == null || p.category.isEmpty()) ? "默认" : p.category;
             counts.merge(cat, 1, Integer::sum);
         }
         return counts;
@@ -856,7 +960,7 @@ public class BlogStore {
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (BlogPost p : posts.values()) {
             if (p.tags != null) {
-                for (String tag : p.tags) counts.merge(tag, 1, Integer::sum);
+                for (String tag : p.tags) if (tag != null) counts.merge(tag, 1, Integer::sum);
             }
         }
         return counts;
@@ -864,7 +968,8 @@ public class BlogStore {
 
     public static List<BlogPost> getPostsByCategory(String category) {
         return posts.values().stream()
-            .filter(p -> p.category.equals(category) || (category.equals("默认") && p.category.isEmpty()))
+            .filter(p -> (p.category != null && p.category.equals(category))
+                      || (category != null && category.equals("默认") && (p.category == null || p.category.isEmpty())))
             .sorted((a, b) -> Integer.compare(b.id, a.id))
             .collect(Collectors.toList());
     }
@@ -895,10 +1000,20 @@ public class BlogStore {
     // ==================== 归档 ====================
 
     public static Map<String, Integer> getArchiveMonths() {
+        return getArchiveMonths(false);
+    }
+
+    /**
+     * 归档月份统计。
+     * @param byEdited false=按发布时间(createdAt)归档，true=按编辑时间(updatedAt)归档
+     */
+    public static Map<String, Integer> getArchiveMonths(boolean byEdited) {
         Map<String, Integer> months = new LinkedHashMap<>();
         for (BlogPost p : posts.values()) {
-            String month = p.createdAt.substring(0, 7);
-            months.merge(month, 1, Integer::sum);
+            String date = byEdited ? p.updatedAt : p.createdAt;
+            if (date == null || date.length() < 7) date = p.createdAt;
+            if (date == null || date.length() < 7) continue;
+            months.merge(date.substring(0, 7), 1, Integer::sum);
         }
         Map<String, Integer> sorted = new LinkedHashMap<>();
         months.entrySet().stream()
@@ -908,8 +1023,19 @@ public class BlogStore {
     }
 
     public static List<BlogPost> getPostsByMonth(String yearMonth) {
+        return getPostsByMonth(yearMonth, false);
+    }
+
+    /**
+     * @param byEdited false=按发布时间匹配，true=按编辑时间匹配（编辑过的文章会移动到编辑月份）
+     */
+    public static List<BlogPost> getPostsByMonth(String yearMonth, boolean byEdited) {
         return posts.values().stream()
-            .filter(p -> p.createdAt.startsWith(yearMonth))
+            .filter(p -> {
+                String date = byEdited ? p.updatedAt : p.createdAt;
+                if (date == null || date.length() < 7) date = p.createdAt;
+                return date != null && date.startsWith(yearMonth);
+            })
             .sorted((a, b) -> Integer.compare(b.id, a.id))
             .collect(Collectors.toList());
     }
@@ -951,16 +1077,93 @@ public class BlogStore {
             .collect(Collectors.toList());
     }
 
+    public static int getCommentCount(int postId) {
+        int n = 0;
+        for (BlogComment c : comments) if (c.postId == postId) n++;
+        return n;
+    }
+
+    /** 评论分页结果：只对顶层评论分页，回复随顶层评论一起返回 */
+    public static class CommentPage {
+        public List<BlogComment> comments = new ArrayList<>();
+        public int total;      // 顶层评论总数
+        public int totalAll;   // 全部评论数（含回复）
+        public int page;
+        public int pageSize;
+        public boolean hasMore;
+    }
+
+    public static CommentPage getCommentsPage(int postId, int page, int pageSize) {
+        if (page < 1) page = 1;
+        if (pageSize < 1) pageSize = 20;
+        List<BlogComment> tops = comments.stream()
+            .filter(c -> c.postId == postId && c.parentId == 0)
+            .sorted((a, b) -> Integer.compare(b.id, a.id))
+            .collect(Collectors.toList());
+        int total = tops.size();
+        int from = Math.min((page - 1) * pageSize, total);
+        int to = Math.min(from + pageSize, total);
+        CommentPage cp = new CommentPage();
+        cp.comments.addAll(tops.subList(from, to));
+        cp.total = total;
+        cp.totalAll = getCommentCount(postId);
+        cp.page = page;
+        cp.pageSize = pageSize;
+        cp.hasMore = to < total;
+        // 收集这些顶层评论的全部后代回复（包括楼中楼）
+        Map<Integer, List<BlogComment>> children = new HashMap<>();
+        for (BlogComment c : comments) {
+            if (c.postId == postId && c.parentId > 0) {
+                children.computeIfAbsent(c.parentId, k -> new ArrayList<>()).add(c);
+            }
+        }
+        Set<Integer> seen = new HashSet<>();
+        java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<>();
+        for (BlogComment c : cp.comments) { seen.add(c.id); queue.add(c.id); }
+        List<BlogComment> replies = new ArrayList<>();
+        while (!queue.isEmpty()) {
+            int pid = queue.poll();
+            for (BlogComment child : children.getOrDefault(pid, java.util.Collections.emptyList())) {
+                if (seen.add(child.id)) {
+                    replies.add(child);
+                    queue.add(child.id);
+                }
+            }
+        }
+        replies.sort((a, b) -> Integer.compare(a.id, b.id));
+        cp.comments.addAll(replies);
+        return cp;
+    }
+
     public static synchronized BlogComment addComment(int postId, String author, String content) {
+        return addComment(postId, author, content, 0);
+    }
+
+    public static synchronized BlogComment addComment(int postId, String author, String content, int parentId) {
         if (!posts.containsKey(postId)) return null;
+        if (parentId > 0) {
+            BlogComment parent = getCommentById(parentId);
+            if (parent == null || parent.postId != postId) parentId = 0;
+        }
         BlogComment c = new BlogComment(commentIdSeq.getAndIncrement(), postId, author, content, LocalDateTime.now().format(DTF));
+        c.parentId = parentId;
         comments.add(c);
         saveComments();
         return c;
     }
 
     public static synchronized boolean deleteComment(int commentId) {
-        boolean removed = comments.removeIf(c -> c.id == commentId);
+        if (getCommentById(commentId) == null) return false;
+        Set<Integer> ids = new HashSet<>();
+        ids.add(commentId);
+        boolean added = true;
+        while (added) {
+            added = false;
+            for (BlogComment c : comments) {
+                if (c.parentId > 0 && ids.contains(c.parentId) && ids.add(c.id)) added = true;
+            }
+        }
+        boolean removed = comments.removeIf(c -> ids.contains(c.id));
         if (removed) saveComments();
         return removed;
     }
@@ -1093,8 +1296,10 @@ public class BlogStore {
                 // 删除文件
                 String relativePath = imgPath.startsWith("/blog-image/") ? imgPath.substring("/blog-image/".length()) : imgPath;
                 if (!relativePath.contains("..")) {
-                    Path imgFile = BLOG_DIR.resolve(relativePath);
-                    try { Files.deleteIfExists(imgFile); } catch (IOException ignored) {}
+                    Path imgFile = safeBlogImagePath(relativePath);
+                    if (imgFile != null) {
+                        try { Files.deleteIfExists(imgFile); } catch (IOException ignored) {}
+                    }
                 }
                 it.remove();
                 cleaned++;

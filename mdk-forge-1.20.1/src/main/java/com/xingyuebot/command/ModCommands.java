@@ -2,13 +2,15 @@ package com.xingyuebot.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.xingyuebot.Config;
 import com.xingyuebot.XingyueBot;
 import com.xingyuebot.bridge.BindEnforcer;
 import com.xingyuebot.bridge.BindManager;
+import com.xingyuebot.bridge.BindPrompts;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
@@ -19,18 +21,83 @@ public class ModCommands {
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         var dispatcher = event.getDispatcher();
 
-        dispatcher.register(Commands.literal("xingyue")
-                .then(Commands.literal("bind")
-                        .then(Commands.argument("memberId", StringArgumentType.word())
-                                .executes(ctx -> handleBind(ctx.getSource(), StringArgumentType.getString(ctx, "memberId")))))
-                .then(Commands.literal("confirm")
-                        .then(Commands.argument("code", StringArgumentType.word())
-                                .executes(ctx -> handleConfirm(ctx.getSource(), StringArgumentType.getString(ctx, "code")))))
-                .then(Commands.literal("unbind")
-                        .executes(ctx -> handleUnbind(ctx.getSource())))
-                .then(Commands.literal("info")
-                        .executes(ctx -> handleInfo(ctx.getSource())))
+        dispatcher.register(
+            LiteralArgumentBuilder.<CommandSourceStack>literal("xingyue")
+                .then(
+                    LiteralArgumentBuilder.<CommandSourceStack>literal("bind")
+                        .then(
+                            RequiredArgumentBuilder.<CommandSourceStack, String>argument("memberId", StringArgumentType.word())
+                                .executes(ctx -> handleBind(ctx.getSource(), StringArgumentType.getString(ctx, "memberId")))
+                        )
+                )
+                .then(
+                    LiteralArgumentBuilder.<CommandSourceStack>literal("confirm")
+                        .then(
+                            RequiredArgumentBuilder.<CommandSourceStack, String>argument("code", StringArgumentType.word())
+                                .executes(ctx -> handleConfirm(ctx.getSource(), StringArgumentType.getString(ctx, "code")))
+                        )
+                )
+                .then(
+                    LiteralArgumentBuilder.<CommandSourceStack>literal("unbind")
+                        .executes(ctx -> handleUnbind(ctx.getSource()))
+                )
+                .then(
+                    LiteralArgumentBuilder.<CommandSourceStack>literal("info")
+                        .executes(ctx -> handleInfo(ctx.getSource()))
+                )
         );
+
+        // /bot reload —— 重新连接机器人（仅 OP，权限等级 2）
+        dispatcher.register(
+            LiteralArgumentBuilder.<CommandSourceStack>literal("bot")
+                .then(
+                    LiteralArgumentBuilder.<CommandSourceStack>literal("reload")
+                        .requires(src -> src.hasPermission(2))
+                        .executes(ctx -> handleBotReload(ctx.getSource()))
+                )
+                .then(
+                    LiteralArgumentBuilder.<CommandSourceStack>literal("status")
+                        .requires(src -> src.hasPermission(2))
+                        .executes(ctx -> handleBotStatus(ctx.getSource()))
+                )
+        );
+    }
+
+    private static int handleBotReload(CommandSourceStack source) {
+        source.sendSuccess(() -> Component.literal("§e正在重新连接机器人..."), false);
+        new Thread(() -> {
+            try {
+                XingyueBot.restartBot();
+                for (int i = 0; i < 20; i++) {
+                    if (XingyueBot.botClient != null && XingyueBot.botClient.isConnected()) break;
+                    try { Thread.sleep(250); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); break; }
+                }
+                source.sendSuccess(() -> Component.literal(botStatusText()), false);
+            } catch (Exception e) {
+                XingyueBot.LOGGER.warn("bot reload failed: {}", e.getMessage());
+                source.sendFailure(Component.literal("§c重连失败: " + e.getMessage()));
+            }
+        }, "bot-reload").start();
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int handleBotStatus(CommandSourceStack source) {
+        source.sendSuccess(() -> Component.literal(botStatusText()), false);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static String botStatusText() {
+        StringBuilder sb = new StringBuilder("§a=== 机器人状态 ===\n");
+        sb.append("§7模式: §f").append(Config.botMode).append("\n");
+        boolean connected = XingyueBot.botClient != null && XingyueBot.botClient.isConnected();
+        sb.append("§7连接: ").append(connected ? "§a已连接" : "§c未连接").append("\n");
+        if ("napcatqq".equals(Config.botMode)) {
+            String url = Config.napcatqqWsUrl;
+            sb.append("§7地址: §f").append(url == null || url.isEmpty() ? "ws://127.0.0.1:3001" : url);
+        } else {
+            sb.append("§7AppID: §f").append(Config.qqBotAppId.isEmpty() ? "(未配置)" : Config.qqBotAppId);
+        }
+        return sb.toString();
     }
 
     private static int handleBind(CommandSourceStack source, String memberId) {
@@ -55,15 +122,12 @@ public class ModCommands {
                 source.sendFailure(Component.literal(code));
                 return 0;
             }
-            source.sendSuccess(() -> Component.literal("§a已发起绑定请求！验证码: §6" + code), false);
-            // Format depends on mode: NapCat uses @QQ, QQ official uses <@!openId>
-            String bindMsg;
-            if ("napcatqq".equals(Config.botMode)) {
-                bindMsg = "[CQ:at,qq=" + memberId + "] [" + playerName + "] 向你发起绑定，验证码: " + code + "，同意则输入 " + Config.commandPrefix + "确认 " + code;
-            } else {
-                bindMsg = "<@!" + memberId + "> 验证码: " + code + " (由 " + playerName + " 发起绑定)";
-            }
-            sendToQQ(bindMsg);
+            source.sendSuccess(() -> Component.literal(BindPrompts.askGame(code, playerName)), false);
+            // @ 提醒按机器人模式生成，其余文案走后台可配的模板
+            String at = "napcatqq".equals(Config.botMode)
+                    ? "[CQ:at,qq=" + memberId + "]"
+                    : "<@!" + memberId + ">";
+            sendToQQ(BindPrompts.codeQQ(code, playerName, at));
         } catch (CommandSyntaxException e) {
             source.sendFailure(Component.literal("该指令只能由玩家执行"));
         }
@@ -79,7 +143,7 @@ public class ModCommands {
                 source.sendFailure(Component.literal(err));
                 return 0;
             }
-            source.sendSuccess(() -> Component.literal("§a✅ 绑定成功！QQ已关联游戏ID §e" + playerName), false);
+            source.sendSuccess(() -> Component.literal(BindPrompts.successGame(playerName, bm.getQQByPlayer(playerName))), false);
             BindEnforcer.onBound(playerName);
             // In-game player gets the success message, no need to notify QQ again
         } catch (CommandSyntaxException e) {

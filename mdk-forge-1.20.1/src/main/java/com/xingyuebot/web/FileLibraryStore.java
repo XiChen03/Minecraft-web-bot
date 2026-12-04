@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import com.google.gson.JsonObject;
+import com.xingyuebot.XingyueBot;
 
 /**
  * 文件库数据层
@@ -61,7 +62,7 @@ public class FileLibraryStore {
             try (Stream<Path> st = Files.walk(BASE_DIR)) {
                 st.filter(Files::isRegularFile).forEach(p -> {
                     String name = p.getFileName().toString();
-                    if (name.toLowerCase().contains(ql)) {
+                    if (name.toLowerCase().contains(ql) && !isSystemFile(name)) {
                         String rel = relOf(root, p.getParent());
                         files.add(new Object[]{name, safeSize(p), safeMtime(p), rel});
                     }
@@ -74,6 +75,7 @@ public class FileLibraryStore {
             try (Stream<Path> st = Files.list(dir)) {
                 for (Path p : st.sorted().toList()) {
                     String name = p.getFileName().toString();
+                    if (isSystemFile(name)) continue;
                     if (Files.isDirectory(p)) {
                         folders.add(new String[]{name});
                     } else {
@@ -101,9 +103,16 @@ public class FileLibraryStore {
         StringBuilder sb = new StringBuilder("{\"path\":\"");
         sb.append(q != null && !q.isBlank() ? esc(q) : esc(relOf(root, resolveSafe(relPath))));
         sb.append("\",\"folders\":[");
+        var pwdMap = loadFolderPasswords();
+        String basePath = normFolderPath(relOf(root, resolveSafe(relPath)));
         for (int i = 0; i < folders.size(); i++) {
             if (i > 0) sb.append(',');
-            sb.append('"').append(esc(folders.get(i)[0])).append('"');
+            String fname = folders.get(i)[0];
+            String full = basePath.isEmpty() ? fname : basePath + "/" + fname;
+            boolean locked = pwdMap.containsKey(full);
+            sb.append("{\"name\":\"").append(esc(fname)).append("\"");
+            if (locked) sb.append(",\"locked\":true");
+            sb.append('}');
         }
         sb.append("],\"files\":[");
         for (int i = 0; i < files.size(); i++) {
@@ -122,6 +131,9 @@ public class FileLibraryStore {
 
     private static long safeSize(Path p) { try { return Files.size(p); } catch (Exception e) { return 0; } }
     private static long safeMtime(Path p) { try { return Files.getLastModifiedTime(p).toMillis(); } catch (Exception e) { return 0; } }
+    private static boolean isSystemFile(String name) {
+        return "shares.json".equals(name) || "shares.json.tmp".equals(name);
+    }
 
     public static synchronized List<String> listAllFolders() throws IOException {
         ensureBase();
@@ -475,7 +487,10 @@ public class FileLibraryStore {
 
     public static class ShareEntry {
         public String id;
+        public String kind = "folder"; // folder = 文件夹分享，file = 单文件分享
         public String folderPath;
+        /** 单文件分享时的文件名（相对 folderPath） */
+        public String fileName;
         public String name;
         public String passwordHash; // null = 无密码
         public long expireAt;       // 0 = 永不过期
@@ -495,7 +510,9 @@ public class FileLibraryStore {
                     JsonObject o = el.getAsJsonObject();
                     ShareEntry e = new ShareEntry();
                     e.id = o.get("id").getAsString();
+                    e.kind = o.has("kind") && !o.get("kind").isJsonNull() ? o.get("kind").getAsString() : "folder";
                     e.folderPath = o.has("folderPath") ? o.get("folderPath").getAsString() : "";
+                    e.fileName = o.has("fileName") && !o.get("fileName").isJsonNull() ? o.get("fileName").getAsString() : null;
                     e.name = o.has("name") ? o.get("name").getAsString() : "";
                     e.passwordHash = o.has("passwordHash") && !o.get("passwordHash").isJsonNull() ? o.get("passwordHash").getAsString() : null;
                     e.expireAt = o.has("expireAt") ? o.get("expireAt").getAsLong() : 0;
@@ -514,7 +531,8 @@ public class FileLibraryStore {
         for (int i = 0; i < shares.size(); i++) {
             ShareEntry e = shares.get(i);
             if (i > 0) sb.append(',');
-            sb.append("{\"id\":\"").append(esc(e.id)).append("\",\"folderPath\":\"").append(esc(e.folderPath))
+            sb.append("{\"id\":\"").append(esc(e.id)).append("\",\"kind\":\"").append(esc(e.kind == null ? "folder" : e.kind))
+              .append("\",\"fileName\":").append(e.fileName == null ? "null" : "\"" + esc(e.fileName) + "\"").append(",\"folderPath\":\"").append(esc(e.folderPath))
               .append("\",\"name\":\"").append(esc(e.name)).append("\",\"expireAt\":").append(e.expireAt)
               .append(",\"createdAt\":").append(e.createdAt).append(",\"creator\":\"").append(esc(e.creator)).append('"');
             if (e.passwordHash != null) sb.append(",\"passwordHash\":\"").append(esc(e.passwordHash)).append('"');
@@ -537,9 +555,9 @@ public class FileLibraryStore {
         List<ShareEntry> shares = loadShares();
         // 检查同一文件夹是否已有分享，有则更新
         for (ShareEntry e : shares) {
-            if (e.folderPath.equals(folderPath)) {
+            if (!"file".equals(e.kind) && e.folderPath.equals(folderPath)) {
                 e.name = name;
-                e.passwordHash = password != null ? sha256Hex(password) : null;
+                e.passwordHash = password != null ? hashPassword(password) : null;
                 e.expireAt = expireDays <= 0 ? 0 : System.currentTimeMillis() + expireDays * 86400000L;
                 e.createdAt = System.currentTimeMillis();
                 e.creator = creator;
@@ -549,9 +567,42 @@ public class FileLibraryStore {
         }
         ShareEntry e = new ShareEntry();
         e.id = generateShareId();
+        e.kind = "folder";
         e.folderPath = folderPath;
         e.name = name;
-        e.passwordHash = password != null ? sha256Hex(password) : null;
+        e.passwordHash = password != null ? hashPassword(password) : null;
+        e.expireAt = expireDays <= 0 ? 0 : System.currentTimeMillis() + expireDays * 86400000L;
+        e.createdAt = System.currentTimeMillis();
+        e.creator = creator;
+        shares.add(e);
+        saveShares(shares);
+        return e;
+    }
+
+    /**
+     * 创建（或更新）一个单文件分享。folderPath 是文件所在目录，fileName 是文件名。
+     * 同目录同文件名的旧分享会被复用，避免同一个文件堆出一堆链接。
+     */
+    public static synchronized ShareEntry createFileShare(String folderPath, String fileName, String name,
+                                                         String password, long expireDays, String creator) throws IOException {
+        List<ShareEntry> shares = loadShares();
+        for (ShareEntry e : shares) {
+            if ("file".equals(e.kind) && e.folderPath.equals(folderPath) && fileName.equals(e.fileName)) {
+                e.name = name;
+                e.passwordHash = password == null || password.isEmpty() ? null : hashPassword(password);
+                e.expireAt = expireDays <= 0 ? 0 : System.currentTimeMillis() + expireDays * 86400000L;
+                e.creator = creator;
+                saveShares(shares);
+                return e;
+            }
+        }
+        ShareEntry e = new ShareEntry();
+        e.id = generateShareId();
+        e.kind = "file";
+        e.folderPath = folderPath == null ? "" : folderPath;
+        e.fileName = fileName;
+        e.name = name;
+        e.passwordHash = password == null || password.isEmpty() ? null : hashPassword(password);
         e.expireAt = expireDays <= 0 ? 0 : System.currentTimeMillis() + expireDays * 86400000L;
         e.createdAt = System.currentTimeMillis();
         e.creator = creator;
@@ -565,7 +616,7 @@ public class FileLibraryStore {
         for (ShareEntry e : shares) {
             if (!e.id.equals(id)) continue;
             e.name = name;
-            e.passwordHash = password == null || password.isEmpty() ? null : sha256Hex(password);
+            e.passwordHash = password == null || password.isEmpty() ? null : hashPassword(password);
             e.expireAt = expireDays <= 0 ? 0 : System.currentTimeMillis() + expireDays * 86400000L;
             saveShares(shares);
             return true;
@@ -580,6 +631,89 @@ public class FileLibraryStore {
         return removed;
     }
 
+    /** 计算文件 SHA-256（流式，16KB 缓冲）。 */
+    public static String sha256File(java.io.File f) throws java.io.IOException {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            }
+            byte[] d = md.digest();
+            StringBuilder sb = new StringBuilder(d.length * 2);
+            for (byte b : d) sb.append(Character.forDigit((b >> 4) & 0xF, 16)).append(Character.forDigit(b & 0xF, 16));
+            return sb.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new java.io.IOException(e);
+        }
+    }
+
+    // ==================== 分享密码哈希（加盐 PBKDF2）====================
+    // 旧实现直接用裸 SHA-256：shares.json 一旦泄漏就能被彩虹表或显卡秒破，
+    // 而分享密码往往和用户常用密码相同。改成加盐 + 迭代，旧哈希仍可校验（平滑迁移）。
+
+    private static final String PWD_PREFIX = "pbkdf2$";
+    private static final int PWD_ITERATIONS = 50_000;
+
+    /** 生成密码哈希，格式：pbkdf2$迭代次数$盐(hex)$摘要(hex) */
+    public static String hashPassword(String password) {
+        if (password == null) return null;
+        byte[] salt = new byte[16];
+        new java.security.SecureRandom().nextBytes(salt);
+        byte[] dk = pbkdf2(password, salt, PWD_ITERATIONS);
+        return PWD_PREFIX + PWD_ITERATIONS + "$" + toHex(salt) + "$" + toHex(dk);
+    }
+
+    private static byte[] pbkdf2(String password, byte[] salt, int iterations) {
+        try {
+            javax.crypto.SecretKeyFactory f = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+            javax.crypto.spec.PBEKeySpec spec = new javax.crypto.spec.PBEKeySpec(
+                    password.toCharArray(), salt, iterations, 256);
+            return f.generateSecret(spec).getEncoded();
+        } catch (Exception e) {
+            throw new IllegalStateException("PBKDF2 不可用: " + e.getMessage(), e);
+        }
+    }
+
+    private static String toHex(byte[] d) {
+        StringBuilder sb = new StringBuilder(d.length * 2);
+        for (byte b : d) sb.append(Character.forDigit((b >> 4) & 0xF, 16)).append(Character.forDigit(b & 0xF, 16));
+        return sb.toString();
+    }
+
+    private static byte[] fromHex(String hex) {
+        if (hex == null || hex.isEmpty() || (hex.length() & 1) != 0) return null;
+        byte[] out = new byte[hex.length() / 2];
+        for (int i = 0; i < out.length; i++) {
+            int hi = Character.digit(hex.charAt(i * 2), 16);
+            int lo = Character.digit(hex.charAt(i * 2 + 1), 16);
+            if (hi < 0 || lo < 0) return null;
+            out[i] = (byte) ((hi << 4) | lo);
+        }
+        return out;
+    }
+
+    /** 校验密码；兼容旧的裸 SHA-256 哈希，保证历史分享链接不会失效。 */
+    public static boolean verifyPassword(String password, String stored) {
+        if (stored == null) return false;
+        if (password == null) password = "";
+        if (stored.startsWith(PWD_PREFIX)) {
+            String[] parts = stored.split("\\$");
+            if (parts.length != 4) return false;
+            int iter;
+            try { iter = Integer.parseInt(parts[1]); } catch (Exception e) { return false; }
+            if (iter < 10_000 || iter > 2_000_000) return false;
+            byte[] salt = fromHex(parts[2]);
+            byte[] want = fromHex(parts[3]);
+            if (salt == null || want == null) return false;
+            return java.security.MessageDigest.isEqual(pbkdf2(password, salt, iter), want);
+        }
+        return java.security.MessageDigest.isEqual(
+                sha256Hex(password).getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                stored.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
     public static String sha256Hex(String s) {
         try {
             java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
@@ -592,9 +726,86 @@ public class FileLibraryStore {
 
     private static String generateShareId() {
         String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-        StringBuilder sb = new StringBuilder(8);
-        java.util.Random r = new java.util.Random();
-        for (int i = 0; i < 8; i++) sb.append(chars.charAt(r.nextInt(chars.length())));
+        StringBuilder sb = new StringBuilder(10);
+        // 用 SecureRandom：java.util.Random 的输出可由相邻 id 反推，分享链接可被枚举/预测
+        java.security.SecureRandom r = new java.security.SecureRandom();
+        for (int i = 0; i < 10; i++) sb.append(chars.charAt(r.nextInt(chars.length())));
         return sb.toString();
+    }
+
+    // ==================== 文件夹密码（文件库内访问）====================
+
+    private static final Path FOLDER_PWD_FILE = Path.of("filelibrary/folder_passwords.json");
+
+    /** 文件夹相对路径 → 密码哈希。路径规范化：无首尾斜杠，如 "a/b" */
+    private static synchronized java.util.Map<String, String> loadFolderPasswords() {
+        java.util.Map<String, String> map = new java.util.HashMap<>();
+        try {
+            if (Files.isRegularFile(FOLDER_PWD_FILE)) {
+                JsonObject root = com.google.gson.JsonParser.parseString(Files.readString(FOLDER_PWD_FILE)).getAsJsonObject();
+                for (String k : root.keySet()) {
+                    if (!root.get(k).isJsonNull()) map.put(k, root.get(k).getAsString());
+                }
+            }
+        } catch (Exception ignored) {}
+        return map;
+    }
+
+    private static synchronized void saveFolderPasswords(java.util.Map<String, String> map) {
+        try {
+            Files.createDirectories(FOLDER_PWD_FILE.getParent());
+            JsonObject root = new JsonObject();
+            for (var e : map.entrySet()) root.addProperty(e.getKey(), e.getValue());
+            Files.writeString(FOLDER_PWD_FILE, root.toString());
+        } catch (Exception e) {
+            XingyueBot.LOGGER.warn("Failed to save folder passwords: {}", e.getMessage());
+        }
+    }
+
+    /** 规范化文件夹相对路径（去首尾斜杠） */
+    public static String normFolderPath(String p) {
+        if (p == null) return "";
+        return p.replace('\\', '/').replaceAll("^/+|/+$", "");
+    }
+
+    /** 获取文件夹密码哈希；无密码返回 null */
+    public static String getFolderPasswordHash(String folderPath) {
+        return loadFolderPasswords().get(normFolderPath(folderPath));
+    }
+
+    /** 该文件夹路径（含其任意父级）是否有密码 */
+    public static String findProtectedAncestor(String folderPath) {
+        String p = normFolderPath(folderPath);
+        var map = loadFolderPasswords();
+        // 从最深到最浅逐级检查
+        String cur = p;
+        while (true) {
+            if (map.containsKey(cur)) return cur;
+            if (cur.isEmpty()) break;
+            int idx = cur.lastIndexOf('/');
+            cur = idx < 0 ? "" : cur.substring(0, idx);
+        }
+        return null;
+    }
+
+    /** 设置/修改/清除文件夹密码（password 为 null 或空 = 清除） */
+    public static synchronized boolean setFolderPassword(String folderPath, String password) {
+        String key = normFolderPath(folderPath);
+        var map = loadFolderPasswords();
+        if (password == null || password.isEmpty()) {
+            map.remove(key);
+        } else {
+            map.put(key, hashPassword(password));
+        }
+        saveFolderPasswords(map);
+        return true;
+    }
+
+    /** 验证文件夹密码；正确返回 true */
+    public static boolean verifyFolderPassword(String folderPath, String password) {
+        if (password == null) return false;
+        String hash = getFolderPasswordHash(folderPath);
+        if (hash == null) return false;
+        return verifyPassword(password, hash);
     }
 }

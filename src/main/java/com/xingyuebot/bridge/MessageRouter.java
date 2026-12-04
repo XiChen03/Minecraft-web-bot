@@ -5,6 +5,7 @@ import com.xingyuebot.XingyueBot;
 
 import com.xingyuebot.bot.QQBotClient;
 import com.xingyuebot.web.WebServer;
+import com.xingyuebot.web.ImageHostStore;
 import com.xingyuebot.rcon.RconBinds;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -95,6 +96,38 @@ public class MessageRouter {
         String command = parts[0].toLowerCase();
         String args = parts.length > 1 ? parts[1] : "";
         boolean isAdmin = Config.qqAdmins.contains(memberOpenId);
+        // 自定义指令（后台可配置）：匹配后回复文字 / 图片
+        if (Config.customCommands != null) {
+            for (Config.CustomCommand cc : Config.customCommands) {
+                if (cc == null || cc.cmd == null || cc.cmd.isBlank()) continue;
+                if (!command.equals(cc.cmd.trim().toLowerCase())) continue;
+                boolean imgSent = false;
+                // 自部署 Bot 可直接发图片字节；QQ 官方 API 的图片消息仅支持 MOTD 卡片，故降级为链接
+                if (cc.image != null && !cc.image.isBlank() && "napcatqq".equals(Config.botMode)) {
+                    byte[] img = loadCmdImage(cc.image);
+                    if (img != null && img.length > 0 && XingyueBot.botClient != null && XingyueBot.botClient.isConnected()) {
+                        XingyueBot.botClient.sendGroupImage(groupOpenId, img, cc.text == null ? "" : cc.text, msgId, eventId);
+                        imgSent = true;
+                    }
+                }
+                if (!imgSent) {
+                    String text = cc.text == null ? "" : cc.text;
+                    if (cc.image != null && !cc.image.isBlank()) {
+                        String imgUrl = cc.image;
+                        if (imgUrl.startsWith("/")) {
+                            String domain = Config.publicDomain;
+                            if (domain != null && !domain.isBlank()) {
+                                if (!domain.startsWith("http")) domain = "https://" + domain;
+                                imgUrl = domain.replaceAll("/+$", "") + imgUrl;
+                            }
+                        }
+                        text = text.isBlank() ? imgUrl : (text + "\n" + imgUrl);
+                    }
+                    if (!text.isBlank()) reply(groupOpenId, text, msgId, eventId);
+                }
+                return;
+            }
+        }
 
         switch (command) {
             case "help", "帮助" -> {
@@ -113,8 +146,24 @@ public class MessageRouter {
                             + "§7" + p + "bind <游戏ID> - 绑定游戏ID\n"
                             + "§7" + p + "谁 - 查看绑定状态\n";
                 }
+                if (isAdmin) {
+                    help += "\n§a=== 管理员指令 ===\n"
+                            + "§7" + p + "bot reload - 重新连接机器人\n"
+                            + "§7" + p + "say <消息> - 广播到游戏\n"
+                            + "§7" + p + "rcon <指令> - 执行服务器指令\n";
+                }
                 if (Config.aiEnabled && Config.aiPrefix != null && !Config.aiPrefix.isEmpty()) {
                     help += "\n§7消息前加 " + Config.aiPrefix + " 对话 AI 助手";
+                }
+                if (Config.customCommands != null && !Config.customCommands.isEmpty()) {
+                    help += "\n§a=== 自定义指令 ===\n";
+                    for (Config.CustomCommand cc : Config.customCommands) {
+                        if (cc == null || cc.cmd == null || cc.cmd.isBlank()) continue;
+                        String line = (cc.desc == null || cc.desc.isBlank())
+                                ? (Config.commandPrefix + cc.cmd)
+                                : cc.desc;
+                        help += "§7" + line + "\n";
+                    }
                 }
                 reply(groupOpenId, help);
             }
@@ -235,6 +284,44 @@ public class MessageRouter {
                 boolean online = RconBinds.isPlayerOnline(memberOpenId, XingyueBot.rconLink.getOnlinePlayers());
                 reply(groupOpenId, "§a绑定游戏ID: §e" + bound + "\n§a当前在线: " + (online ? "§a是" : "§c否"));
             }
+            case "bot", "机器人" -> {
+                if (!isAdmin) { reply(groupOpenId, "§c无权限"); return; }
+                if (args.isEmpty() || "help".equalsIgnoreCase(args)) {
+                    reply(groupOpenId, "§a=== 机器人管理 ===\n"
+                            + "§7" + Config.commandPrefix + "bot reload - 重新连接机器人\n"
+                            + "§7" + Config.commandPrefix + "bot status - 查看连接状态");
+                    return;
+                }
+                String sub = args.toLowerCase();
+                if ("status".equals(sub) || "状态".equals(sub)) {
+                    reply(groupOpenId, botStatusText());
+                    return;
+                }
+                if (!"reload".equals(sub) && !"reconnect".equals(sub) && !"重连".equals(sub) && !"重启".equals(sub)) {
+                    reply(groupOpenId, "§c未知子命令: " + args + "\n§7用法: " + Config.commandPrefix + "bot reload");
+                    return;
+                }
+                reply(groupOpenId, "§e正在重新连接机器人...");
+                final String gid = groupOpenId;
+                final String reMsgId = msgId;
+                final String reEventId = eventId;
+                new Thread(() -> {
+                    String result;
+                    try {
+                        XingyueBot.restartBot();
+                        // 给连接线程一点时间建立连接
+                        for (int i = 0; i < 20; i++) {
+                            if (XingyueBot.botClient != null && XingyueBot.botClient.isConnected()) break;
+                            try { Thread.sleep(250); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); break; }
+                        }
+                        result = botStatusText();
+                    } catch (Exception e) {
+                        XingyueBot.LOGGER.warn("bot reload failed: {}", e.getMessage());
+                        result = "§c重连失败: " + e.getMessage();
+                    }
+                    reply(gid, result, reMsgId, reEventId);
+                }, "bot-reload").start();
+            }
             case "say", "说" -> {
                 if (!isAdmin) { reply(groupOpenId, "§c无权限"); return; }
                 if (!rcReady()) { reply(groupOpenId, "§cRCON 未连接"); return; }
@@ -265,6 +352,22 @@ public class MessageRouter {
 
     private boolean rcReady() {
         return XingyueBot.rconLink != null && XingyueBot.rconLink.isReady();
+    }
+
+    /** 当前机器人连接状态文本。 */
+    private String botStatusText() {
+        StringBuilder sb = new StringBuilder("§a=== 机器人状态 ===\n");
+        sb.append("§7模式: §f").append(Config.botMode).append("\n");
+        boolean connected = XingyueBot.botClient != null && XingyueBot.botClient.isConnected();
+        sb.append("§7连接: ").append(connected ? "§a已连接" : "§c未连接").append("\n");
+        if ("napcatqq".equals(Config.botMode)) {
+            String url = Config.napcatqqWsUrl;
+            sb.append("§7地址: §f").append(url == null || url.isEmpty() ? "ws://127.0.0.1:3001" : url).append("\n");
+        } else {
+            sb.append("§7AppID: §f").append(Config.qqBotAppId.isEmpty() ? "(未配置)" : Config.qqBotAppId).append("\n");
+        }
+        sb.append("§7RCON: ").append(rcReady() ? "§a已连接" : "§c未连接");
+        return sb.toString();
     }
 
     private void reply(String groupOpenId, String message) {
@@ -304,6 +407,50 @@ public class MessageRouter {
     private void replyToUser(String userOpenId, String message) {
         if (XingyueBot.botClient != null) {
             XingyueBot.botClient.sendC2CMessage(userOpenId, message);
+        }
+    }
+
+    /** 读取自定义指令配置的图片：支持 /image-host/file/<id> 与 http(s) 链接 */
+    private byte[] loadCmdImage(String image) {
+        try {
+            if (image == null) return null;
+            String url = image.trim();
+            if (url.isEmpty()) return null;
+            java.util.regex.Matcher m = Pattern.compile("/image-host/file/([A-Za-z0-9_-]+)").matcher(url);
+            if (m.find()) {
+                ImageHostStore.ImageEntry entry = ImageHostStore.getById(m.group(1));
+                if (entry != null) {
+                    byte[] local = ImageHostStore.readContent(entry);
+                    if (local != null && local.length > 0) return local;
+                    if (entry.tgId != null) {
+                        String tg = ImageHostStore.getTgFileUrl(entry.tgId);
+                        if (tg != null) return httpGetBytes(tg);
+                    }
+                }
+            }
+            if (url.startsWith("http://") || url.startsWith("https://")) return httpGetBytes(url);
+            if (url.startsWith("/")) {
+                int port = Config.webPort > 0 ? Config.webPort : 8080;
+                return httpGetBytes("http://127.0.0.1:" + port + url);
+            }
+        } catch (Exception e) {
+            XingyueBot.LOGGER.warn("loadCmdImage failed: {}", e.getMessage());
+        }
+        return null;
+    }
+
+    private byte[] httpGetBytes(String url) {
+        try {
+            java.net.HttpURLConnection conn = (java.net.HttpURLConnection) java.net.URI.create(url).toURL().openConnection();
+            conn.setConnectTimeout(5000);
+            conn.setReadTimeout(10000);
+            conn.setRequestProperty("User-Agent", "XingyueBot/1.4");
+            if (conn.getResponseCode() != 200) return null;
+            try (java.io.InputStream in = conn.getInputStream()) {
+                return in.readAllBytes();
+            }
+        } catch (Exception e) {
+            return null;
         }
     }
 }

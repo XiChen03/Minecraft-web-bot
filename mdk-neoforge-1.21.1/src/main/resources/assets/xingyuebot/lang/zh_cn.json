@@ -1,0 +1,14 @@
+{
+    "xingyuebot.configuration.qqBotAppId": "QQ Bot AppID",
+    "xingyuebot.configuration.qqBotToken": "QQ Bot Token",
+    "xingyuebot.configuration.qqBotGroupIds": "绑定的QQ群ID列表",
+    "xingyuebot.configuration.webPort": "Web面板端口",
+    "xingyuebot.configuration.mcToQQFormat": "MC->QQ消息格式",
+    "xingyuebot.configuration.qqToMCFormat": "QQ->MC消息格式",
+    "xingyuebot.configuration.notifyPlayerJoin": "玩家加入时通知QQ群",
+    "xingyuebot.configuration.notifyPlayerLeave": "玩家离开时通知QQ群",
+    "xingyuebot.configuration.notifyPlayerDeath": "玩家死亡时通知QQ群",
+    "xingyuebot.configuration.serverName": "服务器名称",
+    "xingyuebot.configuration.commandPrefix": "QQ指令前缀",
+    "xingyuebot.configuration.qqAdmins": "QQ管理员列表"
+}

@@ -1,0 +1,2389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<title>星玥未眠 - 博客</title>
+<meta name="description" id="blogMetaDesc" content="星玥未眠服务器博客">
+<meta property="og:type" id="blogOgType" content="website">
+<meta property="og:title" id="blogOgTitle" content="星玥未眠 - 博客">
+<meta property="og:description" id="blogOgDesc" content="星玥未眠服务器博客">
+<meta property="og:url" id="blogOgUrl" content="">
+<style>
+/* Dark theme (default) */
+:root{
+--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--hover-bg:rgba(255,255,255,.05);--hover-text:#e0e0e0;--tag-bg:rgba(102,126,234,.15);--tag-border:rgba(102,126,234,.2);--tag-color:#667eea;--gradient:linear-gradient(135deg,#667eea,#764ba2);--sep:#333;--card-hover-border:#667eea;--btn-outline-text:#8888aa;--btn-outline-border:#2a2a3e;--modal-overlay:rgba(0,0,0,.7);--pagination-bg:transparent;--pagination-border:#2a2a3e;--footer-text:#555;--editor-bg:#16162a;--editor-border:#2a2a3e;--notif-unread:rgba(102,126,234,.08);--avatar-border:#667eea;--float-shadow:rgba(0,0,0,.5);--article-sep:#2a2a3e}
+/* Light theme (pink-white) */
+.theme-light{
+--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#5a4a4a;--text-secondary:#a08080;--text-muted:#c0a8a8;--accent:#e080a0;--accent2:#d06080;--hover-bg:rgba(224,128,160,.08);--hover-text:#5a4a4a;--tag-bg:rgba(224,128,160,.12);--tag-border:rgba(224,128,160,.25);--tag-color:#d07090;--gradient:linear-gradient(135deg,#e080a0,#d06080);--sep:#f0e0e0;--card-hover-border:#e080a0;--btn-outline-text:#a08080;--btn-outline-border:#f0e0e0;--modal-overlay:rgba(80,40,40,.5);--pagination-bg:transparent;--pagination-border:#f0e0e0;--footer-text:#c0a8a8;--editor-bg:#fefafa;--editor-border:#f0e0e0;--notif-unread:rgba(224,128,160,.08);--avatar-border:#e080a0;--float-shadow:rgba(80,40,40,.3);--article-sep:#f0e0e0}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);display:flex;flex-direction:column;min-height:100vh}
+a{cursor:pointer;color:inherit;text-decoration:none}
+.theme-light .blog-nav a,.theme-light .blog-nav .nav-item{background:#fff}
+.theme-light .theme-toggle-btn{background:#fff}
+.blog-header{background:var(--bg-card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;flex-shrink:0}
+.blog-header-inner{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:52px}
+.blog-logo{font-size:17px;font-weight:700;white-space:nowrap;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.blog-logo .logo-icon{background:none;-webkit-background-clip:initial;-webkit-text-fill-color:initial;color:var(--text-primary)}
+.theme-toggle-btn{background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px;color:var(--text-secondary);transition:all .2s;display:inline-flex;align-items:center;justify-content:center;margin-right:0}
+.theme-toggle-btn:hover{background:var(--hover-bg);color:var(--accent);border-color:var(--accent)}
+.blog-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.blog-nav a,.blog-nav .nav-item{padding:8px 16px;border-radius:8px;font-size:14px;color:var(--text-secondary);transition:all .2s;white-space:nowrap;cursor:pointer;text-decoration:none;border:1px solid var(--border);background:rgba(255,255,255,.08)}
+.blog-nav a:hover,.blog-nav .nav-item:hover{color:var(--accent);border-color:var(--accent);background:var(--hover-bg)}
+.blog-body{max-width:1100px;margin:0 auto;padding:20px 16px;display:flex;flex-direction:row;gap:24px;flex:1;width:100%}
+.blog-main{flex:1;min-width:0}
+.blog-side{width:280px;flex-shrink:0}
+.blog-side-mobile{display:none}
+.article-list{display:flex;flex-direction:column;gap:8px}
+.article-card{background:var(--bg-card);border:1px solid var(--border);padding:20px;cursor:pointer;transition:all .15s;border-radius:12px;position:relative;overflow:hidden}
+.article-card:hover{border-color:var(--card-hover-border)}
+.article-card .stamp{position:absolute;right:8%;top:50%;transform:translateY(-50%);width:clamp(48px,8vw,80px);opacity:.8;pointer-events:none;z-index:0}
+.article-meta{font-size:12px;color:var(--text-secondary);margin-bottom:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.article-meta .sep{color:var(--sep)}
+.article-title{font-size:18px;color:var(--text-primary);margin-bottom:8px;font-weight:700;line-height:1.4}
+.article-summary{font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.article-footer{display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--border)}
+.read-more{font-size:12px;color:var(--accent);font-weight:600}
+.read-more:hover{opacity:.8}
+.article-stats{font-size:12px;color:var(--text-muted);margin-left:auto}
+.side-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px}
+.side-card h3{font-size:13px;color:var(--text-secondary);margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.side-card .item{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px;color:var(--text-secondary);cursor:pointer;transition:all .2s}
+.side-card .item:hover{color:var(--accent)}
+.side-card .item .count{font-size:11px;color:var(--text-muted)}
+.side-card .item.active{color:var(--accent);font-weight:600;background:var(--hover-bg);border-radius:6px;margin:0 -6px;padding:5px 6px}
+.side-card .item.active .count{color:var(--accent);opacity:.85}
+.arch-clear-btn{flex-shrink:0;margin-left:auto;background:transparent;border:1px solid transparent;color:var(--text-secondary);cursor:pointer;font-size:13px;line-height:1;padding:3px 5px;border-radius:6px;font-family:inherit;transition:all .2s}
+.arch-clear-btn:hover{color:var(--accent);border-color:var(--border);background:var(--hover-bg)}
+.author-mini-card{text-align:center;padding:20px 16px}
+.author-mini-card .avatar{width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--avatar-border);margin:0 auto 10px;display:block;background:var(--bg-input)}
+.author-mini-card .avatar-placeholder{width:60px;height:60px;border-radius:50%;background:var(--bg-input);border:2px solid var(--avatar-border);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--text-muted)}
+.author-mini-card .nick{font-size:15px;font-weight:700;color:var(--text-primary)}
+.author-mini-card .uname{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.author-mini-card .sig{font-size:12px;color:var(--text-secondary);margin-top:6px;padding:0 8px;line-height:1.4}
+.author-mini-card .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--article-sep)}
+.author-mini-card .stats .s-item{font-size:11px;color:var(--text-secondary)}
+.author-mini-card .stats .s-num{font-size:15px;font-weight:700;color:var(--text-primary)}
+.author-mini-card .detail-link{display:block;margin-top:12px;font-size:12px;color:var(--accent);cursor:pointer}
+.author-float-btn{position:fixed;bottom:90px;right:20px;width:44px;height:44px;border-radius:50%;background:var(--gradient);color:#fff;font-size:20px;z-index:200;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 12px var(--float-shadow);border:none}
+.author-float-panel{position:fixed;bottom:145px;right:20px;width:300px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;z-index:200;display:none;box-shadow:0 8px 32px var(--float-shadow)}
+.tag-cloud{padding:4px 0;display:flex;flex-wrap:wrap;align-items:center}
+.tag-cloud .tag{padding:3px 10px;border-radius:16px;font-size:11px;background:var(--tag-bg);color:var(--tag-color);border:1px solid var(--tag-border);cursor:pointer;transition:all .2s;margin:3px;white-space:nowrap}
+.tag-cloud .tag:hover{background:var(--tag-bg);opacity:.9}
+.tag-cloud .tag .tcount{font-size:10px;font-weight:normal;color:var(--text-muted);margin-left:4px}
+.tag-cloud .tag.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tag-cloud .tag.active .tcount{color:#fff;opacity:.85}
+.blog-detail h1{font-size:28px;color:var(--text-primary);margin-bottom:16px;line-height:1.4}
+.blog-detail .detail-meta{font-size:13px;color:var(--text-secondary);margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+    .blog-detail .content{font-size:15px;color:var(--text-primary);line-height:1.9;max-width:100%;overflow-wrap:break-word;word-break:break-word;white-space:normal}
+.comment-item{border-bottom:1px solid var(--border)}
+.comment-item .author{font-size:14px;color:var(--accent);font-weight:600}
+.comment-item .time{font-size:12px;color:var(--text-muted)}
+.comment-item .text{font-size:14px;color:var(--text-primary)}
+.comment-item .like-btn{font-size:12px;color:var(--text-muted)}
+.comment-item .like-btn:hover{color:var(--accent)}
+.pagination{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 0;flex-wrap:wrap}
+.pagination .page-btn{padding:6px 14px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--pagination-border);background:var(--pagination-bg);color:var(--text-secondary);transition:all .2s}
+.pagination .page-btn:hover{border-color:var(--accent);color:var(--accent)}
+.pagination .page-info{font-size:13px;color:var(--text-secondary);padding:0 4px}
+/* 通知红点（闪动） */
+.blog-notif-dot{position:absolute;top:-2px;right:-8px;width:8px;height:8px;background:#ff4757;border-radius:50%;display:none;box-shadow:0 0 4px rgba(255,71,87,.8);animation:notifBlink 1s ease-in-out infinite}
+@keyframes notifBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.8)}}
+input,textarea{outline:none}
+input:focus,textarea:focus{border-color:var(--accent)!important}
+.blog-btn-primary{background:var(--gradient);color:#fff}
+.blog-btn-outline{background:transparent;border:1px solid var(--btn-outline-border);color:var(--btn-outline-text)}
+.blog-btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:var(--modal-overlay);z-index:9999;align-items:center;justify-content:center}
+.modal-overlay.active{display:flex}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:8px;font-size:14px;z-index:99999;color:#fff;background:#4caf50;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:calc(100vw - 40px);text-align:center}
+.toast.error{background:#f44336}
+.toast.info{background:#2196f3}
+.modal-box{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:32px;width:460px;position:relative}
+.modal-box h2{background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.modal-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--text-muted);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;line-height:1}
+.modal-close:hover{border-color:var(--accent);color:var(--accent)}
+.picker-tab{display:inline-block;padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;border:1px solid var(--border);color:var(--text-secondary);transition:all .2s;background:var(--bg-input)}
+.picker-tab:hover{border-color:var(--accent);color:var(--accent)}
+.picker-tab.active{background:var(--gradient);color:#fff;border-color:transparent}
+.form-group label{color:var(--text-secondary)}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:14px;outline:none}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent)}
+.blog-notif-panel{position:fixed;width:380px;max-width:calc(100vw - 16px);max-height:480px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px var(--float-shadow);z-index:500;display:none;overflow:hidden;flex-direction:column}
+.blog-notif-panel.panel-right{left:auto!important;right:16px!important}
+.blog-notif-panel.panel-left{right:auto!important;left:6px!important}
+.blog-notif-btn:hover{background:var(--hover-bg)}
+.editor-toolbar{display:flex;flex-wrap:wrap;gap:2px;padding:8px;background:var(--editor-bg);border:1px solid var(--editor-border);border-bottom:none;border-radius:8px 8px 0 0}
+.editor-toolbar button{padding:6px 10px;border-radius:4px;cursor:pointer;font-size:13px;border:1px solid transparent;background:transparent;color:var(--text-secondary);transition:all .2s;font-family:inherit}
+.editor-toolbar button:hover{background:var(--tag-bg);color:var(--accent);border-color:var(--tag-border)}
+    .editor-content{min-height:350px;padding:16px;background:var(--editor-bg);border:1px solid var(--editor-border);border-radius:0 0 8px 8px;color:var(--text-primary);font-size:14px;line-height:1.8;outline:none;max-width:100%;overflow-wrap:break-word;word-break:break-word}
+    .editor-content pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;max-width:100%;overflow-x:auto}
+    .editor-content table{display:block;width:100%;max-width:100%;overflow-x:auto}
+.editor-content:focus{border-color:var(--accent)}
+.editor-content img{max-width:100%;border-radius:6px;margin:8px 0;display:inline-block}
+.editor-content img[style*="width"]{max-width:none}
+.editor-content .resize-handle{display:inline-block;overflow:hidden;resize:both;max-width:100%;border:1px dashed var(--accent);border-radius:6px;padding:2px}
+.editor-content .resize-handle img{display:block;width:100%;height:auto;margin:0;border-radius:4px}
+/* ===== 编辑器：字体颜色轮盘 + 链接伪装名字 ===== */
+.editor-toolbar{position:relative}
+.editor-toolbar .color-btn{position:relative;padding-bottom:7px;font-weight:700}
+.editor-toolbar .color-btn .cur{position:absolute;left:5px;right:5px;bottom:2px;height:3px;border-radius:2px;background:var(--cur-color,#e0e0e0);pointer-events:none}
+.theme-light .editor-toolbar .color-btn .cur{background:var(--cur-color,#5a4a4a)}
+.color-palette{position:absolute;top:calc(100% + 4px);left:8px;z-index:400;display:none;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:10px;box-shadow:0 10px 28px rgba(0,0,0,.45);width:252px;text-align:left}
+.color-palette.open{display:block}
+.color-palette .cp-title{font-size:11px;color:var(--text-muted);line-height:1.5;margin-bottom:8px;white-space:normal}
+.color-palette .cp-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.color-palette .cp-sw{width:100%;aspect-ratio:1/1;border-radius:4px;border:1px solid rgba(128,128,128,.45);cursor:pointer;padding:0;transition:transform .12s,box-shadow .12s}
+.color-palette .cp-sw:hover{transform:scale(1.22);box-shadow:0 0 0 2px var(--accent);background-color:inherit}
+.color-palette .cp-custom{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary)}
+.color-palette .cp-custom input[type=color]{width:34px;height:24px;padding:0;border:1px solid var(--border);border-radius:4px;background:transparent;cursor:pointer}
+.link-dialog{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.55);z-index:10000;display:none;align-items:center;justify-content:center}
+.link-dialog.open{display:flex}
+.link-dialog .ld-box{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px;width:400px;max-width:calc(100vw - 24px);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.link-dialog .ld-box h3{font-size:15px;color:var(--text-primary);margin-bottom:14px;font-weight:700}
+.link-dialog .ld-field{margin-bottom:12px}
+.link-dialog .ld-field label{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:5px}
+.link-dialog .ld-field input{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-primary);font-size:13px;outline:none}
+.link-dialog .ld-field input:focus{border-color:var(--accent)}
+.link-dialog .ld-hint{font-size:11px;color:var(--text-muted);margin-top:5px;line-height:1.5}
+.link-dialog .ld-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.link-dialog .ld-actions button{padding:7px 16px;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text-secondary);transition:all .2s}
+.link-dialog .ld-actions button:hover{border-color:var(--accent);color:var(--accent)}
+.link-dialog .ld-actions .ok{background:var(--gradient);border-color:transparent;color:#fff;font-weight:600}
+/* 文章页：按编辑器拉伸后的尺寸显示图片 */
+.content .resize-handle{display:inline-block;overflow:hidden;max-width:100%;border-radius:6px;margin:8px 0;vertical-align:top}
+.content .resize-handle img{display:block;width:100%;height:auto;border-radius:4px}
+    .content img{max-width:100%;border-radius:6px;margin:8px 0}
+    /* ===== 文章排版约束：限制宽度 + 长串/长链接自动换行，防止顶出屏幕 ===== */
+    #blogDetailView,#blogDetailContent,.blog-detail{min-width:0;max-width:100%}
+    .blog-detail .content *{max-width:100%}
+    .blog-detail .content img,.blog-detail .content video,.blog-detail .content iframe,.blog-detail .content canvas{max-width:100%!important;height:auto}
+    .blog-detail .content pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;max-width:100%;overflow-x:auto}
+    .blog-detail .content code{overflow-wrap:anywhere;word-break:break-all}
+    .blog-detail .content table{display:block;width:100%;max-width:100%;overflow-x:auto;border-collapse:collapse}
+    .blog-detail .content a{color:var(--accent);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;word-break:break-word}
+    .blog-detail h1,.blog-detail .detail-meta{max-width:100%;overflow-wrap:break-word;word-break:break-word}
+    .comment-item .text{overflow-wrap:break-word;word-break:break-word}
+    .article-title,.article-summary{overflow-wrap:break-word;word-break:break-word}
+.notif-header{border-bottom:1px solid var(--border)}
+/* 覆盖内联样式中的硬编码颜色 — 通过 [style] 提高优先级 */
+[style*="border:1px solid #2a2a3e"]{border-color:var(--border)!important}
+[style*="background:#1a1a2e"]{background:var(--bg-card)!important}
+[style*="background:#16162a"]{background:var(--bg-input)!important}
+[style*="color:#8888aa"]{color:var(--text-secondary)!important}
+[style*="color:#e0e0e0"]{color:var(--text-primary)!important}
+[style*="color:#555"]{color:var(--text-muted)!important}
+[style*="color:#667eea"]{color:var(--accent)!important}
+[style*="border:1px solid #2a2a3e"],[style*="border:1px solid #667eea"]{border-color:var(--border)!important}
+/* 头像评论等圆形背景 */
+[style*="border-radius:50%;background:#16162a"]{background:var(--bg-input)!important}
+/* 通知中背景为rgba的 */
+[style*="background:rgba(102,126,234,.08)"]{background:var(--notif-unread)!important}
+/* 响应式适配 */
+/* 页脚居中（桌面端与移动端一致） */
+.blog-footer{padding:14px 12px;font-size:11px;text-align:center;width:100%}
+@media(max-width:768px){
+.blog-header-inner{height:auto;padding:8px 10px;flex-wrap:wrap;gap:4px}
+.blog-logo{font-size:15px}
+.blog-nav{margin-left:auto;justify-content:flex-end;width:auto}
+.theme-toggle-btn{padding:4px 8px;font-size:12px;border-radius:6px}
+.blog-nav a,.blog-nav .nav-item{padding:5px 8px;font-size:11px;border-radius:6px}
+.blog-body{flex-direction:column;padding:12px;gap:12px}
+.blog-side{display:none}
+.blog-side-mobile{display:block!important}
+.article-card{padding:14px}
+.article-title{font-size:16px}
+.article-meta{font-size:11px;gap:4px}.article-meta .sep{font-size:10px}
+.article-summary{font-size:12px}
+.article-card .stamp{width:clamp(28px,6vw,48px);right:4%;opacity:.8}
+.article-footer{font-size:11px}
+.pagination{gap:4px;padding:10px 0}
+.pagination .page-btn{padding:4px 8px;font-size:11px}
+.pagination .page-info{font-size:11px}
+.side-card{padding:10px;margin-bottom:8px}
+.blog-footer{padding:14px 12px;font-size:11px;text-align:center}
+.blog-btn-sm{padding:4px 8px;font-size:11px}
+.blog-btn-primary{font-size:12px}
+.editor-toolbar{padding:4px;gap:1px}
+.editor-toolbar button{padding:3px 5px;font-size:10px}
+.editor-content{min-height:200px;padding:10px;font-size:13px}
+.modal-box{width:calc(100vw - 24px);padding:20px}
+.blog-notif-panel{width:calc(100vw - 24px);right:12px;top:50px}
+.blog-detail h1{font-size:20px}
+.blog-detail .stamp{width:clamp(28px,6vw,48px);right:3%;opacity:.6}
+.detail-meta{font-size:12px;gap:6px}
+.content{font-size:14px}
+.comment-item{padding:12px 0}
+.comment-item .text{font-size:13px}
+#blogSearchInput{width:clamp(80px,50vw,140px)!important}
+.blog-list-title-row{flex-direction:column;align-items:flex-start!important;gap:8px}
+#blogListTitle{font-size:16px!important}
+[style*="gap:16px"]{gap:10px!important}
+[style*="padding:24px"]{padding:16px!important}
+.stamp{width:clamp(20px,5vw,36px);opacity:.6}
+.author-float-panel{width:calc(100vw - 40px);max-width:300px;right:16px;bottom:110px}
+}
+@media(max-width:480px){
+.blog-header-inner{padding:4px 6px}
+.blog-nav a,.blog-nav .nav-item{padding:4px 6px;font-size:10px;border-radius:5px}
+.theme-toggle-btn{padding:3px 6px;font-size:11px;border-radius:5px}
+.blog-logo{font-size:13px}
+.article-card{padding:10px}
+.article-title{font-size:14px}
+.article-meta{font-size:10px}
+.article-summary{font-size:11px}
+.side-card{padding:8px}
+.pagination .page-btn{padding:3px 6px;font-size:10px}
+.blog-notif-panel{width:calc(100vw - 12px)}
+}
+/* ===== 页面加载过渡页（完全加载后移除，颜色跟随主题变量） ===== */
+#loader-wrapper{position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;overflow:hidden}
+#loader-wrapper .loader{width:100%;height:100%;position:absolute;top:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#loader-wrapper .loader .loader-circle{width:150px;height:150px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent,#667eea);animation:loaderSpin 1.8s linear infinite;z-index:2;position:relative}
+#loader-wrapper .loader .loader-circle:before{content:"";position:absolute;top:5px;left:5px;right:5px;bottom:5px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent2,#764ba2);animation:loaderSpinReverse .6s linear infinite}
+#loader-wrapper .loader .loader-circle:after{content:"";position:absolute;top:15px;left:15px;right:15px;bottom:15px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent,#667eea);opacity:.6;animation:loaderSpin 1s linear infinite}
+#loader-wrapper .loader .loader-text{display:flex;flex-direction:column;align-items:center;color:var(--text-primary,#e0e0e0);z-index:2;margin-top:40px;font-size:24px;font-weight:700;text-align:center}
+#loader-wrapper .loader .loader-text .tip{margin-top:6px;font-size:16px;font-weight:400;color:var(--text-secondary,#8888aa);opacity:.75}
+#loader-wrapper .loader-section{position:fixed;top:0;width:51%;height:100%;background:var(--bg-body,#0f0f1a);z-index:1}
+#loader-wrapper .loader-section.section-left{left:0}
+#loader-wrapper .loader-section.section-right{right:0}
+#loader-wrapper.loaded{visibility:hidden;transform:translateY(-100%);transition:transform .3s 1s ease-out,visibility .3s 1s ease-out}
+#loader-wrapper.loaded .loader .loader-circle,#loader-wrapper.loaded .loader .loader-text{opacity:0;transition:opacity .3s ease-out}
+#loader-wrapper.loaded .loader-section.section-left{transform:translate(-100%);transition:transform .5s .3s cubic-bezier(.645,.045,.355,1)}
+#loader-wrapper.loaded .loader-section.section-right{transform:translate(100%);transition:transform .5s .3s cubic-bezier(.645,.045,.355,1)}
+@keyframes loaderSpin{0%{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes loaderSpinReverse{0%{transform:rotate(0)}to{transform:rotate(-360deg)}}
+@media(max-width:480px){#loader-wrapper .loader .loader-circle{width:110px;height:110px}#loader-wrapper .loader .loader-text{font-size:20px;margin-top:28px}}
+/* ===== 博客增强：搜索 / 骨架屏 / 缩略图 / 分页 / 评论 / 目录 / 代码块 / 灯箱 / 预览 ===== */
+.search-wrap{position:relative;display:inline-flex;align-items:center}
+.search-wrap input{padding-right:30px!important}
+.search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:20px;height:20px;border:none;border-radius:50%;background:transparent;color:var(--text-muted);font-size:13px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0}
+.search-clear:hover{background:var(--hover-bg);color:var(--accent)}
+.search-clear.show{display:flex}
+mark.kw{background:rgba(255,196,0,.35);color:inherit;border-radius:2px;padding:0 1px}
+.skeleton-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.sk-line{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--bg-input) 25%,var(--border) 50%,var(--bg-input) 75%);background-size:200% 100%;animation:skShimmer 1.2s infinite linear;margin-bottom:10px}
+.sk-line.title{height:20px;width:55%}
+.sk-line.meta{width:35%;height:10px}
+.sk-line.text{width:100%}
+.sk-line.text.short{width:70%;margin-bottom:0}
+@keyframes skShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.article-card.has-thumb{display:flex;gap:14px;align-items:flex-start}
+.article-card .article-body{flex:1;min-width:0;position:relative;z-index:1}
+.article-card .card-thumb{width:130px;height:88px;flex-shrink:0;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:var(--bg-input)}
+.list-state{text-align:center;padding:50px 20px;color:var(--text-secondary);font-size:14px;line-height:1.9}
+.list-state .retry{margin-top:10px;padding:6px 18px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--accent);cursor:pointer;font-size:13px}
+.list-state .retry:hover{border-color:var(--accent)}
+.pagination .page-btn:disabled{opacity:.35;cursor:not-allowed;border-color:var(--pagination-border);color:var(--text-muted)}
+.pagination .page-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.pagination .page-ellipsis{color:var(--text-muted);font-size:13px;padding:0 2px}
+.comment-children{margin-left:34px;padding-left:10px;border-left:2px solid var(--border)}
+.comment-item .reply-btn{font-size:12px;color:var(--text-muted);cursor:pointer;margin-left:8px}
+.comment-item .reply-btn:hover{color:var(--accent)}
+.comment-item .reply-to{color:var(--accent);font-weight:600}
+.comment-item .text{white-space:pre-wrap}
+.comment-loadmore{display:block;margin:12px auto 0;padding:6px 18px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font-size:12px;cursor:pointer}
+.comment-loadmore:hover{border-color:var(--accent);color:var(--accent)}
+.reply-chip{display:none;align-items:center;gap:8px;margin-bottom:8px;padding:6px 10px;border-radius:8px;background:var(--tag-bg);color:var(--text-secondary);font-size:12px}
+.reply-chip.show{display:flex}
+.reply-chip b{color:var(--accent);font-weight:600}
+.reply-chip .cancel{margin-left:auto;cursor:pointer;color:var(--text-muted);font-size:14px}
+.reply-chip .cancel:hover{color:#f44336}
+.read-progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--gradient);z-index:9999;transition:width .1s linear;display:none}
+.toc-box{margin:0 0 20px;padding:12px 16px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card);font-size:13px}
+.toc-box summary{cursor:pointer;color:var(--text-secondary);font-weight:600;font-size:13px;list-style:none}
+.toc-box summary::-webkit-details-marker{display:none}
+.toc-box ol{margin:10px 0 0 18px;color:var(--text-secondary)}
+.toc-box li{margin:5px 0;line-height:1.5}
+.toc-box a{color:var(--accent)}
+.toc-box .lvl3{margin-left:14px;font-size:12px}
+.content h2,.content h3{scroll-margin-top:70px}
+.code-block{position:relative;margin:12px 0}
+.code-block pre{margin:0;padding:14px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;font-size:13px;line-height:1.6}
+.code-copy{position:absolute;top:6px;right:6px;padding:3px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-secondary);font-size:11px;cursor:pointer;opacity:0;transition:opacity .15s}
+.code-block:hover .code-copy{opacity:1}
+.code-copy:hover{color:var(--accent);border-color:var(--accent)}
+.content img.zoomable{cursor:zoom-in}
+.adj-nav{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap}
+.adj-nav a{flex:1;min-width:200px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;font-size:12px;color:var(--text-secondary);transition:all .2s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adj-nav a:hover{border-color:var(--accent);color:var(--accent)}
+.adj-nav a b{display:block;font-size:11px;color:var(--text-muted);margin-bottom:3px}
+.adj-nav .next{text-align:right}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:10001;display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+.lightbox.open{display:flex}
+.lightbox img{max-width:100%;max-height:100%;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.lightbox .lb-close{position:absolute;top:14px;right:18px;color:#fff;font-size:30px;line-height:1;cursor:pointer;opacity:.8}
+.editor-toolbar button.active{background:var(--tag-bg);color:var(--accent);border-color:var(--tag-border)}
+.editor-status{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--text-muted);margin-top:6px}
+.editor-status .draft-tip{color:#e0a030}
+.editor-preview-body{font-size:14px;line-height:1.8;max-height:65vh;overflow-y:auto;padding:4px;color:var(--text-primary)}
+.editor-preview-body img{max-width:100%}
+@media(max-width:768px){
+ .article-card .card-thumb{width:88px;height:66px}
+ .comment-children{margin-left:16px;padding-left:8px}
+ .toc-box{margin-bottom:14px}
+ .adj-nav a{min-width:0;flex-basis:100%}
+}
+/* 隐藏原生搜索框的清除×（Edge/Chrome） */
+#blogSearchInput::-webkit-search-cancel-button,#blogSearchInput::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+</style>
+<script src="/theme-follow.js"></script>
+<link rel="stylesheet" href="/ui-enhance.css">
+<script src="/ui-enhance.js" defer></script>
+</head>
+<body>
+
+<script>try{if(localStorage.getItem('blog_theme')!=='dark')document.body.classList.add('theme-light')}catch(e){}</script>
+<!-- 页面加载过渡页：网页完全加载后播放退场动画并移除 -->
+<div id="loader-wrapper">
+  <div class="loader">
+    <div class="loader-circle"></div>
+    <div class="loader-text">
+      <span class="name" id="loaderName">星玥未眠</span>
+      <span class="tip">正在加载，请稍候...</span>
+    </div>
+  </div>
+  <div class="loader-section section-left"></div>
+  <div class="loader-section section-right"></div>
+</div>
+<script>
+(function(){
+  var el = document.getElementById('loader-wrapper');
+  if (!el) return;
+  var done = false, loadDone = false, readyDone = false;
+  function maybeFinish() {
+    if (done || !loadDone || !readyDone) return;
+    done = true;
+    el.classList.add('loaded');
+    setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 1700);
+  }
+  window.__setPageReady = function () { readyDone = true; maybeFinish(); };
+  function onLoad() { loadDone = true; setTimeout(maybeFinish, 300); }
+  if (document.readyState === 'complete') onLoad();
+  else window.addEventListener('load', onLoad);
+  setTimeout(function () { loadDone = true; readyDone = true; maybeFinish(); }, 15000);
+})();
+</script>
+
+<!-- ====== Header ====== -->
+<div class="blog-header">
+  <div class="blog-header-inner">
+    <div class="blog-logo" id="blogLogo" style="cursor:pointer" onclick="goBlogHome()"><span class="logo-icon">📝</span> 星玥未眠</div>
+    <div class="blog-nav">
+      <a id="navNotif" onclick="toggleNotifPanel()" style="display:none;position:relative">🔔 消息<span id="blogNotifDot" class="blog-notif-dot"></span></a>
+      <a id="navProfile" onclick="goProfile()" style="display:none">👤 个人中心</a>
+      <a id="navHome" onclick="goHome()">🏠 主页</a>
+      <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="切换主题">🌙</button>
+      <a id="navSettings" onclick="location.href='/blog-settings'" style="display:none">⚙️</a>
+      <a id="navLogin" onclick="goLogin()">🔑 登录</a>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Notif Panel ====== -->
+<div id="blogNotifPanel" class="blog-notif-panel">
+  <div style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:14px;font-weight:600;color:var(--text-primary)">所有消息</span>
+    <div style="display:flex;gap:6px">
+      <button class="blog-btn blog-btn-sm blog-btn-outline" onclick="location.href='/follow'">👥 关注</button>
+      <button class="blog-btn blog-btn-sm blog-btn-outline" onclick="location.href='/messages'">📩 消息</button>
+      <button class="blog-btn blog-btn-sm blog-btn-outline" onclick="markAllNotifRead()">全部已读</button>
+    </div>
+  </div>
+  <div id="blogNotifList" style="flex:1;overflow-y:auto;padding:8px"></div>
+</div>
+
+<!-- ====== Body ====== -->
+<div class="blog-body">
+
+  <!-- ====== Main ====== -->
+  <div class="blog-main" style="flex:1;display:flex;flex-direction:column">
+
+    <!-- List View -->
+    <div id="blogListView" style="display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:8px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <h2 id="blogListTitle" style="font-size:clamp(16px,3.5vw,20px);color:var(--text-primary);font-weight:700">📋 全部文章</h2>
+          <span id="onlineStats" style="font-size:12px;color:var(--text-muted)"></span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="search-wrap">
+            <input id="blogSearchInput" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="搜索文章..." style="padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-primary);font-size:13px;width:clamp(120px,30vw,180px);outline:none">
+            <button class="search-clear" id="blogSearchClear" type="button" onclick="clearSearch()" title="清空搜索">✕</button>
+          </div>
+          <button id="blogWriteBtn" class="blog-btn blog-btn-primary blog-btn-sm" onclick="showEditor()" style="display:none">✏️ 写文章</button>
+        </div>
+      </div>
+      <div id="blogSideMobile" class="blog-side-mobile"></div>
+      <div id="blogPostList" class="article-list"></div>
+      <div id="blogPagination" class="pagination"></div>
+    </div>
+
+    <!-- Detail View -->
+    <div id="blogDetailView" style="display:none">
+      <a onclick="showBlogList(true)" style="display:inline-flex;align-items:center;gap:4px;color:#667eea;font-size:14px;margin-bottom:20px">← 返回文章列表</a>
+      <div class="blog-detail">
+        <div id="blogDetailContent"></div>
+        <div id="blogCommentSection" style="margin-top:32px">
+          <h3 style="font-size:16px;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:6px">💬 评论<span id="commentCount" style="font-size:12px;color:var(--text-muted);font-weight:400"></span></h3>
+          <div id="blogCommentForm" style="margin-bottom:16px;display:none">
+            <div class="reply-chip" id="replyChip">回复 <b id="replyChipName"></b><span class="cancel" onclick="cancelReply()" title="取消回复">✕</span></div>
+            <textarea id="blogCommentInput" placeholder="写下你的评论..." style="width:100%;padding:12px;border-radius:8px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-primary);font-size:13px;min-height:70px;resize:vertical"></textarea>
+            <div style="text-align:right;margin-top:8px">
+              <button class="blog-btn blog-btn-primary blog-btn-sm" onclick="submitComment()">发表评论</button>
+            </div>
+          </div>
+          <div id="blogCommentList"></div>
+          <button class="comment-loadmore" id="commentLoadMore" style="display:none" onclick="loadMoreComments()">加载更多评论</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Editor View -->
+    <div id="blogEditorView" style="display:none">
+      <a onclick="cancelEdit()" style="display:inline-flex;align-items:center;gap:4px;color:#667eea;font-size:14px;margin-bottom:20px">← 取消编辑</a>
+      <div class="side-card" style="padding:24px">
+        <div class="form-group"><label>标题</label><input id="editTitle" placeholder="输入文章标题..."></div>
+        <div style="display:flex;gap:12px">
+          <div class="form-group" style="flex:1"><label>分类</label><select id="editCategory" style="width:100%;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:14px"><option value="" style="background:var(--bg-input);color:var(--text-primary)">选择分类...</option></select></div>
+          <div class="form-group" style="flex:1"><label>标签（点击选择）</label><div id="editTagsContainer" style="display:flex;flex-wrap:wrap;gap:6px;padding:8px 0"></div></div>
+        </div>
+        <div class="form-group"><label>摘要</label><textarea id="editSummary" style="min-height:60px" placeholder="文章摘要..."></textarea></div>
+        <div class="form-group"><label>内容</label>
+          <div class="editor-toolbar" id="editorToolbar">
+            <button data-cmd="bold" onclick="exec('bold')" title="加粗"><b>B</b></button>
+            <button data-cmd="italic" onclick="exec('italic')" title="斜体"><i>I</i></button>
+            <button data-cmd="underline" onclick="exec('underline')" title="下划线"><u>U</u></button>
+            <button data-cmd="strikeThrough" onclick="exec('strikeThrough')" title="删除线"><s>S</s></button>
+            <button class="color-btn" id="fontColorBtn" onclick="toggleColorPalette(event)" title="字体颜色">A<span class="cur" id="fontColorInd"></span></button>
+            <div class="color-palette" id="colorPalette">
+              <div class="cp-title">先划取文字再点颜色即可上色；不划取时选颜色后直接输入，输入的字就是该颜色</div>
+              <div class="cp-grid" id="cpGrid"></div>
+              <div class="cp-custom">自定义颜色 <input type="color" id="cpCustom" value="#e0e0e0" onchange="applyFontColor(this.value)"></div>
+            </div>
+            <span style="color:#333">|</span>
+            <button onclick="exec('formatBlock','h2')" title="标题">H2</button>
+            <button onclick="exec('formatBlock','h3')" title="小标题">H3</button>
+            <button onclick="exec('formatBlock','p')" title="正文">P</button>
+            <span style="color:#333">|</span>
+            <button data-cmd="insertUnorderedList" onclick="exec('insertUnorderedList')" title="无序列表">☰</button>
+            <button data-cmd="insertOrderedList" onclick="exec('insertOrderedList')" title="有序列表">#</button>
+            <span style="color:#333">|</span>
+            <button onclick="openLinkDialog()" title="插入链接（可设置显示文字）">🔗</button>
+            <button onclick="openImageUpload()" title="上传图片">🖼️</button>
+            <button onclick="insertImageUrl()" title="插入图片链接">🌐</button>
+            <button onclick="openImagePicker()" title="私人图床图片">📁</button>
+            <span style="color:#333">|</span>
+            <button onclick="openPreview()" title="预览效果">👁 预览</button>
+            <button onclick="exec('removeFormat')" title="清除格式">✕</button>
+          </div>
+          <div class="editor-content" id="editorContent" contenteditable="true"></div>
+          <div class="editor-status"><span id="editorWordCount">0 字</span><span class="draft-tip" id="draftTip"></span></div>
+        </div>
+        <div style="text-align:right;margin-top:8px">
+          <button class="blog-btn blog-btn-primary" onclick="savePost()">📤 发布</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== Sidebar ====== -->
+  <div class="blog-side">
+    <div class="side-card" id="authorMiniCard" style="display:none"></div>
+    <div class="side-card">
+      <h3>📂 文章分类</h3>
+      <div id="sideCategories"></div>
+    </div>
+    <div class="side-card">
+      <h3>🏷️ 热门标签</h3>
+      <div id="sideTags" class="tag-cloud"></div>
+    </div>
+    <div class="side-card">
+      <h3>🗄️ 文章归档<button class="arch-clear-btn" type="button" onclick="clearArchiveFilter()" title="清除归档筛选">🧹</button></h3>
+      <div id="sideArchive"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Author Float (mobile) ====== -->
+<button class="author-float-btn" id="authorFloatBtn" onclick="toggleAuthorFloat()" style="display:none">👤</button>
+<div class="author-float-panel" id="authorFloatPanel"></div>
+
+<!-- ====== Footer ====== -->
+<div class="blog-footer">
+  <p id="blogFooter">© 2026 星玥未眠 | Powered by XingyueBot</p>
+</div>
+
+<!-- ====== 阅读进度 / 图片灯箱 / 编辑器预览 ====== -->
+<div class="read-progress" id="readProgress"></div>
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <span class="lb-close" onclick="closeLightbox(event)">×</span>
+  <img id="lightboxImg" src="" alt="">
+</div>
+<div id="previewModal" class="modal-overlay">
+  <div class="modal-box" style="width:760px;max-width:calc(100vw - 24px)">
+    <span class="modal-close" onclick="closePreview()">&times;</span>
+    <h2 id="previewTitle" style="margin-bottom:16px">👁 预览</h2>
+    <div class="editor-preview-body" id="previewBody"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px">
+      <button class="blog-btn blog-btn-primary" onclick="closePreview()">关闭预览</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Image Upload Modal ====== -->
+<div id="imageUploadModal" class="modal-overlay">
+  <div class="modal-box">
+    <span class="modal-close" onclick="closeModal('imageUploadModal')">&times;</span>
+    <h2>🖼️ 上传图片</h2>
+    <div class="form-group">
+      <label>选择图片</label>
+      <input id="imageFileInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp" onchange="previewImage()">
+    </div>
+    <div id="imagePreview" style="display:none;text-align:center;margin-bottom:12px">
+      <img id="imagePreviewImg" style="max-width:100%;max-height:200px;border-radius:8px;border:1px solid var(--border)">
+    </div>
+    <div id="imageUploadStatus" style="display:none;text-align:center;margin-bottom:12px;color:var(--text-secondary)">上传中...</div>
+    <div id="imageUploadError" style="display:none;text-align:center;margin-bottom:12px;color:var(--danger)"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px">
+      <button class="blog-btn blog-btn-primary" onclick="uploadImage()">上传</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Comment Login Modal ====== -->
+<div id="commentLoginModal" class="modal-overlay">
+  <div class="modal-box" style="width:380px;text-align:center;max-width:calc(100vw - 24px)">
+    <span class="modal-close" onclick="closeModal('commentLoginModal')">&times;</span>
+    <h2>🔑 需要登录</h2>
+    <p style="color:#888;margin-bottom:20px">请先登录后再发表评论</p>
+    <button class="blog-btn blog-btn-primary" onclick="goLogin()">去登录</button>
+  </div>
+</div>
+
+<!-- ====== 插入链接（伪装名字 + 地址） ====== -->
+<div class="link-dialog" id="linkDialog">
+  <div class="ld-box">
+    <h3>插入链接</h3>
+    <div class="ld-field">
+      <label>伪装名字（显示的文字，可留空）</label>
+      <input id="ldName" type="text" maxlength="120" autocomplete="off" placeholder="留空则直接显示链接地址" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('ldUrl').focus()}">
+      <div class="ld-hint">填了名字就显示这个名字、点击跳转到下面的地址；留空则正常显示链接本身</div>
+    </div>
+    <div class="ld-field">
+      <label>链接地址</label>
+      <input id="ldUrl" type="text" autocomplete="off" spellcheck="false" placeholder="https://example.com" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmInsertLink()}">
+    </div>
+    <div class="ld-actions">
+      <button onclick="closeLinkDialog()">取消</button>
+      <button class="ok" onclick="confirmInsertLink()">确定插入</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Image Picker Modal ====== -->
+<div id="imagePickerModal" class="modal-overlay">
+  <div class="modal-box" style="width:600px;max-width:calc(100vw - 24px);max-height:80vh;overflow-y:auto">
+    <span class="modal-close" onclick="closeModal('imagePickerModal')">&times;</span>
+    <h2>📁 私人图床图片</h2>
+    <div id="pickerFolderTabs" style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;font-size:12px"></div>
+    <div id="imagePickerList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:12px"></div>
+    <div id="imagePickerEmpty" style="text-align:center;padding:30px;color:#555;font-size:14px;display:none">暂无已上传图片</div>
+  </div>
+</div>
+</div>
+
+<script>function hasRole(r,n){if(!r)return false;var roles=(" "+r.replace(/,/g," ")+" ");return roles.indexOf(" "+n+" ")>-1||roles.indexOf(" admin ")>-1}
+const API = '/api';
+let TOKEN = localStorage.getItem('xingyue_token') || '';
+let _page = 1;
+let _filter = 'all';
+let _keyword = '';
+let _category = '';
+let _tag = '';
+let _month = '';
+let _editingId = 0;
+let _currentPostId = 0;
+let _currentPostAuthor = '';
+let _currentPostData = null;
+let _archiveMode = localStorage.getItem('blog_archive_mode') === 'edited' ? 'edited' : 'publish'; // 归档口径：publish=发布时间(默认) / edited=编辑时间
+// 后台「首页编辑」里的 SEO 设置（网页标题 / 描述 / 关键词），运行时同步到 head，避免写死「星玥未眠」
+let _siteSeo = { title: '', desc: '', keywords: '' };
+let _postsSeq = 0;          // 列表请求序号，防止旧响应覆盖新结果
+let _postsHasData = false;
+let _listScrollY = 0;
+let _comments = [];
+let _commentPage = 1;
+let _commentTotal = 0;
+let _commentHasMore = false;
+let _replyTo = null;
+let _editorDirty = false;
+let _draftTimer = null;
+let _searchTimer = null;
+
+function toast(msg, type) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+function esc(s) {
+  if (s === null || s === undefined) return '';
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+/** 用于把字符串安全地嵌进内联 JS（onclick 等），而不是 HTML 文本 */
+function jsq(v) { return esc(JSON.stringify(v === undefined ? null : v)); }
+function getUserStorage() {
+  try { return JSON.parse(localStorage.getItem('xingyue_user') || '{}') || {}; } catch(e) { return {}; }
+}
+/** 去掉文章 HTML 中的脚本/事件/危险 URL，保留正常排版 */
+function sanitizeHtml(html) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = String(html == null ? '' : html);
+  tpl.content.querySelectorAll('script,style,link,meta,object,embed,base,form,input,button,textarea,select').forEach(n => n.remove());
+  tpl.content.querySelectorAll('*').forEach(el => {
+    Array.prototype.slice.call(el.attributes).forEach(a => {
+      const name = a.name.toLowerCase();
+      const val = String(a.value || '').trim();
+      if (name.indexOf('on') === 0 || name === 'srcdoc' || name === 'formaction') {
+        el.removeAttribute(a.name);
+      } else if ((name === 'href' || name === 'src' || name === 'xlink:href') && /^\s*(javascript|data:text\/html|vbscript)/i.test(val)) {
+        el.removeAttribute(a.name);
+      } else if (name === 'style' && /expression\s*\(|url\s*\(\s*['"]?\s*javascript:/i.test(val)) {
+        el.removeAttribute(a.name);
+      }
+    });
+  });
+  return tpl.innerHTML;
+}
+/** 搜索关键词高亮（先转义再加 <mark>） */
+function highlightKw(text, kw) {
+  const s = String(text == null ? '' : text);
+  if (!kw) return esc(s);
+  const lower = s.toLowerCase();
+  const k = String(kw).toLowerCase();
+  let out = '', i = 0;
+  while (true) {
+    const j = lower.indexOf(k, i);
+    if (j < 0) { out += esc(s.slice(i)); break; }
+    out += esc(s.slice(i, j)) + '<mark class="kw">' + esc(s.slice(j, j + k.length)) + '</mark>';
+    i = j + k.length;
+  }
+  return out;
+}
+function setMeta(key, val, attr) {
+  attr = attr || 'name';
+  let m = document.querySelector('meta[' + attr + '="' + key + '"]');
+  if (!m) { m = document.createElement('meta'); m.setAttribute(attr, key); document.head.appendChild(m); }
+  m.setAttribute('content', val || '');
+}
+function siteBlogTitle() {
+  const logo = document.getElementById('blogLogo');
+  return ((logo ? logo.textContent : '') || '星玥未眠').replace(/📝/g, '').trim() || '星玥未眠';
+}
+function updateArticleMeta(p) {
+  const plain = String(p.content || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const desc = (p.summary || plain || '').slice(0, 160);
+  document.title = (p.title || '文章') + ' - ' + siteSeoTitle();
+  setMeta('description', desc);
+  setMeta('og:title', p.title || '', 'property');
+  setMeta('og:description', desc, 'property');
+  setMeta('og:url', location.origin + '/blog?id=' + p.id, 'property');
+  setMeta('og:type', 'article', 'property');
+}
+/** 站点标题：优先用后台「网页标题（SEO）」，没设才退回「<博客名> - 博客」。 */
+function siteSeoTitle() {
+  return _siteSeo.title || (siteBlogTitle() + ' - 博客');
+}
+/** 站点描述：优先用后台「网页描述（SEO）」，没设才退回「<博客名>服务器博客」。 */
+function siteSeoDesc() {
+  return _siteSeo.desc || (siteBlogTitle() + '服务器博客');
+}
+/** 把后台 SEO 设置同步到 head（服务端已注入，这里保证前端运行时与之一致）。 */
+function applyBlogSeo() {
+  resetArticleMeta();
+}
+function resetArticleMeta() {
+  document.title = siteSeoTitle();
+  setMeta('description', siteSeoDesc());
+  if (_siteSeo.keywords) setMeta('keywords', _siteSeo.keywords);
+  setMeta('og:title', siteSeoTitle(), 'property');
+  setMeta('og:description', siteSeoDesc(), 'property');
+  setMeta('og:url', location.origin + '/blog', 'property');
+  setMeta('og:type', 'website', 'property');
+}
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+  return new Promise((resolve, reject) => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); resolve(); } catch(e) { reject(e); } finally { ta.remove(); }
+  });
+}
+
+function goHome() { window.location.href = '/'; }
+function goBlogHome() {
+  _page = 1;
+  _filter = 'all';
+  _keyword = '';
+  _category = '';
+  _tag = '';
+  _month = '';
+  const searchInput = document.getElementById('blogSearchInput');
+  if (searchInput) searchInput.value = '';
+  document.getElementById('blogListTitle').textContent = '📋 全部文章';
+  if (location.pathname === '/blog' && !location.search) window.location.reload();
+  else window.location.href = '/blog';
+}
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+function toggleTheme() {
+  document.body.classList.toggle('theme-light');
+  const btn = document.getElementById('themeToggleBtn');
+  const isLight = document.body.classList.contains('theme-light');
+  btn.textContent = isLight ? '☀️' : '🌙';
+  localStorage.setItem('blog_theme', isLight ? 'light' : 'dark');
+}
+// 加载保存的主题
+(function() {
+  const saved = localStorage.getItem('blog_theme');
+  if (saved === 'light' || saved === null) { 
+    document.body.classList.add('theme-light'); 
+    document.getElementById('themeToggleBtn').textContent = '☀️';
+    localStorage.setItem('blog_theme', 'light');
+  } else if (saved === 'dark') { 
+    /* 保持默认 */
+  }
+})();
+function goLogin() {
+  // 登录弹窗脚本在页面尾部加载，init 早期调用时可能还没定义，做个兜底
+  if (typeof showLoginModal === 'function') { showLoginModal(); return; }
+  window.location.href = '/';
+}
+function goProfile() { window.location.href = '/profile'; }
+
+
+function updateAuth() {
+  const stored = localStorage.getItem('xingyue_user');
+  if (stored) {
+    try {
+      const u = JSON.parse(stored);
+      document.getElementById('navLogin').style.display = 'none';
+      document.getElementById('navProfile').style.display = 'inline';
+      document.getElementById('navNotif').style.display = 'inline';
+      document.getElementById('navSettings').style.display = (hasRole(u.role,'admin') || hasRole(u.role,'blogadmin')) ? 'inline' : 'none';
+      document.getElementById('blogWriteBtn').style.display = 'inline';
+      document.getElementById('blogCommentForm').style.display = 'block';
+      return u;
+    } catch(e) {}
+  }
+  document.getElementById('navLogin').style.display = 'inline';
+  document.getElementById('navProfile').style.display = 'none';
+  document.getElementById('navNotif').style.display = 'none';
+  document.getElementById('navSettings').style.display = 'none';
+  document.getElementById('blogWriteBtn').style.display = 'none';
+  document.getElementById('blogCommentForm').style.display = 'none';
+  return null;
+}
+
+// ====== Init ======
+// 简单富文本编辑器
+function exec(cmd, val) {
+  if (cmd === 'createLink') { openLinkDialog(); return; }
+  document.getElementById('editorContent').focus();
+  document.execCommand(cmd, false, val || null);
+}
+// ====== 编辑器选区跟踪（插入链接/改色后保持原选区） ======
+let _lastEdRange = null;
+let _curFontColor = '#e0e0e0';
+document.addEventListener('selectionchange', function() {
+  const ed = document.getElementById('editorContent');
+  if (!ed) return;
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount) return;
+  const r = sel.getRangeAt(0);
+  if (ed.contains(r.commonAncestorContainer)) _lastEdRange = r.cloneRange();
+});
+function restoreEditorSelection() {
+  const ed = document.getElementById('editorContent');
+  if (!ed) return null;
+  ed.focus();
+  const sel = window.getSelection();
+  if (_lastEdRange && ed.contains(_lastEdRange.commonAncestorContainer)) {
+    sel.removeAllRanges();
+    sel.addRange(_lastEdRange);
+    return _lastEdRange;
+  }
+  if (!sel.rangeCount || !ed.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+    const r = document.createRange();
+    r.selectNodeContents(ed);
+    r.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(r);
+    return r;
+  }
+  return sel.getRangeAt(0);
+}
+function escAttr(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ====== 插入链接（支持伪装名字） ======
+function openLinkDialog() {
+  const ed = document.getElementById('editorContent');
+  const sel = window.getSelection();
+  if (ed && sel && sel.rangeCount && ed.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+    _lastEdRange = sel.getRangeAt(0).cloneRange();
+  }
+  const selected = (_lastEdRange && !_lastEdRange.collapsed) ? _lastEdRange.toString().trim() : '';
+  const nameInput = document.getElementById('ldName');
+  nameInput.value = '';
+  nameInput.placeholder = selected
+    ? '留空则显示所选文字：' + (selected.length > 20 ? selected.slice(0, 20) + '…' : selected)
+    : '留空则直接显示链接地址';
+  document.getElementById('ldUrl').value = 'https://';
+  document.getElementById('linkDialog').classList.add('open');
+  setTimeout(function() { nameInput.focus(); }, 30);
+}
+function closeLinkDialog() {
+  const d = document.getElementById('linkDialog');
+  if (d) d.classList.remove('open');
+}
+function normalizeUrl(u) {
+  u = String(u || '').trim();
+  if (!u) return '';
+  if (/^(https?:|mailto:|tel:|\/|#)/i.test(u)) return u;
+  return 'https://' + u.replace(/^\/+/, '');
+}
+function confirmInsertLink() {
+  const name = document.getElementById('ldName').value.trim();
+  const url = normalizeUrl(document.getElementById('ldUrl').value);
+  if (!url || url === 'https://' || url === 'http://') { toast('请填写链接地址', 'error'); return; }
+  if (!/^(https?:|mailto:|tel:|\/|#)/i.test(url)) { toast('链接格式不正确，请使用 http(s)://', 'error'); return; }
+  closeLinkDialog();
+  const range = restoreEditorSelection();
+  if (!range) return;
+  const sel = window.getSelection();
+  const hasSel = !!(sel && sel.rangeCount && !sel.isCollapsed && sel.getRangeAt(0).toString().length > 0);
+  try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
+  if (!name && hasSel) {
+    document.execCommand('createLink', false, url);
+    let n = sel.anchorNode;
+    let a = n ? (n.nodeType === 3 ? n.parentNode : n) : null;
+    if (a && a.closest) a = a.closest('a[href]');
+    if (a) { a.target = '_blank'; a.rel = 'noopener'; }
+    return;
+  }
+  const text = name || url;
+  const html = '<a href="' + escAttr(url) + '" target="_blank" rel="noopener">' + escAttr(text) + '</a>';
+  if (!document.execCommand('insertHTML', false, html)) {
+    range.deleteContents();
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    const node = tmp.firstChild;
+    range.insertNode(node);
+    range.setStartAfter(node);
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+}
+
+// ====== 字体颜色轮盘（Word 式：先选文字再点颜色 / 选颜色后输入） ======
+const FONT_COLORS = [
+  '#c00000', '#ff0000', '#ffc000', '#ffff00', '#92d050', '#00b050', '#00b0f0', '#0070c0', '#002060', '#7030a0',
+  '#ff9999', '#ffcc99', '#ffe699', '#e2f0d9', '#ccffcc', '#d9f2ff', '#dbe5f1', '#e4d5f0', '#f4b183', '#b4c7e7',
+  '#ffffff', '#e0e0e0', '#a6a6a6', '#7f7f7f', '#595959', '#404040', '#262626', '#000000', '#667eea', '#764ba2'
+];
+function initColorPalette() {
+  const grid = document.getElementById('cpGrid');
+  if (!grid || grid.childElementCount) return;
+  FONT_COLORS.forEach(function(c) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cp-sw';
+    b.style.background = c;
+    b.title = c;
+    b.onclick = function(e) { e.preventDefault(); e.stopPropagation(); applyFontColor(c); };
+    grid.appendChild(b);
+  });
+}
+function toggleColorPalette(e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  initColorPalette();
+  document.getElementById('colorPalette').classList.toggle('open');
+}
+function closeColorPalette() {
+  const p = document.getElementById('colorPalette');
+  if (p) p.classList.remove('open');
+}
+document.addEventListener('click', function(e) {
+  const p = document.getElementById('colorPalette');
+  if (!p || !p.classList.contains('open')) return;
+  if (e.target.closest && (e.target.closest('#colorPalette') || e.target.closest('#fontColorBtn'))) return;
+  p.classList.remove('open');
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key !== 'Escape') return;
+  closeColorPalette();
+  closeLinkDialog();
+});
+function applyFontColor(color) {
+  if (!color) return;
+  closeColorPalette();
+  const range = restoreEditorSelection();
+  if (!range) return;
+  _curFontColor = color;
+  if (color) document.getElementById('fontColorBtn').style.setProperty('--cur-color', color);
+  const sel = window.getSelection();
+  try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
+  if (sel && sel.rangeCount && !sel.isCollapsed) {
+    document.execCommand('foreColor', false, color);
+    return;
+  }
+  try {
+    const r = (sel && sel.rangeCount) ? sel.getRangeAt(0) : range;
+    r.deleteContents();
+    const span = document.createElement('span');
+    span.style.color = color;
+    const zw = document.createTextNode('\u200B');
+    span.appendChild(zw);
+    r.insertNode(span);
+    const r2 = document.createRange();
+    r2.setStart(zw, 1);
+    r2.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(r2);
+    _lastEdRange = r2.cloneRange();
+  } catch (err) {
+    document.execCommand('foreColor', false, color);
+  }
+}
+function getEditorContent() { return document.getElementById('editorContent').innerHTML.replace(/\u200B/g, ''); }
+function setEditorContent(html) { document.getElementById('editorContent').innerHTML = html || '<br>'; bindAllResizeHandles(); }
+// 图片拉伸尺寸同步：resize 事件把实际尺寸写进 style，保存后文章页按此尺寸显示
+function bindResizeHandle(el) {
+  if (!el || el._resizeBound) return;
+  el._resizeBound = true;
+  el.addEventListener('resize', () => {
+    el.style.width = el.offsetWidth + 'px';
+    el.style.height = el.offsetHeight + 'px';
+  });
+}
+function bindAllResizeHandles() {
+  const ed = document.getElementById('editorContent');
+  if (ed) ed.querySelectorAll('.resize-handle').forEach(bindResizeHandle);
+}
+
+function loadOnlineStats() {
+  fetch('/api/online').then(r=>r.json()).then(d => {
+    document.getElementById('onlineStats').textContent = '🟢 ' + (d.online||0) + ' / ' + (d.total||0);
+  }).catch(() => {});
+}
+
+(async function init() {
+  // 先保存查询参数（/blog/{id} 这类路径由服务端注入 window.__BLOG_POST_ID__）
+  const _searchParams = new URLSearchParams(location.search);
+  const _initId = window.__BLOG_POST_ID__ || (_searchParams.get('id') ? parseInt(_searchParams.get('id')) : 0);
+  // 服务端输出给爬虫的静态正文：JS 能正常跑起来了就移除，避免正文重复显示
+  // 服务端注入的静态正文此时还没被解析，先注册 DOMContentLoaded 清理，渲染后再兜底
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', removeSeoBlocks);
+  else removeSeoBlocks();
+
+  // 页面加载时上报心跳（记录在线），每30秒持续上报
+  function heartbeat() {
+    if (TOKEN) {
+      fetch('/api/status', {method: 'POST', headers: {'X-Auth-Token': TOKEN}}).catch(() => {});
+    }
+  }
+  heartbeat();
+  setInterval(heartbeat, 30000);
+  // 加载在线统计
+  loadOnlineStats();
+  setInterval(loadOnlineStats, 30000);
+  // 每15秒刷新通知角标（实时显示新私信/关注通知）
+  if (TOKEN) {
+    setInterval(async () => {
+      try {
+        const data = await (await fetch('/api/blog/notifications', {headers: {'X-Auth-Token': TOKEN}})).json();
+        const dot = document.getElementById('blogNotifDot');
+        if (dot) dot.style.display = (data.totalUnread || data.unreadCount || 0) > 0 ? 'block' : 'none';
+      } catch(e) {}
+    }, 15000);
+  }
+
+  // 未登录时访问保护路径：不再跳转首页，改为弹出登录窗提示（继续加载公开内容）
+  // /blog 与 /blog/{id} 都是公开页面，若误判为保护路径会整页白屏
+  const _isPublicPath = location.pathname === '/' || location.pathname === '/blog'
+    || location.pathname.indexOf('/blog/') === 0 || location.pathname.indexOf('/user') === 0;
+  if (!TOKEN && !_isPublicPath) {
+    toast('请登录后再操作', 'error');
+    goLogin();
+  }
+  // 清除 URL 查询参数
+  if (location.search) {
+    history.replaceState(null, '', location.pathname);
+  }
+  if (_initId) { _currentPostId = _initId; }
+  updateAuth();
+  try {
+    await loadSidebar();
+    if (TOKEN) await loadNotifications();
+    if (_currentPostId) await showDetail(_currentPostId);
+    else await showBlogList();
+  } catch (e) {
+    // 单个接口出错不应让整页白屏
+    console.error('blog init failed', e);
+  } finally {
+    // 侧栏/列表/详情等组件渲染完成 → 通知过渡页退场
+    if (window.__setPageReady) window.__setPageReady();
+  }
+})();
+
+// ====== List ======
+async function showBlogList(keepState) {
+  const detail = document.getElementById('blogDetailView');
+  if (detail.style.display !== 'none') resetArticleMeta();
+  detail.style.display = 'none';
+  document.getElementById('blogEditorView').style.display = 'none';
+  document.getElementById('blogListView').style.display = 'block';
+  document.getElementById('authorMiniCard').style.display = 'none';
+  document.getElementById('authorFloatBtn').style.display = 'none';
+  document.getElementById('authorFloatPanel').style.display = 'none';
+  document.getElementById('readProgress').style.display = 'none';
+  document.getElementById('blogPostList').innerHTML = skeletonHtml(3);
+  if (!keepState) _page = 1;
+  if (location.pathname === '/blog' && location.search) {
+    history.pushState({page: 'blog'}, '', '/blog');
+  }
+  await loadPosts();
+  if (keepState) requestAnimationFrame(() => window.scrollTo(0, _listScrollY || 0));
+}
+
+function skeletonHtml(n) {
+  let h = '';
+  for (let i = 0; i < n; i++) {
+    h += '<div class="skeleton-card"><div class="sk-line title"></div><div class="sk-line meta"></div><div class="sk-line text"></div><div class="sk-line text short"></div></div>';
+  }
+  return h;
+}
+
+function emptyListHtml() {
+  return '<div class="list-state">📭 暂时还没有文章' +
+    (TOKEN ? '<br><button class="retry" onclick="showEditor()">✍️ 写第一篇</button>' : '') + '</div>';
+}
+
+// 服务端为爬虫渲染的静态区块（正文 / 文章列表）：脚本执行时它们还没被解析出来，
+// 所以既要在 DOMContentLoaded 时清理，也要在客户端渲染完成后再兜底清一次
+function removeSeoBlocks() {
+  var a = document.getElementById('seoArticle');
+  if (a && a.parentNode) a.parentNode.removeChild(a);
+  var l = document.getElementById('seoPostList');
+  if (l && l.parentNode) l.parentNode.removeChild(l);
+}
+
+async function loadPosts() {
+  const seq = ++_postsSeq;
+  // 服务端为爬虫渲染的静态文章列表，前端接管后移除，避免重复展示
+  removeSeoBlocks();
+  const el = document.getElementById('blogPostList');
+  if (_postsHasData) el.setAttribute('aria-busy', '1');
+  try {
+    // 搜索默认按编辑时间排序；其余列表跟随归档口径（发布时间/编辑时间）
+    const order = _filter === 'search' ? 'edited' : _archiveMode;
+    let url = '/api/blog/posts?page=' + _page + '&pageSize=10&sort=' + order;
+    if (_filter === 'search' && _keyword) url = '/api/blog/search?keyword=' + encodeURIComponent(_keyword) + '&page=' + _page + '&sort=' + order;
+    else if (_category) url = '/api/blog/search?category=' + encodeURIComponent(_category) + '&page=' + _page + '&sort=' + order;
+    else if (_tag) url = '/api/blog/search?tag=' + encodeURIComponent(_tag) + '&page=' + _page + '&sort=' + order;
+    else if (_month) url = '/api/blog/search?month=' + encodeURIComponent(_month) + '&page=' + _page + '&sort=' + order + (_archiveMode === 'edited' ? '&by=edited' : '');
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    if (seq !== _postsSeq) return; // 已有更新的请求，丢弃旧响应
+    if (data.error) throw new Error(data.error);
+    const posts = data.posts || [];
+    const total = data.total || 0;
+    _postsHasData = true;
+    el.removeAttribute('aria-busy');
+    if (!posts.length) {
+      el.innerHTML = emptyListHtml();
+      document.getElementById('blogPagination').innerHTML = '';
+      return;
+    }
+    el.innerHTML = posts.map(renderArticleCard).join('');
+    renderPagination(total, 10);
+  } catch (e) {
+    if (seq !== _postsSeq) return;
+    console.error(e);
+    el.removeAttribute('aria-busy');
+    el.innerHTML = '<div class="list-state">😵 文章加载失败<br>请检查网络后重试<br><button class="retry" onclick="loadPosts()">重新加载</button></div>';
+    document.getElementById('blogPagination').innerHTML = '';
+    toast('文章加载失败', 'error');
+  }
+}
+
+function renderArticleCard(p) {
+  const kw = _filter === 'search' ? _keyword : '';
+  const thumb = p.thumbnail ? '<img class="card-thumb" loading="lazy" alt="" src="' + esc(p.thumbnail) + '" onerror="this.remove()">' : '';
+  const stamp = '<img class="stamp" src="/blog/stamp.png" alt="">';
+  const edited = p.updatedAt && p.createdAt && p.updatedAt !== p.createdAt;
+  return '<div class="article-card' + (thumb ? ' has-thumb' : '') + '" onclick="showDetail(' + p.id + ')">' +
+    thumb +
+    '<div class="article-body">' + stamp +
+    '<div class="article-meta">📅 ' + esc(p.createdAt || '') +
+    (edited ? '<span class="sep">|</span> 🕒 ' + esc(p.updatedAt) : '') +
+    '<span class="sep">|</span> ✏️ ' + esc(p.authorNickname || p.author) +
+    '<span class="sep">|</span> 👁️ ' + (p.views || 0) + '</div>' +
+    '<div class="article-title">' + highlightKw(p.title, kw) + '</div>' +
+    '<div class="article-summary">' + highlightKw(p.summary || '', kw) + '</div>' +
+    '<div class="article-footer"><span class="read-more">👇 继续阅读</span><span class="article-stats">❤️ ' + (p.likes || 0) + '</span></div>' +
+    '</div></div><div class="article-sep"></div>';
+}
+
+function pageWindow(cur, total) {
+  const out = [];
+  if (total <= 7) { for (let i = 1; i <= total; i++) out.push(i); return out; }
+  out.push(1);
+  const start = Math.max(2, cur - 2), end = Math.min(total - 1, cur + 2);
+  if (start > 2) out.push('...');
+  for (let i = start; i <= end; i++) out.push(i);
+  if (end < total - 1) out.push('...');
+  out.push(total);
+  return out;
+}
+
+function renderPagination(total, size) {
+  const totalPages = Math.max(1, Math.ceil(total / size) || 1);
+  const el = document.getElementById('blogPagination');
+  el.dataset.total = total;
+  el.dataset.size = size;
+  if (totalPages <= 1) { el.innerHTML = '<span class="page-info">共 ' + total + ' 篇</span>'; return; }
+  let h = '<button class="page-btn" onclick="goPage(1)"' + (_page <= 1 ? ' disabled' : '') + '>首页</button>';
+  h += '<button class="page-btn" onclick="goPage(' + (_page - 1) + ')"' + (_page <= 1 ? ' disabled' : '') + '>◀ 上一页</button>';
+  pageWindow(_page, totalPages).forEach(n => {
+    if (n === '...') { h += '<span class="page-ellipsis">…</span>'; return; }
+    h += '<button class="page-btn' + (n === _page ? ' active' : '') + '" onclick="goPage(' + n + ')" aria-label="第 ' + n + ' 页">' + n + '</button>';
+  });
+  h += '<button class="page-btn" onclick="goPage(' + (_page + 1) + ')"' + (_page >= totalPages ? ' disabled' : '') + '>下一页 ▶</button>';
+  h += '<button class="page-btn" onclick="goPage(' + totalPages + ')"' + (_page >= totalPages ? ' disabled' : '') + '>尾页</button>';
+  el.innerHTML = h + '<span class="page-info">第 ' + _page + ' / ' + totalPages + ' 页</span>';
+}
+
+function goPage(p) {
+  const el = document.getElementById('blogPagination');
+  const totalPages = Math.max(1, Math.ceil((parseInt(el.dataset.total) || 1) / (parseInt(el.dataset.size) || 10)));
+  p = Math.max(1, Math.min(totalPages, p | 0));
+  if (p === _page) return;
+  _page = p;
+  loadPosts();
+  const list = document.getElementById('blogListView');
+  if (list) list.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+// ====== Detail ======
+async function showDetail(id) {
+  const listView = document.getElementById('blogListView');
+  if (listView.style.display !== 'none') _listScrollY = window.scrollY;
+  _currentPostId = id;
+  listView.style.display = 'none';
+  document.getElementById('blogEditorView').style.display = 'none';
+  document.getElementById('blogDetailView').style.display = 'block';
+  document.getElementById('blogDetailContent').innerHTML = '<div class="list-state">⏳ 加载中...</div>';
+  removeSeoBlocks();
+  document.getElementById('blogCommentList').innerHTML = '';
+  document.getElementById('commentCount').textContent = '';
+  document.getElementById('commentLoadMore').style.display = 'none';
+  document.getElementById('readProgress').style.display = 'block';
+  window.scrollTo(0, 0);
+  history.pushState({page: 'blog', id}, '', '/blog?id=' + id);
+  try {
+    const r = await fetch('/api/blog/post?id=' + id);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    if (data.error) throw new Error(data.error);
+    const p = data.post || data;
+    _currentPostAuthor = p.author || '';
+    _currentPostData = p;
+    const user = updateAuth();
+    _editingId = p.id;
+    loadAuthorCard(p.author);
+    updateArticleMeta(p);
+    const el = document.getElementById('blogDetailContent');
+    const isEdited = p.updatedAt && p.createdAt && p.updatedAt !== p.createdAt;
+    const tagHtml = (p.tags && p.tags.length)
+      ? '<span style="color:#333">|</span>🏷️ ' + p.tags.map(t => '<a style="color:#667eea" onclick="filterTag(' + jsq(t) + ')">#' + esc(t) + '</a>').join(' ')
+      : '';
+    const raw = p.content || '';
+    const contentHtml = sanitizeHtml(/<[a-z][^>]*>/i.test(raw) ? raw : raw.replace(/\n/g, '<br>'));
+    const adj = [];
+    if (p.prev && p.prev.id) adj.push('<a onclick="showDetail(' + p.prev.id + ')"><b>← 上一篇</b>' + esc(p.prev.title) + '</a>');
+    if (p.next && p.next.id) adj.push('<a class="next" onclick="showDetail(' + p.next.id + ')"><b>下一篇 →</b>' + esc(p.next.title) + '</a>');
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <div style="flex:1;min-width:0">
+          <h1>${esc(p.title)}</h1>
+          <div class="detail-meta">
+            📅 发布于 ${esc(p.createdAt || '')}
+            ${isEdited ? '<span style="color:#333">|</span> 🕒 最后编辑于 ' + esc(p.updatedAt) : ''}
+            <span style="color:#333">|</span>
+            ✏️ ${esc(p.authorNickname || p.author)}
+            ${p.category ? '<span style="color:#333">|</span>📂 ' + esc(p.category) : ''}
+            ${tagHtml}
+          </div>
+        </div>
+        ${user && (hasRole(user.role,'admin') || hasRole(user.role,'blogadmin') || user.username === p.author) ? '<div style="display:flex;gap:6px;flex-shrink:0"><button class="blog-btn blog-btn-primary blog-btn-sm" onclick="editPost()">✏️ 编辑</button><button class="blog-btn blog-btn-sm" style="background:#f44336;color:#fff" onclick="deletePost()">🗑️ 删除</button></div>' : ''}
+      </div>
+      <div id="blogTocMount"></div>
+      <div class="content" id="blogPostContent">${contentHtml}</div>
+      <div style="position:relative;text-align:right;margin-top:16px;pointer-events:none;user-select:none">
+        <img src="/blog/stamp.png" style="width:clamp(72px,12vw,120px);height:auto;display:inline-block;opacity:.8">
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:16px;margin-top:24px;padding-top:16px;border-top:1px solid var(--border)">
+        <span style="font-size:14px;color:var(--text-secondary);margin-left:auto">👁️ ${p.views||0}</span>
+        <a style="cursor:pointer;font-size:14px;color:var(--text-secondary);transition:all .2s" onclick="togglePostLike(${p.id})" id="postLikeBtn">${(p.likedBy||[]).indexOf(getUsername()) >= 0 ? '❤️' : '🤍'} <span id="postLikeCount">${p.likes||0}</span></a>
+        <a style="cursor:pointer;font-size:14px;color:var(--text-secondary);transition:all .2s" onclick="event.stopPropagation();sharePost(${p.id},${jsq(p.title)})" title="分享">🔗 分享</a>
+      </div>
+      ${adj.length ? '<div class="adj-nav">' + adj.join('') + '</div>' : ''}
+    `;
+    buildArticleExtras(document.getElementById('blogPostContent'));
+    updateReadProgress();
+    if (typeof p.commentCount === 'number') document.getElementById('commentCount').textContent = '(' + p.commentCount + ')';
+    _comments = []; _commentPage = 1;
+    loadComments(id, 1);
+  } catch (e) {
+    console.error(e);
+    document.getElementById('blogDetailContent').innerHTML = '<div class="list-state">😵 文章加载失败<br>请检查网络后重试<br><button class="retry" onclick="showDetail(' + id + ')">重新加载</button></div>';
+    toast('文章加载失败', 'error');
+  }
+}
+
+function buildArticleExtras(container) {
+  if (!container) return;
+  // 正文里的链接一律在新标签页打开，避免读者被带离博客
+  Array.prototype.slice.call(container.querySelectorAll('a')).forEach(function(a) {
+    if (!a.getAttribute('onclick') && a.getAttribute('href')) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    }
+  });
+  // 目录
+  const heads = Array.prototype.slice.call(container.querySelectorAll('h2, h3'));
+  const items = [];
+  heads.forEach(function(h, i) {
+    const txt = (h.textContent || '').trim();
+    if (!txt) return;
+    const secId = 'sec-' + i;
+    h.id = secId;
+    items.push({id: secId, text: txt, lvl: h.tagName === 'H3' ? 3 : 2});
+  });
+  const mount = document.getElementById('blogTocMount');
+  if (mount) {
+    mount.innerHTML = items.length > 1
+      ? '<details class="toc-box"><summary>📑 目录（' + items.length + '）</summary><ol>' +
+        items.map(function(x) {
+          return '<li class="lvl' + x.lvl + '"><a onclick="scrollToSection(' + jsq(x.id) + ')">' + esc(x.text) + '</a></li>';
+        }).join('') + '</ol></details>'
+      : '';
+  }
+  // 代码块 + 复制按钮
+  Array.prototype.slice.call(container.querySelectorAll('pre')).forEach(function(pre) {
+    if (pre.parentElement && pre.parentElement.classList.contains('code-block')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'code-block';
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'code-copy';
+    btn.textContent = '复制';
+    btn.onclick = function() {
+      copyText(pre.innerText || pre.textContent || '')
+        .then(function() { toast('✅ 代码已复制', 'success'); })
+        .catch(function() { toast('复制失败，请手动选择', 'error'); });
+    };
+    wrap.appendChild(btn);
+  });
+  // 图片灯箱
+  Array.prototype.slice.call(container.querySelectorAll('img')).forEach(function(img) {
+    img.loading = 'lazy';
+    img.classList.add('zoomable');
+    img.addEventListener('click', function() { openLightbox(img.src); });
+  });
+}
+
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+function openLightbox(src) {
+  if (!src) return;
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox(e) {
+  if (e && e.target && e.target.id === 'lightboxImg') return;
+  const lb = document.getElementById('lightbox');
+  if (!lb) return;
+  lb.classList.remove('open');
+  document.getElementById('lightboxImg').src = '';
+  document.body.style.overflow = '';
+}
+function updateReadProgress() {
+  const bar = document.getElementById('readProgress');
+  if (!bar) return;
+  const visible = document.getElementById('blogDetailView').style.display !== 'none';
+  if (!visible) { bar.style.display = 'none'; return; }
+  bar.style.display = 'block';
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = max > 0 ? Math.max(0, Math.min(100, (window.scrollY / max) * 100)) : 0;
+  bar.style.width = pct + '%';
+}
+window.addEventListener('scroll', updateReadProgress, {passive: true});
+window.addEventListener('resize', updateReadProgress);
+
+function avatarUrl(a) {
+  a = String(a || '');
+  if (!a) return '';
+  return a.charAt(0) === '/' || /^https?:\/\//i.test(a) ? a : '/' + a;
+}
+
+async function loadComments(postId, page) {
+  page = page || 1;
+  const el = document.getElementById('blogCommentList');
+  if (page === 1) el.innerHTML = '<div class="list-state" style="padding:20px">⏳ 评论加载中...</div>';
+  try {
+    const r = await fetch('/api/blog/comments?postId=' + postId + '&page=' + page + '&pageSize=20');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    if (data.error) throw new Error(data.error);
+    const list = data.comments || [];
+    if (page === 1) _comments = [];
+    const seen = {};
+    _comments.forEach(c => { seen[c.id] = true; });
+    list.forEach(c => { if (!seen[c.id]) { _comments.push(c); seen[c.id] = true; } });
+    _commentPage = data.page || page;
+    _commentTotal = data.total || 0;
+    _commentHasMore = !!data.hasMore;
+    const cnt = document.getElementById('commentCount');
+    if (cnt) cnt.textContent = '(' + (typeof data.totalAll === 'number' ? data.totalAll : _comments.length) + ')';
+    renderComments();
+  } catch (e) {
+    console.error(e);
+    if (page === 1) el.innerHTML = '<div class="list-state">😵 评论加载失败<br><button class="retry" onclick="loadComments(' + _currentPostId + ',1)">重试</button></div>';
+    else toast('评论加载失败', 'error');
+  }
+}
+
+function loadMoreComments() { loadComments(_currentPostId, _commentPage + 1); }
+
+function renderComments() {
+  const el = document.getElementById('blogCommentList');
+  const username = getUsername();
+  const stored = getUserStorage();
+  const isManager = hasRole(stored.role, 'admin') || hasRole(stored.role, 'blogadmin');
+  const postOwner = _currentPostAuthor || '';
+  const tops = _comments.filter(c => !c.parentId);
+  const children = {};
+  _comments.forEach(c => {
+    if (c.parentId) (children[c.parentId] = children[c.parentId] || []).push(c);
+  });
+  if (!tops.length) {
+    el.innerHTML = '<div class="list-state" style="padding:24px 0">暂无评论，来说点什么吧</div>';
+  } else {
+    el.innerHTML = tops.map(function(t) {
+      let h = renderCommentItem(t, username, isManager, postOwner);
+      // 展开全部后代回复（楼中楼可能多层）
+      const stack = (children[t.id] || []).slice();
+      const seen = {};
+      const kids = [];
+      while (stack.length) {
+        const k = stack.shift();
+        if (!k || seen[k.id]) continue;
+        seen[k.id] = true;
+        kids.push(k);
+        (children[k.id] || []).forEach(function(x) { stack.push(x); });
+      }
+      if (kids.length) {
+        h += '<div class="comment-children">' + kids.map(k => renderCommentItem(k, username, isManager, postOwner)).join('') + '</div>';
+      }
+      return h;
+    }).join('');
+  }
+  const more = document.getElementById('commentLoadMore');
+  if (more) {
+    more.style.display = _commentHasMore ? 'block' : 'none';
+    more.textContent = '加载更多评论（' + _commentTotal + ' 条）';
+  }
+}
+
+function renderCommentItem(c, username, isManager, postOwner) {
+  const author = c.author || '';
+  const isMine = !!username && username === author;
+  const canDelete = isMine || (!!username && username === postOwner) || isManager;
+  const avatar = c.authorAvatar
+    ? '<img src="' + esc(avatarUrl(c.authorAvatar)) + '" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid var(--border);display:block">'
+    : '<span style="display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--bg-input);align-items:center;justify-content:center;font-size:14px;color:var(--text-muted);flex-shrink:0">👤</span>';
+  const userHref = jsq('/user?username=' + encodeURIComponent(author));
+  const replyTo = c.replyToNickname ? '<span class="reply-to">@' + esc(c.replyToNickname) + '</span> ' : '';
+  const liked = Array.isArray(c.likedBy) && c.likedBy.indexOf(username) >= 0;
+  const del = canDelete
+    ? '<span class="delete-btn" onclick="deleteComment(' + c.id + ',' + _currentPostId + ')" style="margin-left:8px;font-size:11px;color:#f44336;cursor:pointer">🗑️ 删除</span>'
+    : '';
+  return '<div class="comment-item" data-cid="' + c.id + '" style="padding:10px 0">' +
+    '<div style="display:flex;gap:10px">' +
+      '<a style="cursor:pointer;flex-shrink:0" onclick="event.stopPropagation();location.href=' + userHref + '">' + avatar + '</a>' +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;flex-wrap:wrap">' +
+          '<span class="author"><a style="cursor:pointer;color:var(--accent);font-weight:600;font-size:13px" onclick="event.stopPropagation();location.href=' + userHref + '">' + esc(c.authorNickname || author) + '</a></span>' +
+          '<span class="time" style="font-size:11px;color:var(--text-muted)">' + esc(c.createdAt || '') + '</span>' +
+        '</div>' +
+        '<div class="text" style="font-size:13px;color:var(--text-primary);line-height:1.5">' + replyTo + esc(c.content) + '</div>' +
+        '<div style="margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+          '<span class="like-btn" style="font-size:12px;color:var(--text-secondary);cursor:pointer;display:inline-flex;align-items:center;gap:3px" onclick="toggleCommentLike(' + c.id + ',' + _currentPostId + ')">' + (liked ? '❤️' : '🤍') + ' <span class="like-count">' + (c.likes || 0) + '</span></span>' +
+          (username ? '<span class="reply-btn" onclick="startReply(' + c.id + ',' + jsq(c.authorNickname || author) + ')">回复</span>' : '') +
+          del +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function startReply(id, nick) {
+  if (!TOKEN) { toast('请先登录后再回复', 'error'); return; }
+  _replyTo = id;
+  document.getElementById('replyChipName').textContent = '@' + nick;
+  document.getElementById('replyChip').classList.add('show');
+  const input = document.getElementById('blogCommentInput');
+  input.focus();
+  input.scrollIntoView({behavior: 'smooth', block: 'center'});
+}
+function cancelReply() {
+  _replyTo = null;
+  const chip = document.getElementById('replyChip');
+  if (chip) chip.classList.remove('show');
+}
+
+async function submitComment() {
+  if (!TOKEN) { toast('请先登录后再评论', 'error'); return; }
+  const input = document.getElementById('blogCommentInput');
+  const content = input.value.trim();
+  if (!content) return;
+  const btn = document.querySelector('#blogCommentForm .blog-btn-primary');
+  if (btn) { btn.disabled = true; btn.textContent = '发送中...'; }
+  try {
+    const r = await fetch('/api/blog/comments', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Auth-Token': TOKEN}, body: JSON.stringify({postId: _currentPostId, content, parentId: _replyTo || 0})});
+    const d = await r.json();
+    if (d.ok) {
+      input.value = '';
+      cancelReply();
+      toast('✅ 评论已发布', 'success');
+      _comments = []; _commentPage = 1;
+      loadComments(_currentPostId, 1);
+    } else toast(d.error === 'unauthorized' ? '请重新登录' : (d.error || '评论失败'), 'error');
+  } catch(e) { toast('评论失败', 'error'); }
+  finally { if (btn) { btn.disabled = false; btn.textContent = '发表评论'; } }
+}
+
+async function toggleCommentLike(cid, pid) {
+  if (!TOKEN) { toast('请先登录', 'error'); return; }
+  const node = document.querySelector('.comment-item[data-cid="' + cid + '"]');
+  const btn = node ? node.querySelector('.like-btn') : null;
+  if (btn) btn.style.pointerEvents = 'none';
+  try {
+    const r = await fetch('/api/blog/like', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Auth-Token': TOKEN}, body: JSON.stringify({type: 'comment', commentId: cid, postId: pid})});
+    const d = await r.json();
+    if (d.ok) {
+      const c = _comments.find(function(x) { return x.id === cid; });
+      if (c) { c.likes = d.likes; c.likedBy = d.likedBy || []; }
+      if (btn) {
+        const liked = (d.likedBy || []).indexOf(getUsername()) >= 0;
+        btn.innerHTML = (liked ? '❤️' : '🤍') + ' <span class="like-count">' + (d.likes || 0) + '</span>';
+      }
+    } else toast(d.error === 'unauthorized' ? '请重新登录' : '操作失败', 'error');
+  } catch(e) { toast('操作失败', 'error'); }
+  finally { if (btn) btn.style.pointerEvents = ''; }
+}
+
+async function deleteComment(commentId, postId) {
+  if (!TOKEN) { toast('请先登录', 'error'); return; }
+  if (!confirm('确定删除这条评论吗？其下的回复也会一起删除。')) return;
+  try {
+    const r = await fetch('/api/blog/comments?id=' + commentId, {method: 'DELETE', headers: {'X-Auth-Token': TOKEN}});
+    const d = await r.json();
+    if (d.ok) {
+      toast('✅ 已删除评论', 'success');
+      _comments = []; _commentPage = 1;
+      loadComments(postId, 1);
+    } else toast(d.error || '删除失败', 'error');
+  } catch(e) { toast('删除失败', 'error'); }
+}
+
+function getUsername() {
+  return String(getUserStorage().username || '');
+}
+
+async function togglePostLike(postId) {
+  if (!TOKEN) { toast('请先登录后再点赞', 'error'); return; }
+  const btn = document.getElementById('postLikeBtn');
+  if (btn && btn.dataset.busy === '1') return;
+  if (btn) btn.dataset.busy = '1';
+  try {
+    const r = await fetch('/api/blog/like', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Auth-Token': TOKEN}, body: JSON.stringify({postId})});
+    const d = await r.json();
+    if (d.ok) {
+      // 就地更新点赞按钮状态与数字，不重新加载整篇文章
+      const liked = (d.likedBy || []).includes(getUsername());
+      if (btn) {
+        btn.firstChild.nodeValue = liked ? '❤️ ' : '🤍 ';
+        btn.style.transform = 'scale(1.25)';
+        setTimeout(() => { btn.style.transform = ''; }, 180);
+      }
+      const cnt = document.getElementById('postLikeCount');
+      if (cnt && typeof d.likes === 'number') cnt.textContent = d.likes;
+      if (_currentPostData) {
+        _currentPostData.likes = d.likes;
+        _currentPostData.likedBy = d.likedBy;
+      }
+    } else toast('操作失败', 'error');
+  } catch(e) { toast('操作失败', 'error'); }
+  finally { if (btn) btn.dataset.busy = ''; }
+}
+
+function sharePost(id, title) {
+  const url = window.location.origin + '/blog?id=' + id;
+  // 优先使用原生分享（仅 HTTPS 环境有效）
+  if (navigator.share && window.isSecureContext) {
+    navigator.share({ title: title, url: url }).catch(() => copyUrl(url));
+  } else {
+    copyUrl(url);
+  }
+}
+function copyUrl(url) {
+  copyText(url)
+    .then(() => toast('✅ 链接已复制到剪贴板', 'success'))
+    .catch(() => toast('📋 请手动复制链接', 'info'));
+}
+
+async function loadAuthorCard(author) {
+  const cardEl = document.getElementById('authorMiniCard');
+  const floatEl = document.getElementById('authorFloatPanel');
+  const btnEl = document.getElementById('authorFloatBtn');
+  if (!author) { cardEl.style.display = 'none'; btnEl.style.display = 'none'; return; }
+  try {
+    const profile = await (await fetch('/api/profile?username=' + encodeURIComponent(author))).json();
+    const stats = await (await fetch('/api/blog/user-stats?username=' + encodeURIComponent(author))).json();
+    const avatarHtml = profile.avatar
+      ? '<img class="avatar" src="' + esc(avatarUrl(profile.avatar)) + '" alt="">'
+      : '<div class="avatar-placeholder">👤</div>';
+    const nick = profile.nickname || profile.username || author;
+    const stored = getUserStorage();
+    const myName = stored.username || '';
+    const isMe = myName === author;
+    // 检查是否已关注
+    let isFollowing = false;
+    try {
+      const flw = await (await fetch('/api/blog/following?username=' + encodeURIComponent(myName))).json();
+      const list = flw.list || [];
+      isFollowing = list.some(u => u.username === author);
+    } catch(e) {}
+    const userHref = jsq('/user?username=' + encodeURIComponent(author));
+    const followBtn = isMe ? '' : (isFollowing
+      ? '<button class="blog-btn blog-btn-sm" style="position:absolute;top:8px;left:8px;font-size:11px;padding:2px 8px" onclick="event.stopPropagation();doUnfollow(' + jsq(author) + ')">已关注</button>'
+      : '<button class="blog-btn blog-btn-primary blog-btn-sm" style="position:absolute;top:8px;left:8px;font-size:11px;padding:2px 8px" onclick="event.stopPropagation();doFollow(' + jsq(author) + ')">+ 关注</button>');
+    const msgBtn = isMe ? '' : '<button class="blog-btn blog-btn-sm" style="position:absolute;top:8px;right:8px;font-size:11px;padding:2px 8px" onclick="event.stopPropagation();location.href=' + jsq('/messages?with=' + encodeURIComponent(author)) + '">✉️ 私信</button>';
+    // 收藏夹入口（作者开启「在博客个人资料显示」后才出现）
+    const favHref = profile.favShareUrl ? (location.origin + profile.favShareUrl) : '';
+    const favLink = favHref
+      ? '<a class="detail-link" style="margin-top:6px" onclick="event.stopPropagation();window.open(' + jsq(favHref) + ',\'_blank\',\'noopener\')">⭐ 图床收藏夹</a>'
+      : '';
+    const html = '<div class="author-mini-card" style="position:relative">' + followBtn + msgBtn + avatarHtml + '<div class="nick">' + esc(nick) + '</div><div class="uname">@' + esc(author) + '</div><div class="sig">' + esc(profile.signature || '这个人很懒，什么都没写') + '</div><div class="stats"><div class="s-item"><div class="s-num">' + (stats.postCount||0) + '</div>📝 文章总数</div><div class="s-item"><div class="s-num">' + (stats.totalViews||0) + '</div>👁️ 总阅读量</div><div class="s-item"><div class="s-num">' + (stats.totalLikes||0) + '</div>❤️ 总点赞数</div><div class="s-item"><div class="s-num">' + (stats.totalComments||0) + '</div>💬 总评论数</div></div><a class="detail-link" onclick="location.href=' + userHref + '">→ 详细资料</a>' + favLink + '</div>';
+    cardEl.innerHTML = html;
+    cardEl.style.display = 'block';
+    floatEl.innerHTML = html;
+    // 手机端显示悬浮按钮
+    if (window.innerWidth <= 768) btnEl.style.display = 'flex';
+    else btnEl.style.display = 'none';
+  } catch(e) { cardEl.style.display = 'none'; btnEl.style.display = 'none'; }
+}
+
+// 手机端悬浮球：点击切换资料卡面板显示/隐藏
+function toggleAuthorFloat() {
+  const panel = document.getElementById('authorFloatPanel');
+  if (!panel) return;
+  if (panel.style.display === 'block') {
+    panel.style.display = 'none';
+  } else {
+    panel.style.display = 'block';
+  }
+}
+// 点击面板外部关闭
+document.addEventListener('click', function(e) {
+  const panel = document.getElementById('authorFloatPanel');
+  const btn = document.getElementById('authorFloatBtn');
+  if (panel && panel.style.display === 'block') {
+    if (!panel.contains(e.target) && !(btn && btn.contains(e.target))) {
+      panel.style.display = 'none';
+    }
+  }
+});
+
+async function doFollow(target) {
+  try {
+    const r = await fetch('/api/blog/follow', {method:'POST', headers:{'Content-Type':'application/json','X-Auth-Token': getToken()}, body:JSON.stringify({username:target})});
+    const d = await r.json();
+    if (d.ok) { toast('✅ 已关注', 'success'); loadAuthorCard(target); }
+    else toast('操作失败', 'error');
+  } catch(e) { toast('操作失败', 'error'); }
+}
+
+async function doUnfollow(target) {
+  try {
+    const r = await fetch('/api/blog/unfollow', {method:'POST', headers:{'Content-Type':'application/json','X-Auth-Token': getToken()}, body:JSON.stringify({username:target})});
+    const d = await r.json();
+    if (d.ok) { toast('已取消关注', 'info'); loadAuthorCard(target); }
+    else toast('操作失败', 'error');
+  } catch(e) { toast('操作失败', 'error'); }
+}
+
+function getToken() {
+  const t = localStorage.getItem('xingyue_token');
+  if (t) return t;
+  try { return JSON.parse(localStorage.getItem('xingyue_user') || '{}').token || ''; } catch(e) { return ''; }
+}
+
+// ====== Editor ======
+let _selectedTags = [];
+
+function draftKey() { return 'blog_draft_' + (_editingId ? 'p' + _editingId : 'new'); }
+function collectDraft() {
+  return {
+    title: document.getElementById('editTitle').value,
+    summary: document.getElementById('editSummary').value,
+    category: document.getElementById('editCategory').value,
+    tags: _selectedTags.slice(),
+    content: getEditorContent(),
+    ts: Date.now()
+  };
+}
+function saveDraftNow() {
+  try {
+    localStorage.setItem(draftKey(), JSON.stringify(collectDraft()));
+    const tip = document.getElementById('draftTip');
+    if (tip) tip.textContent = '草稿已自动保存 ' + new Date().toLocaleTimeString().slice(0, 5);
+  } catch(e) {}
+}
+function markDirty() {
+  _editorDirty = true;
+  updateWordCount();
+  const tip = document.getElementById('draftTip');
+  if (tip) tip.textContent = '草稿保存中…';
+  clearTimeout(_draftTimer);
+  _draftTimer = setTimeout(saveDraftNow, 800);
+}
+function clearDraft() {
+  try { localStorage.removeItem(draftKey()); } catch(e) {}
+  _editorDirty = false;
+  const tip = document.getElementById('draftTip');
+  if (tip) tip.textContent = '';
+}
+function updateWordCount() {
+  const ed = document.getElementById('editorContent');
+  const el = document.getElementById('editorWordCount');
+  if (!ed || !el) return;
+  const text = String(ed.innerText || '').replace(/\u200B/g, '');
+  const n = text.replace(/\s/g, '').length;
+  el.textContent = n + ' 字';
+}
+function maybeRestoreDraft() {
+  let raw = null;
+  try { raw = localStorage.getItem(draftKey()); } catch(e) {}
+  if (!raw) return;
+  let d = null;
+  try { d = JSON.parse(raw); } catch(e) { return; }
+  if (!d || (!d.title && !d.content)) return;
+  const when = d.ts ? new Date(d.ts).toLocaleString() : '';
+  if (!confirm('发现未发布的草稿（' + when + '），是否恢复？')) return;
+  document.getElementById('editTitle').value = d.title || '';
+  document.getElementById('editSummary').value = d.summary || '';
+  if (d.category) {
+    const sel = document.getElementById('editCategory');
+    if (!Array.prototype.some.call(sel.options, o => o.value === d.category)) {
+      sel.insertAdjacentHTML('beforeend', '<option value="' + esc(d.category) + '">' + esc(d.category) + '</option>');
+    }
+    sel.value = d.category;
+  }
+  if (Array.isArray(d.tags)) {
+    _selectedTags = d.tags.slice();
+    const all = (window._allTags || []).slice();
+    _selectedTags.forEach(t => { if (all.indexOf(t) < 0) all.push(t); });
+    window._allTags = all;
+    renderTagSelector(all);
+  }
+  setEditorContent(d.content || '');
+  _editorDirty = true;
+  updateWordCount();
+  const tip = document.getElementById('draftTip');
+  if (tip) tip.textContent = '已恢复未发布草稿';
+}
+
+async function showEditor() {
+  _editingId = 0;
+  _selectedTags = [];
+  _editorDirty = false;
+  document.getElementById('blogDetailView').style.display = 'none';
+  document.getElementById('blogListView').style.display = 'none';
+  document.getElementById('blogEditorView').style.display = 'block';
+  document.getElementById('readProgress').style.display = 'none';
+  resetArticleMeta();
+  window.scrollTo(0, 0);
+  ['editTitle','editSummary'].forEach(id => document.getElementById(id).value = '');
+  setEditorContent('');
+  updateWordCount();
+  const tip = document.getElementById('draftTip');
+  if (tip) tip.textContent = '';
+  await loadEditorOptions();
+  maybeRestoreDraft();
+}
+
+async function loadEditorOptions() {
+  // Load categories
+  try {
+    const cats = await (await fetch('/api/blog/manage-categories')).json();
+    const catSel = document.getElementById('editCategory');
+    const list = cats.categories || cats || [];
+    catSel.innerHTML = '<option value="">选择分类...</option>' + list.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
+  } catch(e) {}
+  // Load tags
+  try {
+    const tags = await (await fetch('/api/blog/manage-tags')).json();
+    const list = tags.tags || tags || [];
+    renderTagSelector(list);
+  } catch(e) {}
+}
+
+function renderTagSelector(allTags) {
+  const container = document.getElementById('editTagsContainer');
+  const all = allTags || window._allTags || [];
+  window._allTags = all;
+  container.innerHTML = all.map(t => '<span class="tag" style="cursor:pointer;padding:4px 12px;border-radius:20px;font-size:12px;' + (_selectedTags.indexOf(t) >= 0 ? 'background:rgba(102,126,234,.35);color:#667eea;border:1px solid rgba(102,126,234,.5)' : 'background:rgba(102,126,234,.15);color:#8888aa;border:1px solid rgba(102,126,234,.2)') + '" onclick="toggleTag(' + jsq(t) + ')">' + esc(t) + '</span>').join('');
+}
+
+function toggleTag(tag) {
+  const idx = _selectedTags.indexOf(tag);
+  if (idx >= 0) _selectedTags.splice(idx, 1);
+  else _selectedTags.push(tag);
+  renderTagSelector();
+  markDirty();
+}
+
+async function editPost() {
+  document.getElementById('blogDetailView').style.display = 'none';
+  document.getElementById('blogListView').style.display = 'none';
+  document.getElementById('blogEditorView').style.display = 'block';
+  document.getElementById('readProgress').style.display = 'none';
+  _selectedTags = [];
+  _editorDirty = false;
+  try {
+    const data = await (await fetch('/api/blog/post?id=' + _currentPostId)).json();
+    const p = data.post || data;
+    if (data.error) throw new Error(data.error);
+    document.getElementById('editTitle').value = p.title || '';
+    document.getElementById('editSummary').value = p.summary || '';
+    setEditorContent(p.content || '');
+    _editingId = p.id;
+    await loadEditorOptions();
+    // 分类：若文章的分类不在预定义列表里，补一个选项再选中
+    const catSel = document.getElementById('editCategory');
+    const cat = p.category || '';
+    if (cat && !Array.prototype.some.call(catSel.options, o => o.value === cat)) {
+      catSel.insertAdjacentHTML('beforeend', '<option value="' + esc(cat) + '">' + esc(cat) + '</option>');
+    }
+    catSel.value = cat;
+    // 标签：把文章已有标签并入可选标签池，再按文章标签高亮选中
+    const postTags = (p.tags || []).slice();
+    const all = (window._allTags || []).slice();
+    postTags.forEach(t => { if (all.indexOf(t) < 0) all.push(t); });
+    window._allTags = all;
+    _selectedTags = postTags;
+    renderTagSelector(all);
+    updateWordCount();
+    maybeRestoreDraft();
+  } catch(e) { toast('加载文章失败', 'error'); }
+}
+
+function cancelEdit() {
+  if (_editorDirty && !confirm('有未保存的修改，确定离开编辑器吗？（草稿会保留）')) return;
+  saveDraftNow();
+  _editorDirty = false;
+  if (_editingId) showDetail(_editingId);
+  else showBlogList();
+}
+
+async function savePost() {
+  if (!TOKEN) { toast('请先登录', 'error'); return; }
+  const title = document.getElementById('editTitle').value.trim();
+  const content = getEditorContent();
+  if (!title) { toast('请填写标题', 'error'); document.getElementById('editTitle').focus(); return; }
+  if (!content) { toast('请填写内容', 'error'); return; }
+  const btn = document.querySelector('#blogEditorView .blog-btn-primary');
+  if (btn) { btn.disabled = true; btn.textContent = '发布中...'; }
+  const body = {
+    id: _editingId || undefined,
+    title,
+    content,
+    summary: document.getElementById('editSummary').value.trim(),
+    category: document.getElementById('editCategory').value,
+    tags: _selectedTags
+  };
+  try {
+    const r = await fetch('/api/blog/post', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Auth-Token': TOKEN}, body: JSON.stringify(body)});
+    const d = await r.json();
+    if (d.ok) {
+      clearDraft();
+      toast('✅ 发布成功', 'success');
+      if (d.id) showDetail(d.id); else showBlogList();
+    } else toast('❌ ' + (d.error === 'unauthorized' ? '请重新登录' : (d.error || '保存失败')), 'error');
+  } catch(e) { toast('❌ 保存失败', 'error'); }
+  finally { if (btn) { btn.disabled = false; btn.textContent = '📤 发布'; } }
+}
+
+async function deletePost() {
+  if (!confirm('确定删除此文章？')) return;
+  try {
+    const r = await fetch('/api/blog/post?id=' + _currentPostId, {method: 'DELETE', headers: {'X-Auth-Token': TOKEN}});
+    const d = await r.json();
+    if (d.ok) { toast('🗑️ 已删除', 'success'); showBlogList(); }
+    else toast(d.error || '删除失败', 'error');
+  } catch(e) { toast('删除失败', 'error'); }
+}
+
+// ====== 预览 / 工具栏状态 / 粘贴图片 ======
+function openPreview() {
+  const title = document.getElementById('editTitle').value.trim() || '（无标题）';
+  const raw = getEditorContent();
+  const html = sanitizeHtml(/<[a-z][^>]*>/i.test(raw) ? raw : raw.replace(/\n/g, '<br>'));
+  document.getElementById('previewTitle').textContent = '👁 ' + title;
+  document.getElementById('previewBody').innerHTML = html || '<p style="color:var(--text-muted)">还没有内容</p>';
+  const m = document.getElementById('previewModal');
+  m.style.display = 'flex';
+  m.classList.add('active');
+}
+function closePreview() {
+  const m = document.getElementById('previewModal');
+  if (!m) return;
+  m.style.display = 'none';
+  m.classList.remove('active');
+}
+function updateToolbarState() {
+  const ed = document.getElementById('editorContent');
+  if (!ed || document.activeElement !== ed) return;
+  Array.prototype.slice.call(document.querySelectorAll('#editorToolbar button[data-cmd]')).forEach(function(btn) {
+    let on = false;
+    try { on = document.queryCommandState(btn.getAttribute('data-cmd')); } catch(e) {}
+    btn.classList.toggle('active', !!on);
+  });
+}
+document.addEventListener('selectionchange', updateToolbarState);
+
+
+// ====== Image Upload ======
+function openImageUpload() {
+  const m = document.getElementById('imageUploadModal');
+  m.style.display = 'flex';
+  m.classList.add('active');
+}
+function openImagePicker() {
+  const m = document.getElementById('imagePickerModal');
+  m.style.display = 'flex';
+  m.classList.add('active');
+  const list = document.getElementById('imagePickerList');
+  const empty = document.getElementById('imagePickerEmpty');
+  const tabs = document.getElementById('pickerFolderTabs');
+  list.innerHTML = '<div style="text-align:center;padding:20px;color:#888">加载中...</div>';
+  empty.style.display = 'none';
+  // 加载文件夹列表
+  fetch('/api/image-host/folders?scope=private', {headers: {'X-Auth-Token': TOKEN}}).then(r=>r.json()).then(fd => {
+    const folders = fd.folders || [];
+    // 渲染文件夹标签
+    let tabsHtml = '<span class="picker-tab active" onclick="filterPickerFolder(\'\',this)">全部</span>';
+    folders.forEach(f => { tabsHtml += '<span class="picker-tab" onclick="filterPickerFolder(' + jsq(f.name) + ',this)">' + esc(f.name) + '</span>'; });
+    tabs.innerHTML = tabsHtml;
+    // 加载全部图片
+    loadPickerImages('');
+  }).catch(() => { list.innerHTML = ''; empty.style.display = 'block'; });
+}
+let pickerAllImages = [];
+function loadPickerImages(folder) {
+  const list = document.getElementById('imagePickerList');
+  const empty = document.getElementById('imagePickerEmpty');
+  list.innerHTML = '<div style="text-align:center;padding:20px;color:#888">加载中...</div>';
+  let url = '/api/image-host/list?scope=private&folder=__all__';
+  fetch(url, {headers: {'X-Auth-Token': TOKEN}}).then(r=>r.json()).then(data => {
+    pickerAllImages = data.images || [];
+    renderPickerImages(folder);
+  }).catch(() => { list.innerHTML = ''; empty.style.display = 'block'; });
+}
+function renderPickerImages(folder) {
+  const list = document.getElementById('imagePickerList');
+  const empty = document.getElementById('imagePickerEmpty');
+  const filtered = folder ? pickerAllImages.filter(img => img.folder === folder) : pickerAllImages;
+  if (!filtered.length) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  list.innerHTML = filtered.map(img => '<div style="cursor:pointer;border:1px solid #2a2a3e;border-radius:8px;overflow:hidden;transition:all .2s" onclick="pickImage(' + jsq(img.url) + ')" onmouseover="this.style.borderColor=\'#667eea\'" onmouseout="this.style.borderColor=\'#2a2a3e\'"><img src="' + esc(img.url) + '" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block" loading="lazy"><div style="padding:4px 6px;font-size:11px;color:#888;text-overflow:ellipsis;overflow:hidden;white-space:nowrap">' + esc(img.name || img.url.split('/').pop()) + '</div></div>').join('');
+}
+function filterPickerFolder(folder, el) {
+  document.querySelectorAll('.picker-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderPickerImages(folder);
+}
+function insertEditorImage(url) {
+  const v = String(url || '').trim();
+  if (!v || !/^(https?:\/\/|\/|data:image\/)/i.test(v)) { toast('图片地址无效', 'error'); return; }
+  const ed = document.getElementById('editorContent');
+  if (!ed) return;
+  ed.focus();
+  restoreEditorSelection();
+  const html = '<span class="resize-handle" contenteditable="false"><img src="' + escAttr(v) + '" style="max-width:100%"></span>';
+  if (!document.execCommand('insertHTML', false, html)) {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount) {
+      const r = sel.getRangeAt(0);
+      r.deleteContents();
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      const node = tmp.firstChild;
+      r.insertNode(node);
+      r.setStartAfter(node);
+      r.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(r);
+    }
+  }
+  bindAllResizeHandles();
+  markDirty();
+}
+function pickImage(url) {
+  insertEditorImage(url);
+  closeModal('imagePickerModal');
+}
+function insertImageUrl() {
+  const url = prompt('输入图片网址:', 'https://');
+  if (url) insertEditorImage(url);
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.display = 'none';
+  el.classList.remove('active');
+}
+function previewImage() {
+  const file = document.getElementById('imageFileInput').files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) { document.getElementById('imagePreviewImg').src = e.target.result; document.getElementById('imagePreview').style.display = 'block'; };
+  reader.readAsDataURL(file);
+}
+async function uploadBlogImageFile(file) {
+  if (!file) throw new Error('没有选择文件');
+  if (!/^image\//.test(file.type || '')) throw new Error('只支持图片文件');
+  if (file.size > 8 * 1024 * 1024) throw new Error('图片不能超过 8MB');
+  // 配额预检：图床私有空间
+  let quota = null;
+  try { quota = await (await fetch('/api/image-host/stats', {headers: {'X-Auth-Token': TOKEN}})).json(); } catch(e) {}
+  if (quota && !quota.error && quota.myQuota > 0 && (quota.myBytes || 0) + file.size > quota.myQuota) {
+    throw new Error('空间配额不足，请清理私人图床或联系管理员增加配额');
+  }
+  const base64 = await fileToBase64(file);
+  const r = await fetch('/api/image-host/upload', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Auth-Token': TOKEN}, body: JSON.stringify({image: base64, fileName: file.name, scope: 'private', compress: true})});
+  const d = await r.json();
+  if (!d.url) {
+    const msg = d.error || '上传失败';
+    throw new Error(msg.indexOf('容量不足') >= 0 ? '空间配额不足，请清理私人图床或联系管理员增加配额' : (msg === 'unauthorized' ? '请重新登录' : msg));
+  }
+  return d.url;
+}
+async function uploadImage() {
+  const file = document.getElementById('imageFileInput').files[0];
+  if (!file) return;
+  const statusEl = document.getElementById('imageUploadStatus');
+  const errEl = document.getElementById('imageUploadError');
+  statusEl.style.display = 'block';
+  errEl.style.display = 'none';
+  try {
+    const url = await uploadBlogImageFile(file);
+    insertEditorImage(url);
+    document.getElementById('imageUploadModal').classList.remove('active');
+    document.getElementById('imageUploadModal').style.display = 'none';
+    statusEl.style.display = 'none';
+    toast('✅ 图片已插入', 'success');
+  } catch(e) {
+    errEl.textContent = e.message || '上传失败';
+    errEl.style.display = 'block';
+    statusEl.style.display = 'none';
+  }
+}
+function handleEditorPaste(e) {
+  const items = Array.prototype.slice.call((e.clipboardData && e.clipboardData.items) || []);
+  const files = items.filter(function(it) { return it.kind === 'file' && /^image\//.test(it.type); })
+    .map(function(it) { return it.getAsFile(); })
+    .filter(Boolean);
+  if (!files.length) return;
+  e.preventDefault();
+  files.forEach(function(f) {
+    uploadBlogImageFile(f).then(insertEditorImage).catch(function(err) { toast(err.message || '图片上传失败', 'error'); });
+  });
+}
+function handleEditorDrop(e) {
+  const files = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || [])
+    .filter(function(f) { return /^image\//.test(f.type || ''); });
+  if (!files.length) return;
+  e.preventDefault();
+  files.forEach(function(f) {
+    uploadBlogImageFile(f).then(insertEditorImage).catch(function(err) { toast(err.message || '图片上传失败', 'error'); });
+  });
+}
+(function bindEditorEvents() {
+  const ed = document.getElementById('editorContent');
+  if (ed) {
+    ed.addEventListener('input', function() { markDirty(); bindAllResizeHandles(); });
+    ed.addEventListener('paste', handleEditorPaste);
+    ed.addEventListener('dragover', function(e) { if (e.dataTransfer && e.dataTransfer.types && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0) e.preventDefault(); });
+    ed.addEventListener('drop', handleEditorDrop);
+  }
+  ['editTitle', 'editSummary'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', markDirty);
+  });
+  const cat = document.getElementById('editCategory');
+  if (cat) cat.addEventListener('change', markDirty);
+  window.addEventListener('beforeunload', function(e) {
+    const editorVisible = document.getElementById('blogEditorView').style.display !== 'none';
+    if (editorVisible && _editorDirty) { e.preventDefault(); e.returnValue = ''; }
+  });
+})();
+
+// ====== Sidebar（桌面端与移动端共用同一份数据/模板） ======
+let _sideData = { cats: [], catTotal: 0, tags: [], tagTotal: 0, archive: [] };
+
+async function loadSidebar() {
+  // Load blog branding from landing config
+  try {
+    const landing = await (await fetch('/api/landing')).json();
+    _siteSeo = {
+      title: landing.pageTitle || landing.title || '',
+      desc: landing.metaDescription || '',
+      keywords: landing.keywords || ''
+    };
+    if (landing.blogTitle || landing.adminTitle) {
+      document.getElementById('blogLogo').innerHTML = '<span class="logo-icon">📝</span> ' + esc(landing.blogTitle || landing.adminTitle || '星玥未眠');
+      var _ln = document.getElementById('loaderName');
+      if (_ln) _ln.textContent = landing.blogTitle || landing.adminTitle || '星玥未眠';
+    }
+    if (landing.blogFooter) {
+      document.getElementById('blogFooter').textContent = landing.blogFooter;
+    }
+    // 品牌信息先落地，再套 SEO（标题兜底会用到 blogTitle）
+    applyBlogSeo();
+  } catch(e) {}
+  await Promise.all([
+    fetch('/api/blog/categories').then(r => r.json()).then(d => {
+      _sideData.cats = d.categories || [];
+      _sideData.catTotal = d.totalWithCategory || 0;
+    }).catch(() => {}),
+    fetch('/api/blog/tags').then(r => r.json()).then(d => {
+      _sideData.tags = d.tags || [];
+      _sideData.tagTotal = d.totalWithTags || 0;
+    }).catch(() => {}),
+    loadArchive()
+  ]);
+  renderSidebar();
+}
+
+// ====== 归档：发布时间 / 编辑时间 切换 ======
+
+function archiveToggleHtml() {
+  const on = m => _archiveMode === m ? 'background:var(--accent);color:#fff' : 'background:rgba(127,127,127,.12);color:var(--text-secondary)';
+  return `<div class="archive-toggle" style="display:flex;gap:4px;margin-bottom:8px">
+    <button onclick="setArchiveMode('publish')" style="flex:1;padding:4px 6px;font-size:11px;border:1px solid var(--border);border-radius:6px;cursor:pointer;transition:all .2s;${on('publish')}">📅 发布时间</button>
+    <button onclick="setArchiveMode('edited')" style="flex:1;padding:4px 6px;font-size:11px;border:1px solid var(--border);border-radius:6px;cursor:pointer;transition:all .2s;${on('edited')}">🕒 编辑时间</button>
+  </div>`;
+}
+
+function categorySideHtml() {
+  const act = v => _category === v ? ' active' : '';
+  let h = '<div class="item' + act('__any__') + '" onclick="filterCategory(\'__any__\')"><span>📋 全部分类</span><span class="count">' + _sideData.catTotal + '</span></div>';
+  h += _sideData.cats.map(c => '<div class="item' + act(c.name) + '" onclick="filterCategory(' + jsq(c.name) + ')"><span>' + esc(c.name) + '</span><span class="count">' + (c.count || 0) + '</span></div>').join('');
+  return h || '<div class="item">暂无</div>';
+}
+
+function tagSideHtml() {
+  const act = v => _tag === v ? ' active' : '';
+  let h = '<span class="tag' + act('__any__') + '" onclick="filterTag(\'__any__\')">📋 全部标签<b class="tcount">' + _sideData.tagTotal + '</b></span>';
+  h += _sideData.tags.map(t => '<span class="tag' + act(t.name) + '" onclick="filterTag(' + jsq(t.name) + ')">' + esc(t.name) + '<b class="tcount">' + (t.count || 0) + '</b></span>').join('');
+  return h;
+}
+
+function archiveSideHtml() {
+  const arr = Array.isArray(_sideData.archive) ? _sideData.archive : [];
+  const items = arr.map(m => {
+    const month = m.month || m;
+    const active = (_month && _month === month) ? ' active' : '';
+    return '<div class="item' + active + '" onclick="filterMonth(' + jsq(month) + ')"><span>' + esc(month) + '</span><span class="count">' + (m.count || 0) + '</span></div>';
+  }).join('');
+  return archiveToggleHtml() + (items || '<div class="item">暂无</div>');
+}
+
+function renderSidebar() {
+  const catHtml = categorySideHtml();
+  const tagHtml = tagSideHtml();
+  const archHtml = archiveSideHtml();
+  const sc = document.getElementById('sideCategories');
+  if (sc) sc.innerHTML = catHtml;
+  const st = document.getElementById('sideTags');
+  if (st) st.innerHTML = tagHtml;
+  const sa = document.getElementById('sideArchive');
+  if (sa) sa.innerHTML = archHtml;
+  const mob = document.getElementById('blogSideMobile');
+  if (mob) {
+    mob.innerHTML =
+      '<div class="side-card"><h3>📂 文章分类</h3>' + catHtml + '</div>' +
+      '<div class="side-card"><h3>🏷️ 热门标签</h3><div class="tag-cloud">' + tagHtml + '</div></div>' +
+      '<div class="side-card"><h3>🗄️ 文章归档<button class="arch-clear-btn" type="button" onclick="clearArchiveFilter()" title="清除归档筛选">🧹</button></h3>' + archHtml + '</div>';
+  }
+}
+
+async function loadArchive() {
+  try {
+    const url = '/api/blog/archive' + (_archiveMode === 'edited' ? '?by=edited' : '');
+    const arch = await (await fetch(url)).json();
+    _sideData.archive = arch.archive || arch.months || [];
+  } catch(e) {
+    _sideData.archive = null;
+  }
+  renderSidebar();
+}
+
+async function setArchiveMode(mode) {
+  if (_archiveMode === mode) return;
+  _archiveMode = mode;
+  localStorage.setItem('blog_archive_mode', mode);
+  await loadArchive();
+  // 若当前正在按月份筛选，切换口径后重新按当前月份取文章
+  if (_month) {
+    document.getElementById('blogListTitle').textContent = '🗄️ ' + _month + (_archiveMode === 'edited' ? '（按编辑时间）' : '');
+  }
+  // 切换排序口径后回到第一页，并按新口径重新加载列表
+  _page = 1;
+  loadPosts();
+  toast(mode === 'edited' ? '🕒 已按编辑时间排序' : '📅 已按发布时间排序', 'success');
+}
+
+function filterCategory(cat) {
+  if (!cat) { resetFilter(); return; }
+  _category = cat; _tag = ''; _month = ''; _keyword = ''; _filter = 'all';
+  document.getElementById('blogListTitle').textContent = cat === '__any__' ? '📋 全部分类' : '📂 ' + cat;
+  showBlogList();
+  refreshSideFilter();
+}
+function filterTag(tag) {
+  if (!tag) { resetFilter(); return; }
+  _tag = tag; _category = ''; _month = ''; _keyword = ''; _filter = 'all';
+  document.getElementById('blogListTitle').textContent = tag === '__any__' ? '📋 全部标签' : '🏷️ #' + tag;
+  showBlogList();
+  refreshSideFilter();
+}
+function filterMonth(month) {
+  if (!month) { resetFilter(); return; }
+  _month = month; _category = ''; _tag = ''; _keyword = ''; _filter = 'all';
+  document.getElementById('blogListTitle').textContent = '🗄️ ' + month + (_archiveMode === 'edited' ? '（按编辑时间）' : '');
+  showBlogList();
+  refreshSideFilter();
+}
+/** 清除归档（月份）筛选，回到全部文章。侧栏扫把按钮调用。 */
+function clearArchiveFilter() {
+  _month = '';
+  resetFilter();
+}
+/** 重绘侧栏，让当前选中的分类 / 标签 / 月份染色（数据来自 _sideData 缓存，不会重新请求）。 */
+function refreshSideFilter() {
+  renderSidebar();
+}
+function resetFilter() {
+  _category = ''; _tag = ''; _month = ''; _keyword = ''; _filter = 'all';
+  document.getElementById('blogListTitle').textContent = '📋 全部文章';
+  showBlogList();
+  refreshSideFilter();
+}
+
+// ====== Search（输入即搜，带防抖与竞态保护） ======
+function runSearch(kw) {
+  if (!kw) {
+    if (_filter === 'search') resetFilter();
+    return;
+  }
+  if (_filter === 'search' && kw === _keyword) return;
+  const hadSideFilter = !!(_category || _tag || _month);
+  _keyword = kw; _category = ''; _tag = ''; _month = ''; _filter = 'search';
+  document.getElementById('blogListTitle').textContent = '🔍 搜索: ' + kw;
+  _page = 1;
+  if (hadSideFilter) refreshSideFilter();
+  loadPosts();
+}
+function clearSearch() {
+  const input = document.getElementById('blogSearchInput');
+  const btn = document.getElementById('blogSearchClear');
+  if (input) input.value = '';
+  if (btn) btn.classList.remove('show');
+  clearTimeout(_searchTimer);
+  resetFilter();
+  if (input) input.focus();
+}
+(function initSearch() {
+  const input = document.getElementById('blogSearchInput');
+  const clearBtn = document.getElementById('blogSearchClear');
+  if (!input) return;
+  input.addEventListener('input', function() {
+    const v = this.value.trim();
+    if (clearBtn) clearBtn.classList.toggle('show', !!v);
+    clearTimeout(_searchTimer);
+    _searchTimer = setTimeout(function() { runSearch(v); }, 320);
+  });
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      clearTimeout(_searchTimer);
+      runSearch(this.value.trim());
+      if (window.innerWidth <= 768) this.blur();
+    }
+  });
+})();
+
+// ====== Notifications ======
+function toggleNotifPanel() {
+  // Position panel to the left of the notification button, clamped to screen
+  const panel = document.getElementById('blogNotifPanel');
+  const btn = document.getElementById('navNotif');
+  if (panel.style.display === 'flex') { panel.style.display = 'none'; return; }
+  // Clear any previous positioning classes
+  panel.classList.remove('panel-right', 'panel-left');
+  
+  const rect = btn.getBoundingClientRect();
+  const panelWidth = 380;
+  
+  if (window.innerWidth < 768) {
+    // Mobile/tablet: pin to left edge, full width
+    panel.classList.add('panel-left');
+  } else if (rect.left + panelWidth > window.innerWidth - 16) {
+    // Panel would overflow right: position it to the right
+    panel.classList.add('panel-right');
+  } else {
+    // Desktop: align left edge with button
+    panel.style.left = rect.left + 'px';
+    panel.style.right = 'auto';
+  }
+  
+  panel.style.top = (rect.bottom + 4) + 'px';
+  panel.style.display = 'flex';
+  loadNotifications();
+}
+async function loadNotifications() {
+  const listEl = document.getElementById('blogNotifList');
+  if (!listEl) return;
+  const stateStyle = 'text-align:center;padding:20px;color:#555;font-size:13px';
+  listEl.innerHTML = '<div style="' + stateStyle + '">加载中...</div>';
+  try {
+    const r = await fetch('/api/blog/notifications', {headers: {'X-Auth-Token': TOKEN}});
+    const data = await r.json();
+    if (!r.ok || data.error) throw new Error(data.error || '加载失败');
+    const list = data.notifications || [];
+    const dot = document.getElementById('blogNotifDot');
+    if (dot) dot.style.display = (data.totalUnread || data.unreadCount || 0) > 0 ? 'block' : 'none';
+    if (!list.length) {
+      listEl.innerHTML = '<div style="' + stateStyle + '">暂无通知</div>';
+      return;
+    }
+    listEl.innerHTML = list.map(function(n) {
+      const uname = n.fromUser || '';
+      const nick = n.fromUserNickname || uname || '有人';
+      const av = avatarUrl(n.fromUserAvatar);
+      const avatar = av
+        ? '<img src="' + esc(av) + '" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid #2a2a3e" loading="lazy">'
+        : '<span style="display:inline-flex;width:28px;height:28px;border-radius:50%;background:#16162a;align-items:center;justify-content:center;font-size:14px;color:#555;flex-shrink:0">👤</span>';
+      const fromLink = uname
+        ? '<a style="cursor:pointer;color:#667eea;font-weight:600" onclick="event.stopPropagation();location.href=' + jsq('/user?username=' + encodeURIComponent(uname)) + '">' + esc(nick) + '</a>'
+        : '<span style="font-weight:600">' + esc(nick) + '</span>';
+      const postLink = n.postId > 0
+        ? ' <a style="cursor:pointer;color:#667eea" onclick="event.stopPropagation();location.href=' + jsq('/blog?id=' + n.postId) + '">查看 →</a>'
+        : '';
+      const msgReplyLink = n.type === 'message'
+        ? ' <a style="cursor:pointer;color:#667eea" onclick="event.stopPropagation();location.href=' + jsq('/messages?with=' + encodeURIComponent(uname)) + '">回复 →</a>'
+        : '';
+      let actionText;
+      let target = '';
+      if (n.type === 'like') { actionText = '赞了你的文章' + postLink; target = n.postId > 0 ? '/blog?id=' + n.postId : ''; }
+      else if (n.type === 'comment') { actionText = '评论了你的文章' + postLink; target = n.postId > 0 ? '/blog?id=' + n.postId : ''; }
+      else if (n.type === 'reply') { actionText = '回复了你的评论' + postLink; target = n.postId > 0 ? '/blog?id=' + n.postId : ''; }
+      else if (n.type === 'follow') { actionText = '关注了你'; target = uname ? '/user?username=' + encodeURIComponent(uname) : ''; }
+      else if (n.type === 'message') { actionText = '私信你：' + esc(n.content || '') + msgReplyLink; target = '/messages?with=' + encodeURIComponent(uname); }
+      else { actionText = esc(n.content || ''); target = n.postId > 0 ? '/blog?id=' + n.postId : ''; }
+      const rowAttrs = (target ? ' onclick="location.href=' + jsq(target) + '"' : '') +
+        ' style="' + (target ? 'cursor:pointer;' : '') + 'display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-bottom:1px solid #2a2a3e;font-size:13px;' + (n.unread ? 'background:rgba(102,126,234,.08)' : '') + '"';
+      return '<div' + rowAttrs + '>' + avatar + '<div style="flex:1;min-width:0"><div>' + fromLink + ' ' + actionText + '</div><div style="font-size:11px;color:#555;margin-top:2px">' + esc(n.createdAt || '') + '</div></div></div>';
+    }).join('');
+  } catch(e) {
+    listEl.innerHTML = '<div style="' + stateStyle + '">加载失败 <button class="blog-btn blog-btn-sm blog-btn-outline" style="margin-left:6px" onclick="loadNotifications()">重试</button></div>';
+  }
+}
+async function markAllNotifRead() {
+  try { await fetch('/api/blog/notifications/read', {method: 'POST', headers: {'X-Auth-Token': TOKEN}}); loadNotifications(); } catch(e) {}
+}
+
+// ====== Popstate ======
+window.addEventListener('popstate', function(e) {
+  const _m = location.pathname.match(/^\/blog\/(\d+)$/);
+  if (_m) { showDetail(parseInt(_m[1])); return; }
+  if (location.pathname === '/blog') {
+    if (location.search.includes('id=')) {
+      const id = parseInt(new URLSearchParams(location.search).get('id'));
+      if (id) showDetail(id);
+    } else showBlogList();
+  }
+});
+
+// 点击通知面板外部关闭
+document.addEventListener('click', function(e) {
+  const panel = document.getElementById('blogNotifPanel');
+  if (panel.style.display === 'flex' && !e.target.closest('#blogNotifPanel, #navNotif')) {
+    panel.style.display = 'none';
+  }
+});
+</script>
+  <script src="/login-modal.js"></script>
+</body>
+</html>

@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <title>消息 - 星玥未眠</title>
 <style>
 /* Theme variables - sync with blog */
@@ -132,6 +137,8 @@ button{cursor:pointer;font-family:inherit}
   .contact-item .info .last-msg{max-width:140px}
 }
 </style>
+<link rel="stylesheet" href="/ui-enhance.css">
+<script src="/ui-enhance.js" defer></script>
 </head>
 <body>
 
@@ -199,9 +206,9 @@ button{cursor:pointer;font-family:inherit}
 
 <!-- Bottom nav -->
 <div class="bottom-nav">
-  <div class="nav-item" onclick="location.href='/blog'">
-    <span class="nav-icon">⬅</span>
-    <span>返回首页</span>
+  <div class="nav-item" onclick="location.href='/discover'">
+    <span class="nav-icon">🔍</span>
+    <span>发现</span>
   </div>
   <div class="nav-item active" onclick="location.href='/messages'">
     <span class="nav-icon">📩</span>
@@ -211,9 +218,9 @@ button{cursor:pointer;font-family:inherit}
     <span class="nav-icon">👥</span>
     <span>关注列表</span>
   </div>
-  <div class="nav-item" onclick="location.href='/discover'">
-    <span class="nav-icon">🔍</span>
-    <span>发现</span>
+  <div class="nav-item" onclick="location.href='/blog'">
+    <span class="nav-icon">⬅</span>
+    <span>返回首页</span>
   </div>
 </div>
 
@@ -693,6 +700,8 @@ async function markAsRead(withUser) {
       contact.unread = 0;
       renderContacts(filteredContacts);
     }
+    // 后端已把该用户的私信类通知标为已读，同步刷新顶部固定通知入口的红点
+    loadNotifBadge();
   } catch(e) {
     // Silently fail
   }

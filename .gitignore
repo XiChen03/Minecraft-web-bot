@@ -30,6 +30,15 @@ tg-storage/.env
 standalone-dist/
 xingyueblog/
 
+# 运行时数据 / 密钥：绝不能提交
+# config/ 里有 qqBotToken、smtpAuthCode、aiApiKey、cfTunnelToken、users.json 里的登录 token
+config/
+imagehost/
+tgstore/
+video/
+tg密钥/
+tg-storage.7z
+
 # local test server (forge install + world + logs)
 test-server/
 

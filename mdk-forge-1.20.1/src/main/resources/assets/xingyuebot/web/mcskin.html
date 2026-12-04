@@ -3,19 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <title>星玥未眠 - 皮肤站</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;min-height:100vh;transition:background .3s,color .3s}
 
 /* ===== 结构样式（无颜色）===== */
+.modal-input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;outline:none;background:var(--bg-input);color:var(--text-primary)}
+.modal-input:focus{border-color:var(--accent)}
+.modal-input::placeholder{color:var(--text-secondary)}
 :root{--gradient:linear-gradient(135deg,#667eea,#764ba2);--accent:#667eea;--accent2:#764ba2;--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--hover-bg:rgba(255,255,255,.05)}
 .page{max-width:1200px;margin:0 auto;padding:20px}
 .header{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid;margin-bottom:20px}
 .header h1{font-size:22px;background:var(--gradient,#667eea);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .header h1 .logo-icon{background:none;-webkit-background-clip:initial;-webkit-text-fill-color:initial;color:var(--text-primary)}
 .back-btn{border:1px solid;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all .2s}
+.back-btn.btn-icon-only{padding:8px 12px}
 .card{border-radius:12px;padding:20px;border:1px solid;margin-bottom:20px}
 .card h2{font-size:16px;margin-bottom:16px;letter-spacing:1px;display:flex;align-items:center;gap:8px}
 .form-group label{display:block;font-size:13px;margin-bottom:4px}
@@ -43,10 +52,14 @@ table .actions{display:flex;gap:4px;flex-wrap:wrap}
 .preview-header{padding:12px 16px;border-bottom:1px solid;display:flex;justify-content:space-between;align-items:center}
 .preview-header h3{font-size:14px;font-weight:600}
 .preview-controls{display:flex;gap:4px}
-.preview-body{display:flex;justify-content:center;align-items:center;min-height:380px;position:relative}
-.preview-body canvas{display:block;cursor:grab}
-.preview-body canvas:active{cursor:grabbing}
+.preview-body{display:flex;justify-content:center;align-items:center;height:380px;position:relative;overflow:hidden}
+.pv-stage{position:relative;height:100%;aspect-ratio:1/1;max-width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pv-stage canvas{display:block;cursor:grab;max-width:100%;max-height:100%}
+.pv-stage canvas:active{cursor:grabbing}
+.preview-body img.pv-2d{max-width:100%;max-height:100%;width:auto;height:100%;object-fit:contain;image-rendering:pixelated;border-radius:8px}
 .preview-body .placeholder{font-size:14px;text-align:center}
+.preview-body .placeholder .ph-mobile{display:none}
+@media(max-width:900px){.preview-body .placeholder .ph-desktop{display:none}.preview-body .placeholder .ph-mobile{display:inline}}
 .preview-footer{padding:10px 16px;border-top:1px solid;display:flex;justify-content:center;gap:8px}
 .hint-box{border:1px solid;border-radius:8px;padding:12px 16px;margin-top:16px;font-size:13px;line-height:1.6}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px}
@@ -70,7 +83,25 @@ table .actions{display:flex;gap:4px;flex-wrap:wrap}
 .texture-item:hover{border-color:#667eea;transform:translateY(-2px)}
 .thumb-3d{width:100%;aspect-ratio:1/1;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0f0f1a;perspective:300px;transform-style:preserve-3d}
 .theme-light .thumb-3d{background:#f5f5f5}
+.lib-thumb img,.thumb-3d img{width:100%;height:100%;object-fit:contain;display:block;image-rendering:pixelated;-webkit-user-drag:none}
+.thumb-loading{background-image:linear-gradient(90deg,#15152a 0%,#232340 50%,#15152a 100%)!important;background-size:200% 100%!important;animation:thumbShimmer 1.15s linear infinite}
+.theme-light .thumb-loading{background-image:linear-gradient(90deg,#f3eaea 0%,#fbf6f6 50%,#f3eaea 100%)!important}
+@keyframes thumbShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.thumb-fail{position:relative}
+.thumb-fail::after{content:'!';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#666;font-size:18px;font-weight:700}
 .texture-item .tex-name{font-size:11px;padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.texture-item .thumb-3d{aspect-ratio:5/4}
+.lib-card .lib-thumb{aspect-ratio:5/4}
+.tex-meta{display:flex;flex-wrap:wrap;gap:4px;padding:4px 0 0;align-items:center}
+.texture-item .tex-meta{padding:0 8px 8px}
+.lib-card .tex-meta{padding:4px 0 6px}
+.tex-meta .tag{font-size:10px;padding:1px 7px;border-radius:8px;font-weight:600}
+.tag.green{background:rgba(76,175,80,.16);color:#66bb6a}
+.tag.red{background:rgba(244,67,54,.14);color:#ff7961}
+.tag.model{background:rgba(102,126,234,.18);color:#8fa1ff}
+.tag.model.slim{background:rgba(79,195,247,.16);color:#4fc3f7}
+.tag.type{background:rgba(102,126,234,.15);color:#667eea}
+.tag.type.cape{background:rgba(255,152,0,.15);color:#ffb74d}
 .texture-item .del{position:absolute;top:6px;right:6px;width:18px;height:18px;background:#f44336;color:#fff;border-radius:50%;font-size:11px;display:none;align-items:center;justify-content:center;cursor:pointer;border:none;line-height:1}
 .texture-item:hover .del{display:flex}
 .upload-area{border:2px dashed;border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:16px}
@@ -92,9 +123,11 @@ table .actions{display:flex;gap:4px;flex-wrap:wrap}
 }
 @media(max-width:700px){
   .page{padding:12px}
-  .header{padding:12px 0;margin-bottom:12px}
+  .header{padding:12px 0;margin-bottom:12px;flex-wrap:wrap;gap:4px}
   .header h1{font-size:18px}
-  .back-btn{padding:6px 12px;font-size:12px}
+  .header>div{margin-left:auto;justify-content:flex-end}
+  .back-btn{padding:5px 8px;font-size:11px;border-radius:6px}
+  .back-btn.btn-icon-only{padding:4px 8px;font-size:12px}
   .card{padding:14px}
   .card h2{font-size:14px;margin-bottom:12px}
   .tab{padding:8px 12px;font-size:12px}
@@ -112,7 +145,20 @@ table .actions{display:flex;gap:4px;flex-wrap:wrap}
   table th,table td{padding:6px 8px}
   table .actions{flex-direction:column}
   table .actions button{font-size:10px;padding:3px 6px}
-  .preview-body{min-height:280px}
+  /* 角色管理表格：手机端改为卡片式，一角色一张卡 */
+  #tab-players table{font-size:13px;border-collapse:separate;border-spacing:0}
+  #tab-players table thead{display:none}
+  #tab-players table,#tab-players table tbody,#tab-players table tr,#tab-players table td{display:block;width:100%}
+  #tab-players table tr{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg-card)}
+  #tab-players table td{border:none;padding:0}
+  #tab-players table td:nth-child(1){font-family:monospace;font-size:11px;color:var(--text-secondary);margin-bottom:2px}
+  #tab-players table td:nth-child(2){font-size:17px;font-weight:700;line-height:1.3;margin-bottom:10px;word-break:break-all}
+  #tab-players table td:nth-child(3){margin-bottom:10px}
+  #tab-players table td:nth-child(3) select{width:100%;padding:10px;font-size:14px;border-radius:9px}
+  #tab-players table td:nth-child(4) .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #tab-players table td:nth-child(4) .actions button{width:100%;padding:10px 4px;font-size:12.5px;justify-content:center;border-radius:9px}
+  #tab-players .empty{text-align:center;padding:24px 0;color:var(--text-secondary)}
+  .preview-body{height:320px}
   .btn{padding:8px 14px;font-size:13px}
   .btn-sm{padding:4px 10px;font-size:11px}
   .upload-area{padding:16px}
@@ -131,8 +177,69 @@ table .actions{display:flex;gap:4px;flex-wrap:wrap}
 @media(max-width:400px){
   .header h1{font-size:16px}
   .tab{padding:6px 10px;font-size:11px}
-  .lib-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
-  .texture-list{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+  .lib-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  .texture-list{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+}
+
+/* ===== 手机端细化：列表密度 / 缩放 / 触摸尺寸 ===== */
+@media(max-width:700px){
+  .page{padding:10px}
+  .header{padding:10px 0;margin-bottom:10px;gap:6px}
+  .header h1{font-size:19px;line-height:1.2}
+  .header h1 .logo-icon{font-size:20px}
+  .back-btn{padding:8px 10px;font-size:12px}
+  .back-btn.btn-icon-only{padding:8px 9px;font-size:14px}
+  .tab-bar{flex-wrap:wrap;overflow:visible;border-bottom:none;gap:6px;margin-bottom:12px;scroll-snap-type:none}
+  .tab{flex:1 1 calc(33.333% - 6px);min-width:96px;text-align:center;justify-content:center;padding:9px 8px;font-size:12.5px;border:1px solid var(--border);border-radius:10px;border-bottom:1px solid var(--border);white-space:nowrap}
+  .tab.active{border-color:var(--accent);background:rgba(102,126,234,.1)}
+  .card{padding:14px;border-radius:12px;margin-bottom:14px}
+  .card h2{font-size:15px;margin-bottom:12px}
+  .hint-box{padding:10px 12px;font-size:12.5px;margin-top:12px;border-radius:10px}
+
+  /* 表单元素：≥16px 防止 iOS 聚焦时自动放大 */
+  .form-group input,.form-group select,.form-row input,.search-box input,.search-box select,.modal-input,input[type=text],input[type=search],select,textarea{font-size:16px}
+  .form-group input,.form-group select,.form-row input{padding:11px 12px;border-radius:9px}
+  .search-box{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .search-box input{grid-column:1/-1;width:100%;padding:11px 12px;border-radius:10px}
+  .search-box select{min-width:0;padding:10px 12px;border-radius:10px}
+  .search-box button{width:auto;padding:0 18px;font-size:14px;min-height:42px;border-radius:10px;white-space:nowrap}
+
+  /* 触摸目标：最小 40px 高 */
+  .btn{padding:11px 16px;font-size:14px;border-radius:9px;min-height:42px}
+  .btn-sm{padding:9px 12px;font-size:12.5px;min-height:38px}
+  .btn-icon{width:38px;height:38px;border-radius:9px}
+  .lib-card .lib-actions button{min-height:34px}
+  .page-nav button{padding:9px 14px;font-size:13px;min-height:40px}
+
+  /* 角色面板 */
+  #addPlayerForm .form-row{flex-direction:column;align-items:stretch}
+  #addPlayerForm .form-row .btn{width:100%}
+  .preview-panel{position:relative;top:0;border-radius:12px}
+  .preview-header{padding:10px 12px}
+  .preview-header h3{font-size:13px}
+  .preview-controls{gap:6px}
+  .preview-body{height:280px}
+  .preview-footer{padding:10px 12px;gap:8px;flex-wrap:wrap}
+  .preview-footer .btn{flex:1 1 40%}
+
+  /* 纹理 / 皮肤库卡片：两行信息 + 全宽收藏按钮 */
+  .lib-grid,.texture-list{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+  .lib-card{padding:7px;border-radius:10px}
+  .lib-card .lib-name,.texture-item .tex-name{font-size:11.5px;margin-top:5px;padding:0}
+  .texture-item .tex-name{padding:5px 6px}
+  .lib-card .lib-actions{margin-top:5px;gap:4px}
+  .lib-card .lib-actions button{width:100%;min-height:32px;padding:5px 4px;font-size:11.5px;border-radius:8px;line-height:1.1}
+  .tex-meta{gap:3px;padding-top:3px!important}
+  .tex-meta .tag{font-size:9.5px;padding:1px 6px}
+  .texture-item .del{padding:4px 6px;font-size:13px}
+}
+
+/* 超窄屏（<360px）再压一档 */
+@media(max-width:360px){
+  .page{padding:8px}
+  .header h1{font-size:17px}
+  .lib-grid,.texture-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #tab-players table td:nth-child(4) .actions{grid-template-columns:1fr}
 }
 .form-row{display:flex;gap:8px;margin-bottom:12px;align-items:flex-end}
 .form-row .form-group{margin-bottom:0;flex:1}
@@ -229,6 +336,12 @@ table select{background:#16162a;border-color:#2a2a3e;color:#e0e0e0}
 .theme-light .search-box input:focus{border-color:#e080a0}
 .theme-light .search-box select{background:#fefafa;border-color:#f0e0e0;color:#3a2a2a}
 .theme-light .tag{background:#f5e8ec;color:#7a6060}
+.theme-light .tag.green{background:#e8f5e9;color:#43a047}
+.theme-light .tag.red{background:#ffebee;color:#e53935}
+.theme-light .tag.model{background:#f0f0fb;color:#667eea}
+.theme-light .tag.model.slim{background:#e8f6fd;color:#0288d1}
+.theme-light .tag.type{background:#f0f0fb;color:#667eea}
+.theme-light .tag.type.cape{background:#fff3e0;color:#ef6c00}
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9000;justify-content:center;align-items:center;padding:20px}
 .modal-overlay.show{display:flex}
 .modal-box{background:#1a1a2e;border:1px solid #2a2a3e;border-radius:16px;width:100%;max-width:700px;position:relative;overflow:hidden}
@@ -236,27 +349,96 @@ table select{background:#16162a;border-color:#2a2a3e;color:#e0e0e0}
 .modal-close{position:absolute;top:12px;right:16px;font-size:20px;cursor:pointer;color:#888;z-index:1;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:all .2s}
 .modal-close:hover{background:rgba(255,255,255,.1);color:#e0e0e0}
 .modal-body{display:flex;min-height:350px}
-.modal-left{flex:1;display:flex;align-items:center;justify-content:center;background:#0a0a14;padding:20px}
+.modal-left{flex:1;display:flex;align-items:center;justify-content:center;background:#0a0a14;padding:0;height:360px;overflow:hidden}
 .theme-light .modal-left{background:#f0f0f0}
-.modal-left canvas{max-width:100%;cursor:grab}
-.modal-left img{max-width:220px;image-rendering:pixelated}
+.modal-left canvas{max-width:100%;max-height:100%;cursor:grab;touch-action:none}
+.modal-left img{max-width:100%;max-height:100%;image-rendering:pixelated}
 .modal-right{width:240px;padding:20px;display:flex;flex-direction:column;gap:12px}
 .theme-light .modal-right{color:#3a2a2a}
 .modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
-@media(max-width:600px){.modal-body{flex-direction:column}.modal-left{min-height:280px}.modal-right{width:100%}}
+@media(max-width:600px){.modal-body{flex-direction:column}.modal-left{min-height:0;height:300px}.modal-right{width:100%}}
+#texModal .modal-box{max-height:92vh;max-height:92svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* ===== 页面加载过渡页（完全加载后移除，颜色跟随主题变量） ===== */
+#loader-wrapper{position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;overflow:hidden}
+#loader-wrapper .loader{width:100%;height:100%;position:absolute;top:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#loader-wrapper .loader .loader-circle{width:150px;height:150px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent,#667eea);animation:loaderSpin 1.8s linear infinite;z-index:2;position:relative}
+#loader-wrapper .loader .loader-circle:before{content:"";position:absolute;top:5px;left:5px;right:5px;bottom:5px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent2,#764ba2);animation:loaderSpinReverse .6s linear infinite}
+#loader-wrapper .loader .loader-circle:after{content:"";position:absolute;top:15px;left:15px;right:15px;bottom:15px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent,#667eea);opacity:.6;animation:loaderSpin 1s linear infinite}
+#loader-wrapper .loader .loader-text{display:flex;flex-direction:column;align-items:center;color:var(--text-primary,#e0e0e0);z-index:2;margin-top:40px;font-size:24px;font-weight:700;text-align:center}
+#loader-wrapper .loader .loader-text .tip{margin-top:6px;font-size:16px;font-weight:400;color:var(--text-secondary,#8888aa);opacity:.75}
+#loader-wrapper .loader-section{position:fixed;top:0;width:51%;height:100%;background:var(--bg-body,#0f0f1a);z-index:1}
+#loader-wrapper .loader-section.section-left{left:0}
+#loader-wrapper .loader-section.section-right{right:0}
+#loader-wrapper.loaded{visibility:hidden;transform:translateY(-100%);transition:transform .3s 1s ease-out,visibility .3s 1s ease-out}
+#loader-wrapper.loaded .loader .loader-circle,#loader-wrapper.loaded .loader .loader-text{opacity:0;transition:opacity .3s ease-out}
+#loader-wrapper.loaded .loader-section.section-left{transform:translate(-100%);transition:transform .5s .3s cubic-bezier(.645,.045,.355,1)}
+#loader-wrapper.loaded .loader-section.section-right{transform:translate(100%);transition:transform .5s .3s cubic-bezier(.645,.045,.355,1)}
+@keyframes loaderSpin{0%{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes loaderSpinReverse{0%{transform:rotate(0)}to{transform:rotate(-360deg)}}
+@media(max-width:480px){#loader-wrapper .loader .loader-circle{width:110px;height:110px}#loader-wrapper .loader .loader-text{font-size:20px;margin-top:28px}}
+.search-box input::-webkit-search-cancel-button,.search-box input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+
+/* 纹理预览：名称与改名按钮不越界，避开关闭按钮 */
+#texModalName{padding-right:36px;min-width:0}
+#texModalNameText{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#texModalRenameBtn{flex-shrink:0;padding:2px;line-height:1}
+/* 原图 / 3D 切换 */
+.modal-left{position:relative}
+.tex-preview-toggle{position:absolute;top:10px;left:10px;display:flex;gap:6px;z-index:2}
+.tex-preview-toggle button{padding:4px 10px;font-size:12px;border-radius:6px;border:1px solid var(--border);background:rgba(0,0,0,.45);color:var(--text-secondary);cursor:pointer;font-family:inherit;transition:all .2s}
+.theme-light .tex-preview-toggle button{background:rgba(255,255,255,.85);color:#5a4444}
+.tex-preview-toggle button.active{background:#667eea;color:#fff;border-color:transparent}
+.tex-preview-3d,.tex-preview-raw{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tex-preview-raw img{max-width:100%;max-height:100%;width:auto;height:100%;object-fit:contain;image-rendering:pixelated;border-radius:6px}
 </style>
+<script src="/theme-follow.js"></script>
+<link rel="stylesheet" href="/ui-enhance.css">
+<script src="/ui-enhance.js" defer></script>
 </head>
 <body>
+
+<script>try{if(localStorage.getItem('mcskin_theme')!=='dark')document.body.classList.add('theme-light')}catch(e){}</script>
+<!-- 页面加载过渡页：网页完全加载后播放退场动画并移除 -->
+<div id="loader-wrapper">
+  <div class="loader">
+    <div class="loader-circle"></div>
+    <div class="loader-text">
+      <span class="name" id="loaderName">皮肤站</span>
+      <span class="tip">正在加载，请稍候...</span>
+    </div>
+  </div>
+  <div class="loader-section section-left"></div>
+  <div class="loader-section section-right"></div>
+</div>
+<script>
+(function(){
+  var el = document.getElementById('loader-wrapper');
+  if (!el) return;
+  var done = false, loadDone = false, readyDone = false;
+  function maybeFinish() {
+    if (done || !loadDone || !readyDone) return;
+    done = true;
+    el.classList.add('loaded');
+    setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 1700);
+  }
+  window.__setPageReady = function () { readyDone = true; maybeFinish(); };
+  function onLoad() { loadDone = true; setTimeout(maybeFinish, 300); }
+  if (document.readyState === 'complete') onLoad();
+  else window.addEventListener('load', onLoad);
+  setTimeout(function () { loadDone = true; readyDone = true; maybeFinish(); }, 15000);
+})();
+</script>
 <div class="page">
   <div class="header">
     <h1 id="pageLogo" onclick="logoHome()" style="cursor:pointer"><span class="logo-icon">🎨</span> 皮肤站</h1>
     <div style="display:flex;gap:8px;align-items:center">
-      <a class="back-btn" id="settingsBtn" href="/mcskin-settings" style="display:none">⚙️ 设置</a>
-      <button class="back-btn" id="themeToggleBtn" onclick="toggleTheme()" style="padding:6px 12px">🌙</button>
-      <a class="back-btn" href="/">🏠 返回首页</a>
+      <a class="back-btn" id="loginBtn" onclick="showLoginModal()" style="display:none">🔑 登录</a>
+      <a class="back-btn" href="/">🏠 主页</a>
+      <button class="back-btn btn-icon-only" id="themeToggleBtn" onclick="toggleTheme()" title="切换主题">🌙</button>
+      <a class="back-btn btn-icon-only" id="settingsBtn" href="/mcskin-settings" style="display:none" title="皮肤站设置">⚙️</a>
     </div>
   </div>
-  <div class="card" id="loginPrompt" style="display:none"><h2>🔒 请先登录</h2><p style="color:#8888aa">请先在首页登录后再访问皮肤站。</p></div>
+  <div class="card" id="loginPrompt" style="display:none"><h2>🔒 请登录后再操作</h2><p style="color:#8888aa">登录后即可绑定角色、上传皮肤与披风、管理收藏夹。</p><button class="btn btn-primary" onclick="showLoginModal()" style="margin-top:10px">🔑 登录</button></div>
   <div id="mainPanel" style="display:none">
     <div class="tab-bar">
       <div class="tab active" onclick="switchTab('players')">👤 角色管理</div>
@@ -294,7 +476,7 @@ table select{background:#16162a;border-color:#2a2a3e;color:#e0e0e0}
               <button class="btn-icon" onclick="previewAction('ccw')" title="逆时针旋转">↺</button>
             </div>
           </div>
-          <div class="preview-body" id="previewBody"><div class="placeholder" id="previewPlaceholder">← 点击左侧角色名查看 3D 预览</div></div>
+          <div class="preview-body" id="previewBody"><div class="placeholder" id="previewPlaceholder"><span class="ph-desktop">← 点击左侧角色名查看 3D 预览</span><span class="ph-mobile">↑ 点击上方角色名查看 3D 预览</span></div></div>
           <div class="preview-footer">
             <button class="btn btn-outline btn-sm" id="btn3d" onclick="setPreviewMode('3d')" style="border-color:#667eea;color:#667eea">3D 预览</button>
             <button class="btn btn-outline btn-sm" id="btn2d" onclick="setPreviewMode('2d')">2D 预览</button>
@@ -305,29 +487,30 @@ table select{background:#16162a;border-color:#2a2a3e;color:#e0e0e0}
     </div>
     <div class="tab-content" id="tab-textures">
       <div class="card"><h2>📤 上传纹理</h2>
-        <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
-          <div style="font-size:32px;color:#667eea">📁</div><p>点击或拖拽上传皮肤/披风</p><p style="font-size:11px;color:#555">PNG, max 2MB, Steve: 64x32/64x64, Cape: 2:1</p>
-          <input type="file" id="fileInput" accept="image/png" style="display:none" onchange="handleUpload(this.files)">
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <button class="btn btn-sm btn-outline active" id="btnSkinType" onclick="setUploadType('skin')">皮肤</button>
-          <button class="btn btn-sm btn-outline" id="btnCapeType" onclick="setUploadType('cape')">披风</button>
-          <input id="uploadName" placeholder="纹理名称(可选)" style="flex:1;padding:6px 10px;border:1px solid;border-radius:6px;font-size:13px;min-width:120px;background:transparent">
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <div class="upload-area upload-half" id="uploadSkinArea" onclick="document.getElementById('fileInputSkin').click()" style="flex:1;min-width:220px">
+            <div style="font-size:32px;color:#667eea">🧍</div><p>点击或拖拽上传皮肤</p><p style="font-size:11px;color:#555">PNG, max 4MB, 64x32 / 64x64</p>
+            <input type="file" id="fileInputSkin" accept="image/png" style="display:none" onchange="handleUpload(this.files,'skin')">
+          </div>
+          <div class="upload-area upload-half" id="uploadCapeArea" onclick="document.getElementById('fileInputCape').click()" style="flex:1;min-width:220px">
+            <div style="font-size:32px;color:#667eea">🦸</div><p>点击或拖拽上传披风</p><p style="font-size:11px;color:#555">PNG, max 4MB, 比例 2:1</p>
+            <input type="file" id="fileInputCape" accept="image/png" style="display:none" onchange="handleUpload(this.files,'cape')">
+          </div>
         </div>
         <div id="uploadProgress" style="display:none;font-size:13px;margin-top:8px">上传中...</div>
       </div>
-      <div class="card"><h2>🖼 我的纹理 <span style="font-size:12px;color:#555;font-weight:normal" id="texCount"></span></h2><div id="textureList" class="texture-list"></div><div id="textureEmpty" class="empty">暂无纹理</div></div>
+      <div class="card"><h2>🖼 我的纹理 <span style="font-size:12px;color:#555;font-weight:normal" id="texCount"></span></h2><div class="search-box"><input id="texSearch" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="搜索纹理名称..." onkeydown="if(event.key==='Enter')applyTexFilter()"><select id="texType" onchange="applyTexFilter()"><option value="">全部</option><option value="skin">皮肤</option><option value="cape">披风</option></select><button class="btn btn-sm btn-primary" onclick="applyTexFilter()">搜索</button></div><div id="textureList" class="texture-list"></div><div id="textureEmpty" class="empty">暂无纹理</div></div>
     </div>
     <div class="tab-content" id="tab-closet">
       <div class="card"><h2>⭐ 收藏夹</h2><p style="font-size:13px">从皮肤库收藏纹理，快速分配给角色。点击纹理可直接设置。</p></div>
       <div id="closetList" class="lib-grid"></div><div id="closetEmpty" class="empty" style="display:none">暂无收藏</div>
     </div>
     <div class="tab-content" id="tab-skinlib">
-      <div class="search-box"><input id="libSearch" placeholder="搜索纹理名称..." onkeydown="if(event.key==='Enter')loadSkinlib(1)"><select id="libType" onchange="loadSkinlib(1)"><option value="">全部</option><option value="skin">皮肤</option><option value="cape">披风</option></select><button class="btn btn-sm btn-primary" onclick="loadSkinlib(1)">搜索</button></div>
+      <div class="search-box"><input id="libSearch" name="skinsearch" type="search" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="搜索纹理名称..." onkeydown="if(event.key==='Enter')loadSkinlib(1)"><select id="libType" onchange="loadSkinlib(1)"><option value="">全部</option><option value="skin">皮肤</option><option value="cape">披风</option></select><button class="btn btn-sm btn-primary" onclick="loadSkinlib(1)">搜索</button></div>
       <div id="skinlibList" class="lib-grid"></div><div id="skinlibEmpty" class="empty">暂无公开纹理</div><div id="skinlibNav" class="page-nav"></div>
     </div>
     <div class="tab-content" id="tab-api">
-      <div class="card"><h2>📡 CustomSkinLoader</h2><p style="font-size:13px;margin-bottom:12px">在 <code style="background:rgba(102,126,234,.1);padding:2px 6px;border-radius:4px;color:#667eea">CustomSkinLoader.json</code> 中添加：</p><div class="api-info" id="cslConfig"></div><p style="font-size:12px;margin-top:12px">返回格式：</p><div class="api-info"><code>GET /mcskin/{角色名}.json</code><br><span style="color:#4caf50">{"username":"Steve","skins":{"default":"hash"},"cape":"hash"}</span></div></div>
+      <div class="card"><h2>📡 CustomSkinLoader</h2><p style="font-size:13px;margin-bottom:12px">在 <code style="background:rgba(102,126,234,.1);padding:2px 6px;border-radius:4px;color:#667eea">CustomSkinLoader.json</code> 中添加：</p><div class="api-info" id="cslConfig"></div><p style="font-size:12px;margin-top:12px">返回格式：</p><div class="api-info"><code>GET /mcskin/{角色名}.json</code><br><span style="color:#4caf50">{"username":"Steve","skins":{"default":"hash"},"cape":"hash"}</span></div><p style="font-size:12px;margin-top:14px">📥 <a href="https://github.com/xfl03/MCCustomSkinLoader/releases" target="_blank" rel="noopener" style="color:#667eea;text-decoration:underline">下载 CustomSkinLoader 模组</a></p></div>
       <div class="card"><h2>🔐 Yggdrasil (authlib-injector)</h2><div class="api-info" id="yggUrl"></div><p style="font-size:12px;margin-top:8px">网站账号密码登录，角色名 = 绑定的 MC 角色名</p></div>
     </div>
   </div>
@@ -354,7 +537,23 @@ table select{background:#16162a;border-color:#2a2a3e;color:#e0e0e0}
     </div>
   </div>
 </div>
+<!-- 上传命名弹窗 -->
+<div class="modal-overlay" id="uploadNameModal" onclick="if(event.target===this)closeUploadNameModal()">
+  <div class="modal-box" style="max-width:380px">
+    <div class="modal-close" onclick="closeUploadNameModal()">✕</div>
+    <div class="modal-right" style="width:100%;padding:24px">
+      <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:6px"><span id="uploadNameModalTitle">📤 输入纹理名称</span></h3>
+      <div style="font-size:13px;margin-bottom:8px">名称（留空则使用默认名称）：</div>
+      <input id="uploadNameInput" placeholder="例如：我的皮肤" class="modal-input" onkeydown="if(event.key==='Enter')confirmUploadName()">
+      <div class="modal-actions" style="margin-top:16px">
+        <button class="btn btn-outline btn-sm" onclick="closeUploadNameModal()">取消</button>
+        <button class="btn btn-primary btn-sm" onclick="confirmUploadName()">✓ 确认</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
+<script src="/login-modal.js"></script>
 <script src="/skin-renderer.js">function hasRole(r,n){if(!r)return false;var roles=(" "+r.replace(/,/g," ")+" ");return roles.indexOf(" "+n+" ")>-1||roles.indexOf(" admin ")>-1}</script>
 <script src="/three.min.js">function hasRole(r,n){if(!r)return false;var roles=(" "+r.replace(/,/g," ")+" ");return roles.indexOf(" "+n+" ")>-1||roles.indexOf(" admin ")>-1}</script>
 <script src="/skinview3d.bundle.js">function hasRole(r,n){if(!r)return false;var roles=(" "+r.replace(/,/g," ")+" ");return roles.indexOf(" "+n+" ")>-1||roles.indexOf(" admin ")>-1}</script>
@@ -362,19 +561,22 @@ table select{background:#16162a;border-color:#2a2a3e;color:#e0e0e0}
 const API='/api',TOKEN=localStorage.getItem('xingyue_token')||'';
 let currentUser=null,players=[],textures=[],uploadType='skin',libPage=1;
 let previewViewer=null,previewMode='3d',selectedPlayer=null;
+let _pendingUploadFile=null,_pendingUploadType='skin';
 if(localStorage.getItem('mcskin_theme')==='dark'){document.body.classList.remove('theme-light');document.getElementById('themeToggleBtn').textContent='🌙'}else{document.body.classList.add('theme-light');document.getElementById('themeToggleBtn').textContent='☀️'}
 function toggleTheme(){const l=document.body.classList.toggle('theme-light');localStorage.setItem('mcskin_theme',l?'light':'dark');document.getElementById('themeToggleBtn').textContent=l?'☀️':'🌙'}
 function headers(){return{'Content-Type':'application/json','X-Auth-Token':localStorage.getItem('xingyue_token')||''}}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
-function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
-function showLogin(){document.getElementById('mainPanel').style.display='none';document.getElementById('loginPrompt').style.display='block';toast('请先登录')}
+function esc(s){const d=document.createElement('div');d.textContent=(s==null?'':String(s));return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function jsq(s){return esc(JSON.stringify(s==null?'':String(s)))}
+function showLogin(){document.getElementById('mainPanel').style.display='none';document.getElementById('loginPrompt').style.display='block';const b=document.getElementById('loginBtn');if(b)b.style.display=''}
+function requireLogin(m){toast(m||'请登录后再操作');showLoginModal()}
 async function apiFetch(url,opts){try{const r=await fetch(url,opts||{headers:headers()});if(r.status===401){showLogin();return null}return r}catch(e){return null}}
-function switchTab(n){document.querySelectorAll('.tab').forEach(t=>{const m={players:'角色管理',textures:'我的上传',closet:'收藏夹',skinlib:'皮肤库',api:'接入指南'};t.classList.toggle('active',t.textContent.includes(m[n]||''))});document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));const tab=document.getElementById('tab-'+n);tab.classList.add('active');if(n==='textures'){document.getElementById('textureList').innerHTML='<div style="text-align:center;padding:40px;color:var(--text-secondary)">⏳ 加载中...</div>';document.getElementById('textureEmpty').style.display='none'}else if(n==='closet'){document.getElementById('closetList').innerHTML='<div style="text-align:center;padding:40px;color:var(--text-secondary)">⏳ 加载中...</div>';document.getElementById('closetEmpty').style.display='none'}else if(n==='skinlib'){document.getElementById('skinlibList').innerHTML='<div style="text-align:center;padding:40px;color:var(--text-secondary)">⏳ 加载中...</div>';document.getElementById('skinlibEmpty').style.display='none'}if(n==='skinlib')loadSkinlib(1);if(n==='closet')loadCloset();if(n==='textures')loadTextures()}
+function switchTab(n){document.querySelectorAll('.tab').forEach(t=>{const m={players:'角色管理',textures:'我的上传',closet:'收藏夹',skinlib:'皮肤库',api:'接入指南'};const on=t.textContent.includes(m[n]||'');t.classList.toggle('active',on);if(on){const bar=t.parentElement;if(bar&&bar.scrollWidth>bar.clientWidth){const left=t.offsetLeft-(bar.clientWidth-t.offsetWidth)/2;bar.scrollTo({left:Math.max(0,left),behavior:'smooth'})}}});document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));const tab=document.getElementById('tab-'+n);tab.classList.add('active');if(n==='textures'){document.getElementById('textureList').innerHTML='<div style="text-align:center;padding:40px;color:var(--text-secondary)">⏳ 加载中...</div>';document.getElementById('textureEmpty').style.display='none'}else if(n==='closet'){document.getElementById('closetList').innerHTML='<div style="text-align:center;padding:40px;color:var(--text-secondary)">⏳ 加载中...</div>';document.getElementById('closetEmpty').style.display='none'}else if(n==='skinlib'){document.getElementById('skinlibList').innerHTML='<div style="text-align:center;padding:40px;color:var(--text-secondary)">⏳ 加载中...</div>';document.getElementById('skinlibEmpty').style.display='none'}if(n==='skinlib')loadSkinlib(1);if(n==='closet')loadCloset();if(n==='textures')loadTextures()}
 function logoHome(){const a=document.querySelector('.tab-content.active');if(a&&a.id!=='tab-players'){switchTab('players')}else{location.reload()}}
-(function init(){if(!TOKEN){document.getElementById('loginPrompt').style.display='block';return}try{currentUser=JSON.parse(localStorage.getItem('xingyue_user')||'{}')}catch(e){}if(!currentUser||!currentUser.username){document.getElementById('loginPrompt').style.display='block';return}document.getElementById('mainPanel').style.display='block';if(hasRole(currentUser.role,'admin'))document.getElementById('settingsBtn').style.display='';const b=location.origin;document.getElementById('cslConfig').innerHTML='{<br>&nbsp;&nbsp;<span style="color:#667eea">"name"</span>: <span style="color:#4caf50">"星玥未眠"</span>,<br>&nbsp;&nbsp;<span style="color:#667eea">"type"</span>: <span style="color:#4caf50">"CustomSkinAPI"</span>,<br>&nbsp;&nbsp;<span style="color:#667eea">"root"</span>: <span style="color:#4caf50">"'+b+'/mcskin/"</span>,<br>&nbsp;&nbsp;<span style="color:#667eea">"userAgent"</span>: <span style="color:#4caf50">"CustomSkinLoader/xywm"</span><br>}';document.getElementById('yggUrl').innerHTML='Yggdrasil: <code>'+b+'/api/yggdrasil</code>';fetch(API+'/landing').then(r=>r.json()).then(l=>{if(l.mcskinTitle){const t=l.mcskinTitle;const m=t.match(/^(\S+)\s*(.*)/);document.getElementById('pageLogo').innerHTML=m?'<span class="logo-icon">'+m[1]+'</span> '+m[2]:t;}if(l.mcskinPageTitle)document.title=l.mcskinPageTitle}).catch(()=>{});loadPlayers();loadTextures();loadSkinTgInfo()})();
-async function loadPlayers(){try{const r=await apiFetch(API+'/mcskin/players',{headers:headers()});players=await r.json();renderPlayerTable()}catch(e){}}
+(async function init(){if(!TOKEN){document.getElementById('loginPrompt').style.display='block';const lb=document.getElementById('loginBtn');if(lb)lb.style.display='';if(window.__setPageReady)window.__setPageReady();return}const lb0=document.getElementById('loginBtn');if(lb0)lb0.style.display='none';try{currentUser=JSON.parse(localStorage.getItem('xingyue_user')||'{}')}catch(e){}if(!currentUser||!currentUser.username){document.getElementById('loginPrompt').style.display='block';if(lb0)lb0.style.display='';if(window.__setPageReady)window.__setPageReady();return}document.getElementById('mainPanel').style.display='block';if(hasRole(currentUser.role,'admin'))document.getElementById('settingsBtn').style.display='';const b=location.origin;document.getElementById('cslConfig').innerHTML='{<br>&nbsp;&nbsp;<span style="color:#667eea">"name"</span>: <span style="color:#4caf50">"星玥未眠"</span>,<br>&nbsp;&nbsp;<span style="color:#667eea">"type"</span>: <span style="color:#4caf50">"CustomSkinAPI"</span>,<br>&nbsp;&nbsp;<span style="color:#667eea">"root"</span>: <span style="color:#4caf50">"'+b+'/mcskin/"</span>,<br>&nbsp;&nbsp;<span style="color:#667eea">"userAgent"</span>: <span style="color:#4caf50">"CustomSkinLoader/xywm"</span><br>}';document.getElementById('yggUrl').innerHTML='Yggdrasil: <code>'+b+'/api/yggdrasil</code>';await fetch(API+'/landing').then(r=>r.json()).then(l=>{if(l.mcskinTitle){const t=l.mcskinTitle;const m=t.match(/^(\S+)\s*(.*)/);document.getElementById('pageLogo').innerHTML=m?'<span class="logo-icon">'+m[1]+'</span> '+m[2]:t;const _ln=document.getElementById('loaderName');if(_ln){const E=/^(?:[\u2190-\u24FF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]|[\uD800-\uDBFF][\uDC00-\uDFFF])+$/;let _n=(m&&m[2]&&E.test(m[1]))?m[2]:t;if(E.test(_n)||!/\S/.test(_n))_n='皮肤站';_ln.textContent=_n;}}if(l.mcskinPageTitle)document.title=l.mcskinPageTitle}).catch(()=>{});try{await loadPlayers();await loadTextures();await loadSkinTgInfo();}finally{if(window.__setPageReady)window.__setPageReady();}})();
+async function loadPlayers(){try{const r=await apiFetch(API+'/mcskin/players',{headers:headers()});players=await r.json();renderPlayerTable()}catch(e){toast('角色列表加载失败')}}
 function renderPlayerTable(){const tb=document.getElementById('playerTableBody');if(!players.length){tb.innerHTML='<tr><td colspan="4" class="empty">暂无角色</td></tr>';return}tb.innerHTML=players.map((p,i)=>'<tr'+(selectedPlayer===p.name?' style="background:rgba(102,126,234,.08)"':'')+'><td style="color:#555;font-family:monospace;font-size:12px">'+String(i+1).padStart(6,'0')+'</td><td class="name-cell" onclick="selectPlayer(\''+esc(p.name)+'\')">'+esc(p.name)+'</td><td><select onchange="changeModel(\''+esc(p.name)+'\',this.value)"><option value="default"'+(!p.slim?' selected':'')+'>Default (Steve)</option><option value="slim"'+(p.slim?' selected':'')+'>Slim (Alex)</option></select></td><td><div class="actions"><button class="btn btn-outline btn-sm" onclick="renamePlayer(\''+esc(p.name)+'\')">修改角色名</button><button class="btn btn-danger btn-sm" onclick="clearSkin(\''+esc(p.name)+'\')">删除皮肤</button><button class="btn btn-danger btn-sm" onclick="clearCape(\''+esc(p.name)+'\')">删除披风</button><button class="btn btn-danger btn-sm" onclick="removePlayer(\''+esc(p.name)+'\')">删除角色</button></div></td></tr>').join('')}
-function showAddPlayer(){document.getElementById('addPlayerForm').style.display='block';document.getElementById('newPlayerName').focus()}
+function showAddPlayer(){if(!TOKEN){requireLogin();return}document.getElementById('addPlayerForm').style.display='block';document.getElementById('newPlayerName').focus()}
 async function addPlayer(){const n=document.getElementById('newPlayerName').value.trim();if(!n)return;try{const r=await apiFetch(API+'/mcskin/players/add',{method:'POST',headers:headers(),body:JSON.stringify({name:n})});if(r.ok){toast('绑定成功');document.getElementById('newPlayerName').value='';document.getElementById('addPlayerForm').style.display='none';loadPlayers()}else{toast((await r.json()).error||'失败')}}catch(e){toast('网络错误')}}
 async function removePlayer(n){if(!confirm('确定删除 '+n+'？'))return;await apiFetch(API+'/mcskin/players/remove',{method:'POST',headers:headers(),body:JSON.stringify({name:n})});toast('已删除');if(selectedPlayer===n){selectedPlayer=null;clearPreview()}loadPlayers()}
 async function changeModel(n,v){await apiFetch(API+'/mcskin/slim',{method:'POST',headers:headers(),body:JSON.stringify({player:n,slim:v==='slim'})});await loadPlayers();refreshPreview()}
@@ -383,17 +585,120 @@ async function clearCape(n){if(!confirm('删除 '+n+' 的披风？'))return;awai
 function renamePlayer(n){toast('修改角色名功能暂不可用')}
 function selectPlayer(name){selectedPlayer=name;renderPlayerTable();refreshPreview()}
 function refreshPreview(){const p=players.find(x=>x.name===selectedPlayer);if(!p){clearPreview();return}document.getElementById('previewTitle').textContent=p.name+' ('+(p.slim?'Alex':'Steve')+')';document.getElementById('btnDeleteSkin').style.display=(p&&p.skinHash)?'':'none';if(previewMode==='3d')render3D(p);else render2D(p)}
-function clearPreview(){document.getElementById('previewTitle').textContent='角色信息（点击角色名预览）';document.getElementById('previewBody').innerHTML='<div class="placeholder">← 点击左侧角色名查看预览</div>';document.getElementById('btnDeleteSkin').style.display='none';if(previewViewer){try{previewViewer.dispose()}catch(e){}previewViewer=null}}
+function clearPreview(){document.getElementById('previewTitle').textContent='角色信息（点击角色名预览）';document.getElementById('previewBody').innerHTML='<div class="placeholder">← 点击左侧角色名查看预览</div>';document.getElementById('btnDeleteSkin').style.display='none';pvDispose(previewViewer);previewViewer=null}
 async function deleteCurrentSkin(){if(!selectedPlayer)return;const p=players.find(x=>x.name===selectedPlayer);if(!p||!p.skinHash)return;if(!confirm('删除 '+p.name+' 的皮肤？'))return;await apiFetch(API+'/mcskin/texture/set',{method:'POST',headers:headers(),body:JSON.stringify({player:selectedPlayer,type:'skin',hash:null})});toast('已删除');loadPlayers();refreshPreview()}
-function render3D(p){const body=document.getElementById('previewBody');if(!p.skinHash){body.innerHTML='<div class="placeholder">该角色未设置皮肤</div>';return}body.innerHTML='';const c=document.createElement('canvas');c.style.width='100%';c.style.height='380px';body.appendChild(c);
-try{if(previewViewer){try{previewViewer.dispose()}catch(e){}previewViewer=null}previewViewer=new skinview3d.SkinViewer({canvas:c,width:340,height:380});previewViewer.zoom=1;previewViewer.loadSkin('/mcskin/textures/'+p.skinHash,p.slim?'alex':'default');if(p.capeHash)previewViewer.loadCape('/mcskin/textures/'+p.capeHash);previewViewer.autoRotate=true;previewViewer.autoRotateSpeed=4;previewViewer.animation=new skinview3d.IdleAnimation()}catch(e){console.error(e);body.innerHTML='<div class="placeholder">预览加载失败</div>'}}
-function render2D(p){const body=document.getElementById('previewBody');if(!p.skinHash){body.innerHTML='<div class="placeholder">该角色未设置皮肤</div>';return}body.innerHTML='<img src="/mcskin/textures/'+p.skinHash+'" style="width:280px;image-rendering:pixelated;border-radius:8px">'}
-function previewAction(act){if(!previewViewer)return;if(act==='cw'){previewViewer.autoRotate=true;previewViewer.autoRotateSpeed=4;toast('顺时针旋转')}else if(act==='pause'){previewViewer.autoRotate=!previewViewer.autoRotate;toast(previewViewer.autoRotate?'已继续':'已暂停')}else if(act==='ccw'){previewViewer.autoRotate=true;previewViewer.autoRotateSpeed=-4;toast('逆时针旋转')}}
+/* ===== 3D 预览通用助手：舞台尺寸自适应，避免拉伸变形 ===== */
+function pvMount(host,skinUrl,model,capeUrl,zoom){
+  if(!host)return null;
+  host.innerHTML='';
+  const stage=document.createElement('div');stage.className='pv-stage';
+  host.appendChild(stage);
+  const c=document.createElement('canvas');stage.appendChild(c);
+  const sz=pvSize(stage);
+  let v=null;
+  try{v=new skinview3d.SkinViewer({canvas:c,width:sz.w,height:sz.h})}catch(e){return null}
+  v._stage=stage;v._alive=true;
+  try{v.zoom=(typeof zoom==='number'?zoom:0.85);if(skinUrl)v.loadSkin(skinUrl,model||'default');if(capeUrl)v.loadCape(capeUrl,{backEquipment:'cape'});v.autoRotate=true;v.autoRotateSpeed=1;v.animation=new skinview3d.IdleAnimation()}catch(e){}
+  pvObserve(v);
+  return v;
+}
+function pvSize(stage){
+  const rect=stage.getBoundingClientRect();
+  const w=Math.max(80,Math.round(rect.width||stage.clientWidth||300));
+  const h=Math.max(80,Math.round(rect.height||stage.clientHeight||300));
+  return {w:w,h:h};
+}
+function pvFit(v){
+  if(!v||!v._alive)return;
+  const stage=v._stage;if(!stage||!document.body.contains(stage))return;
+  const sz=pvSize(stage);
+  try{v.setSize(sz.w,sz.h)}catch(e){}
+  try{v.canvas.style.width=sz.w+'px';v.canvas.style.height=sz.h+'px'}catch(e){}
+}
+function pvObserve(v){
+  const stage=v._stage;if(!stage)return;
+  if(window.ResizeObserver){
+    try{v._ro=new ResizeObserver(function(){pvFit(v)});v._ro.observe(stage);return}catch(e){}
+  }
+  v._onResize=function(){pvFit(v)};
+  window.addEventListener('resize',v._onResize);
+  window.addEventListener('orientationchange',v._onResize);
+  setTimeout(function(){pvFit(v)},60);
+}
+function pvDispose(v){
+  if(!v)return;
+  v._alive=false;
+  try{if(v._ro)v._ro.disconnect()}catch(e){}
+  try{if(v._onResize){window.removeEventListener('resize',v._onResize);window.removeEventListener('orientationchange',v._onResize)}}catch(e){}
+  try{v.dispose()}catch(e){}
+}
+
+/* ===== 弹窗打开时禁止背景滚动 ===== */
+let _pvScrollY=0;
+function pvLockScroll(){
+  if(document.body.dataset.pvLock==='1')return;
+  _pvScrollY=window.pageYOffset||document.documentElement.scrollTop||0;
+  document.body.dataset.pvLock='1';
+  document.body.style.position='fixed';
+  document.body.style.top=(-_pvScrollY)+'px';
+  document.body.style.left='0';
+  document.body.style.right='0';
+  document.body.style.width='100%';
+  document.body.style.overflow='hidden';
+}
+function pvUnlockScroll(){
+  if(document.body.dataset.pvLock!=='1')return;
+  delete document.body.dataset.pvLock;
+  document.body.style.position='';
+  document.body.style.top='';
+  document.body.style.left='';
+  document.body.style.right='';
+  document.body.style.width='';
+  document.body.style.overflow='';
+  window.scrollTo(0,_pvScrollY);
+}
+
+function render3D(p){
+  const body=document.getElementById('previewBody');
+  pvDispose(previewViewer);previewViewer=null;
+  if(!p.skinHash){body.innerHTML='<div class="placeholder">该角色未设置皮肤</div>';return}
+  const v=pvMount(body,'/mcskin/textures/'+p.skinHash+'?proxy=1',p.slim?'alex':'default',p.capeHash?'/mcskin/textures/'+p.capeHash+'?proxy=1':null);
+  if(!v){body.innerHTML='<div class="placeholder">预览加载失败</div>';return}
+  previewViewer=v;
+  setTimeout(function(){pvFit(v)},80);
+}
+function render2D(p){
+  const body=document.getElementById('previewBody');
+  pvDispose(previewViewer);previewViewer=null;
+  if(!p.skinHash){body.innerHTML='<div class="placeholder">该角色未设置皮肤</div>';return}
+  body.innerHTML='<img class="pv-2d" src="/mcskin/textures/'+p.skinHash+'?proxy=1" alt="">';
+}
+function previewAction(act){if(!previewViewer)return;if(act==='cw'){previewViewer.autoRotate=true;previewViewer.autoRotateSpeed=1;toast('顺时针旋转')}else if(act==='pause'){previewViewer.autoRotate=!previewViewer.autoRotate;toast(previewViewer.autoRotate?'已继续':'已暂停')}else if(act==='ccw'){previewViewer.autoRotate=true;previewViewer.autoRotateSpeed=-1;toast('逆时针旋转')}}
 function setPreviewMode(mode){previewMode=mode;document.getElementById('btn3d').style.borderColor=mode==='3d'?'#667eea':'';document.getElementById('btn3d').style.color=mode==='3d'?'#667eea':'';document.getElementById('btn2d').style.borderColor=mode==='2d'?'#667eea':'';document.getElementById('btn2d').style.color=mode==='2d'?'#667eea':'';refreshPreview()}
-async function loadTextures(){try{const r=await apiFetch(API+'/mcskin/textures',{headers:headers()});textures=await r.json();renderTextures()}catch(e){}}
-function renderTextures(){const el=document.getElementById('textureList');const emp=document.getElementById('textureEmpty');const ct=document.getElementById('texCount');ct.textContent='('+textures.length+')';if(!textures.length){el.innerHTML='';emp.style.display='block';return}emp.style.display='none';el.innerHTML=textures.map(t=>'<div class="texture-item" title="'+esc(t.name)+' ('+t.type+', '+(t.isPublic?'公开':'私有')+')" onclick="openTexModal(\''+t.hash+'\',\''+t.type+'\',\''+esc(t.name)+'\',\''+esc(t.uploader)+'\','+t.size+','+t.isPublic+')"><div class="thumb-3d" data-skin="'+t.hash+'" data-type="'+t.type+'"></div><div class="tex-name">'+esc(t.name)+'</div><button class="del" onclick="event.stopPropagation();removeTexture(\''+t.hash+'\')">&times;</button></div>').join('');requestAnimationFrame(()=>initThumbs())}
-function initThumbs(){document.querySelectorAll('.thumb-3d[data-skin],.lib-thumb[data-skin]').forEach(el=>{const hash=el.dataset.skin;if(el._sv)return;try{const h=el.clientHeight||el.getBoundingClientRect().width||160;const sc=Math.min(14,Math.max(2,h/32*0.92));const v=new SkinViewer(el,{scale:sc,interactive:false});v.loadSkin('/mcskin/textures/'+hash,'default');v.autoRotate=true;v.autoRotateSpeed=4;v.zoom=1;el._sv=v}catch(e){el.innerHTML='<img src="/mcskin/textures/'+hash+'" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;border-radius:6px">'}})}
-function drawBusts(){document.querySelectorAll('.texture-item canvas[data-skin],.lib-bust[data-skin]').forEach(c=>{const hash=c.dataset.skin;const type=c.dataset.type;const img=new Image();img.crossOrigin='anonymous';img.onload=()=>drawBust(c,img,type);img.onerror=()=>{c.style.background='#16162a';c.style.height='140px';c.style.display='flex';c.style.alignItems='center';c.style.justifyContent='center';c.style.color='#555';c.style.fontSize='11px';c.innerHTML='⚠️'};img.src='/mcskin/textures/'+hash})}
+async function loadTextures(){try{const r=await apiFetch(API+'/mcskin/textures',{headers:headers()});textures=await r.json();renderTextures()}catch(e){toast('纹理列表加载失败')}}
+let texFilter={q:'',type:''};
+function applyTexFilter(){const inp=document.getElementById('texSearch');const sel=document.getElementById('texType');texFilter={q:(inp&&inp.value||'').trim().toLowerCase(),type:sel?sel.value:''};renderTextures()}
+function renderTextures(){const src=textures.filter(function(t){if(texFilter.type&&t.type!==texFilter.type)return false;if(texFilter.q&&String(t.name||'').toLowerCase().indexOf(texFilter.q)<0)return false;return true});const el=document.getElementById('textureList');const emp=document.getElementById('textureEmpty');const ct=document.getElementById('texCount');ct.textContent='('+src.length+(src.length!==textures.length?'/'+textures.length:'')+')';if(!textures.length){el.innerHTML='';emp.textContent='暂无纹理';emp.style.display='block';return}if(!src.length){el.innerHTML='';emp.textContent='没有匹配的纹理';emp.style.display='block';return}emp.style.display='none';el.innerHTML=src.map(t=>'<div class="texture-item" title="'+esc(t.name)+' ('+t.type+', '+(t.isPublic?'公开':'私有')+')" onclick="openTexModal(\''+t.hash+'\','+jsq(t.type)+','+jsq(t.name)+','+jsq(t.uploader)+','+t.size+','+t.isPublic+')"><div class="thumb-3d" data-skin="'+t.hash+'" data-type="'+t.type+'"></div><div class="tex-name">'+esc(t.name)+'</div><div class="tex-meta"><span class="tag model" data-mb style="display:none"></span><span class="tag type'+(t.type==='cape'?' cape':'')+'">'+(t.type==='skin'?'皮肤':'披风')+'</span>'+(t.isPublic?'':'<span class="tag red">私有</span>')+'</div><button class="del" onclick="event.stopPropagation();removeTexture(\''+t.hash+'\')">&times;</button></div>').join('');requestAnimationFrame(()=>initThumbs())}
+let _thumbIO=null;
+function initThumbs(){
+  const els=Array.from(document.querySelectorAll('.thumb-3d[data-skin],.lib-thumb[data-skin]'));
+  if(!('IntersectionObserver' in window)){els.forEach(renderThumbNow);return}
+  if(!_thumbIO){_thumbIO=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){_thumbIO.unobserve(en.target);renderThumbNow(en.target)}})},{rootMargin:'240px 0px'})}
+  els.forEach(function(el){if(el._rk)return;el._rk=true;el.classList.add('thumb-loading');_thumbIO.observe(el)});
+}
+function renderThumbNow(el){
+  if(!el||el.dataset._p)return;el.dataset._p='1';
+  const url='/mcskin/textures/'+el.dataset.skin+'?proxy=1';
+  const type=el.dataset.type==='cape'?'cape':'skin';
+  const f=window.renderSkinCard;
+  const item=el.closest('.texture-item')||el.closest('.lib-card');
+  const mb=item?item.querySelector('[data-mb]'):null;
+  if(typeof f==='function'){f(el,url,type,function(meta){
+    if(mb){if(meta&&meta.type==='skin'){mb.textContent=meta.slim?'Alex':'Steve';mb.style.display='';mb.classList.toggle('slim',!!meta.slim)}else{mb.style.display='none'}}
+  })}
+  else{el.classList.remove('thumb-loading');el.innerHTML='<img src="'+url+'" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated">'}
+}
+function drawBusts(){document.querySelectorAll('.texture-item canvas[data-skin],.lib-bust[data-skin]').forEach(c=>{const hash=c.dataset.skin;const type=c.dataset.type;const img=new Image();img.crossOrigin='anonymous';img.onload=()=>drawBust(c,img,type);img.onerror=()=>{c.style.background='#16162a';c.style.height='140px';c.style.display='flex';c.style.alignItems='center';c.style.justifyContent='center';c.style.color='#555';c.style.fontSize='11px';c.innerHTML='⚠️'};img.src='/mcskin/textures/'+hash+'?proxy=1'})}
 function drawBust(canvas,img,type){
   const w=140,h=187;canvas.width=w*2;canvas.height=h*2;
   const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
@@ -417,40 +722,72 @@ function drawBust(canvas,img,type){
 }
 function applyTexture(hash,type){if(selectedPlayer){apiFetch(API+'/mcskin/texture/set',{method:'POST',headers:headers(),body:JSON.stringify({player:selectedPlayer,type,hash})}).then(()=>{toast('已设置');loadPlayers();refreshPreview()})}else{toast('请先选择角色')}}
 async function removeTexture(h){if(!confirm('删除？'))return;await apiFetch(API+'/mcskin/texture/remove',{method:'POST',headers:headers(),body:JSON.stringify({hash:h})});toast('已删除');loadTextures();loadPlayers()}
-function setUploadType(t){uploadType=t;document.getElementById('btnSkinType').classList.toggle('active',t==='skin');document.getElementById('btnCapeType').classList.toggle('active',t==='cape')}
-async function handleUpload(files){if(!files.length)return;const f=files[0];if(!f.name.endsWith('.png')){toast('仅PNG');return}if(f.size>4*1024*1024){toast('最大4MB');return}
-const customName=document.getElementById('uploadName').value||null;document.getElementById('fileInput').value='';
-try{
-if(skinTgInfo&&skinTgInfo.enabled&&skinTgInfo.workerUrl&&skinTgInfo.storeKey){
-// ===== TG 直传模式：浏览器→Worker→TG，服务器只收登记信息 =====
-let uploadedMsgId=null;
-try{
-const buf=await f.arrayBuffer();
-let dims=null;try{const bmp=await createImageBitmap(new Blob([buf],{type:'image/png'}));dims={w:bmp.width,h:bmp.height};bmp.close&&bmp.close()}catch(e){}
-if(!dims){toast('不是有效的PNG');return}
-const dimOk=uploadType==='cape'?(dims.w>0&&dims.h>0&&dims.w%2===0&&dims.h===dims.w/2):(dims.w>0&&dims.h>0&&dims.w%64===0&&dims.h%32===0);
-if(!dimOk){toast('尺寸不合法（皮肤需64x32倍数 / 披风2:1）');return}
-setUploadProgress('计算哈希...');
-const hash=await sha256Hex(buf);
-const cr=await apiFetch(API+'/mcskin/check-hash?hash='+hash+'&type='+uploadType,{headers:headers()});
-if(cr){const cd=await cr.json();if(cd.exists){toast('已存在相同纹理，直接复用');document.getElementById('uploadName').value='';loadTextures();return}}
-setUploadProgress('直传云储存... 0%');
-const up=await uploadToWorker(new Blob([buf],{type:'image/png'}),skinTgInfo,hash+'.png',(l,t)=>setUploadProgress('直传云储存... '+Math.round(l/t*100)+'%'));
-if(up.message_id)uploadedMsgId=up.message_id;
-setUploadProgress('登记中...');
-const res=await apiFetch(API+'/mcskin/register-tg',{method:'POST',headers:headers(),body:JSON.stringify({type:uploadType,hash:hash,name:customName,size:f.size,fileId:up.file_id,filePath:up.file_path||null,messageId:up.message_id})});
-setUploadProgress(null);
-if(res&&res.ok){toast('上传成功');document.getElementById('uploadName').value='';loadTextures()}
-else toast((res?(await res.json()).error:null)||'失败');
-}catch(err){
-if(uploadedMsgId){toast('正在清理云端残余...');try{await fetch(skinTgInfo.workerUrl.replace(/\/$/,'')+'/del/cleanup?msgIds='+uploadedMsgId,{method:'DELETE',headers:{'X-Store-Key':skinTgInfo.storeKey}})}catch(e){}}
-throw err;
+function setUploadType(t){uploadType=t;document.getElementById('btnSkinType')?.classList.toggle('active',t==='skin');document.getElementById('btnCapeType')?.classList.toggle('active',t==='cape')}
+// 选择文件后弹出命名弹窗
+function handleUpload(files,type){
+  if(!files||!files.length)return;
+  const f=files[0];
+  if(!f.name.endsWith('.png')){toast('仅PNG');return}
+  if(f.size>4*1024*1024){toast('最大4MB');return}
+  _pendingUploadFile=f;
+  _pendingUploadType=type||'skin';
+  document.getElementById('uploadNameModalTitle').textContent=(type==='cape'?'🦸 上传披风':'🧍 上传皮肤');
+  const defName=(type==='cape'?'cape_':'skin_')+f.name.replace(/\.png$/i,'');
+  document.getElementById('uploadNameInput').value='';
+  document.getElementById('uploadNameInput').placeholder='默认：'+defName;
+  document.getElementById('uploadNameModal').classList.add('show');
+  setTimeout(()=>document.getElementById('uploadNameInput').focus(),50);
 }
-}else{
-// ===== 本地模式 =====
-setUploadProgress('上传中...');
-const r=new FileReader();r.onload=async function(e){try{const res=await apiFetch(API+'/mcskin/upload',{method:'POST',headers:headers(),body:JSON.stringify({type:uploadType,data:e.target.result,name:customName})});setUploadProgress(null);if(res.ok){toast('上传成功');document.getElementById('uploadName').value='';loadTextures()}else{toast((await res.json()).error||'失败')}}catch(err){setUploadProgress(null);toast('网络错误')}};r.readAsDataURL(f)}
-}catch(err){setUploadProgress(null);toast('上传失败: '+err.message)}}
+function closeUploadNameModal(){
+  document.getElementById('uploadNameModal').classList.remove('show');
+  _pendingUploadFile=null;
+}
+function confirmUploadName(){
+  const input=document.getElementById('uploadNameInput');
+  let name=input.value.trim();
+  const f=_pendingUploadFile;
+  const type=_pendingUploadType;
+  if(!f){closeUploadNameModal();return}
+  if(!name){
+    name=(type==='cape'?'cape_':'skin_')+f.name.replace(/\.png$/i,'');
+  }
+  document.getElementById('uploadNameModal').classList.remove('show');
+  _pendingUploadFile=null;
+  doUpload(f,type,name);
+}
+// 实际上传
+async function doUpload(f,uploadType,customName){
+  try{
+  if(skinTgInfo&&skinTgInfo.enabled&&skinTgInfo.workerUrl&&skinTgInfo.storeKey){
+  // ===== TG 直传模式：浏览器→Worker→TG，服务器只收登记信息 =====
+  let uploadedMsgId=null;
+  try{
+  const buf=await f.arrayBuffer();
+  let dims=null;try{const bmp=await createImageBitmap(new Blob([buf],{type:'image/png'}));dims={w:bmp.width,h:bmp.height};bmp.close&&bmp.close()}catch(e){}
+  if(!dims){toast('不是有效的PNG');return}
+  const dimOk=uploadType==='cape'?(dims.w>0&&dims.h>0&&dims.w%2===0&&dims.h===dims.w/2):(dims.w>0&&dims.h>0&&dims.w%64===0&&dims.h%32===0);
+  if(!dimOk){toast('尺寸不合法（皮肤需64x32倍数 / 披风2:1）');return}
+  setUploadProgress('计算哈希...');
+  const hash=await sha256Hex(buf);
+  const cr=await apiFetch(API+'/mcskin/check-hash?hash='+hash+'&type='+uploadType,{headers:headers()});
+  if(cr){const cd=await cr.json();if(cd.exists){toast('已存在相同纹理，直接复用');loadTextures();return}}
+  setUploadProgress('直传云储存... 0%');
+  const up=await uploadToWorker(new Blob([buf],{type:'image/png'}),skinTgInfo,hash+'.png',(l,t)=>setUploadProgress('直传云储存... '+Math.round(l/t*100)+'%'));
+  if(up.message_id)uploadedMsgId=up.message_id;
+  setUploadProgress('登记中...');
+  const res=await apiFetch(API+'/mcskin/register-tg',{method:'POST',headers:headers(),body:JSON.stringify({type:uploadType,hash:hash,name:customName,size:f.size,fileId:up.file_id,filePath:up.file_path||null,messageId:up.message_id})});
+  setUploadProgress(null);
+  if(res&&res.ok){toast('上传成功');loadTextures()}
+  else toast((res?(await res.json()).error:null)||'失败');
+  }catch(err){
+  if(uploadedMsgId){toast('正在清理云端残余...');try{await fetch(skinTgInfo.workerUrl.replace(/\/$/,'')+'/del/cleanup?msgIds='+uploadedMsgId,{method:'DELETE',headers:{'X-Store-Key':skinTgInfo.storeKey}})}catch(e){}}
+  throw err;
+  }
+  }else{
+  // ===== 本地模式 =====
+  setUploadProgress('上传中...');
+  const r=new FileReader();r.onload=async function(e){try{const res=await apiFetch(API+'/mcskin/upload',{method:'POST',headers:headers(),body:JSON.stringify({type:uploadType,data:e.target.result,name:customName})});setUploadProgress(null);if(res.ok){toast('上传成功');loadTextures()}else{toast((await res.json()).error||'失败')}}catch(err){setUploadProgress(null);toast('网络错误')}};r.readAsDataURL(f)}
+  }catch(err){setUploadProgress(null);toast('上传失败: '+err.message)}}
 
 // ===== TG 直传辅助 =====
 let skinTgInfo=null;
@@ -458,17 +795,30 @@ async function loadSkinTgInfo(){try{const r=await apiFetch(API+'/mcskin/tg-info'
 function setUploadProgress(t){const el=document.getElementById('uploadProgress');el.style.display=t?'block':'none';el.textContent=t||''}
 async function sha256Hex(buf){if(typeof crypto!=='undefined'&&crypto.subtle){const h=await crypto.subtle.digest('SHA-256',buf);return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('')}const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];function rr(x,n){return(x>>>n)|(x<<(32-n))}function ch(x,y,z){return(x&y)^(~x&z)}function maj(x,y,z){return(x&y)^(x&z)^(y&z)}function ep0(x){return rr(x,2)^rr(x,13)^rr(x,22)}function ep1(x){return rr(x,6)^rr(x,11)^rr(x,25)}const bytes=new Uint8Array(buf);const l=bytes.length;const total=((l+9+63)>>6)<<6;const pd=new Uint8Array(total);pd.set(bytes);pd[l]=0x80;new DataView(pd.buffer).setUint32(total-8,Math.floor(l*8/0x100000000));new DataView(pd.buffer).setUint32(total-4,l*8>>>0);let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;for(let i=0;i<pd.length;i+=64){const W=new Array(64);const dv=new DataView(pd.buffer,i,64);for(let j=0;j<16;j++)W[j]=dv.getUint32(j*4);for(let j=16;j<64;j++){const s0=rr(W[j-15],7)^rr(W[j-15],18)^(W[j-15]>>>3);const s1=rr(W[j-2],17)^rr(W[j-2],19)^(W[j-2]>>>10);W[j]=(W[j-16]+s0+W[j-7]+s1)>>>0;}let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;for(let j=0;j<64;j++){const S1=ep1(e);const t1=(h+ch(e,f,g)+S1+W[j]+K[j])>>>0;const S0=ep0(a);const t2=(S0+maj(a,b,c))>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}h0=(h0+a)>>>0;h1=(h1+b)>>>0;h2=(h2+c)>>>0;h3=(h3+d)>>>0;h4=(h4+e)>>>0;h5=(h5+f)>>>0;h6=(h6+g)>>>0;h7=(h7+h)>>>0;}return[h0,h1,h2,h3,h4,h5,h6,h7].map(x=>x.toString(16).padStart(8,'0')).join('')}
 function uploadToWorker(blob,tgInfo,name,onProgress){return new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open('POST',tgInfo.workerUrl.replace(/\/$/,'')+'/upload',true);xhr.setRequestHeader('X-Store-Key',tgInfo.storeKey);xhr.upload.onprogress=e=>{if(e.lengthComputable&&onProgress)onProgress(e.loaded,e.total)};xhr.onload=()=>{try{const d=JSON.parse(xhr.responseText);if(xhr.status===200&&d.ok)resolve(d);else reject(new Error(d.error||'HTTP '+xhr.status))}catch(err){reject(new Error('响应解析失败'))}};xhr.onerror=()=>reject(new Error('网络错误'));const fd=new FormData();fd.append('file',blob,name);xhr.send(fd)})}
-const ua=document.getElementById('uploadArea');ua.addEventListener('dragover',e=>{e.preventDefault();ua.classList.add('drag')});ua.addEventListener('dragleave',()=>ua.classList.remove('drag'));ua.addEventListener('drop',e=>{e.preventDefault();ua.classList.remove('drag');handleUpload(e.dataTransfer.files)});
-async function loadCloset(){try{const r=await apiFetch(API+'/mcskin/closet',{headers:headers()});const items=await r.json();const el=document.getElementById('closetList');const emp=document.getElementById('closetEmpty');if(!items.length){el.innerHTML='';emp.style.display='block';return}emp.style.display='none';el.innerHTML=items.map(t=>'<div class="lib-card" onclick="openTexModal(\''+t.hash+'\',\''+t.type+'\',\''+esc(t.name)+'\',\''+esc(t.uploader)+'\','+t.size+','+t.isPublic+')"><div class="lib-thumb" data-skin="'+t.hash+'" data-type="'+t.type+'"></div><div class="lib-name">'+esc(t.name)+'</div><div class="lib-actions"><button class="btn btn-sm btn-outline" onclick="event.stopPropagation();removeCloset(\''+t.hash+'\')">取消</button></div></div>').join('');requestAnimationFrame(()=>initThumbs());}catch(e){}}
+[['uploadSkinArea','skin'],['uploadCapeArea','cape']].forEach(function(pair){
+  const ua=document.getElementById(pair[0]);
+  if(!ua)return;
+  const typ=pair[1];
+  ua.addEventListener('dragover',e=>{e.preventDefault();ua.classList.add('drag')});
+  ua.addEventListener('dragleave',()=>ua.classList.remove('drag'));
+  ua.addEventListener('drop',e=>{e.preventDefault();ua.classList.remove('drag');handleUpload(e.dataTransfer.files,typ)});
+});
+async function loadCloset(){try{const r=await apiFetch(API+'/mcskin/closet',{headers:headers()});const items=await r.json();const el=document.getElementById('closetList');const emp=document.getElementById('closetEmpty');if(!items.length){el.innerHTML='';emp.style.display='block';return}emp.style.display='none';el.innerHTML=items.map(t=>'<div class="lib-card" onclick="openTexModal(\''+t.hash+'\','+jsq(t.type)+','+jsq(t.name)+','+jsq(t.uploader)+','+t.size+','+t.isPublic+')"><div class="lib-thumb" data-skin="'+t.hash+'" data-type="'+t.type+'"></div><div class="lib-name">'+esc(t.name)+'</div><div class="tex-meta"><span class="tag model" data-mb style="display:none"></span><span class="tag type'+(t.type==='cape'?' cape':'')+'">'+(t.type==='skin'?'皮肤':'披风')+'</span>'+(t.isPublic?'':'<span class="tag red">私有</span>')+'</div><div class="lib-actions"><button class="btn btn-sm btn-outline" onclick="event.stopPropagation();removeCloset(\''+t.hash+'\')">取消</button></div></div>').join('');requestAnimationFrame(()=>initThumbs());}catch(e){toast('收藏夹加载失败')}}
 async function removeCloset(h){await apiFetch(API+'/mcskin/closet/remove',{method:'POST',headers:headers(),body:JSON.stringify({hash:h})});toast('已取消');loadCloset()}
-async function loadSkinlib(page){libPage=page||1;const s=document.getElementById('libSearch').value;const t=document.getElementById('libType').value;try{const r=await apiFetch(API+'/mcskin/skinlib?page='+libPage+'&search='+encodeURIComponent(s)+'&type='+t);const d=await r.json();const el=document.getElementById('skinlibList');const emp=document.getElementById('skinlibEmpty');if(!d.items||!d.items.length){el.innerHTML='';emp.style.display='block';document.getElementById('skinlibNav').innerHTML='';return}emp.style.display='none';el.innerHTML=d.items.map(t=>'<div class="lib-card" onclick="openTexModal(\''+t.hash+'\',\''+t.type+'\',\''+esc(t.name)+'\',\''+esc(t.uploader)+'\','+t.size+','+t.isPublic+')"><div class="lib-thumb" data-skin="'+t.hash+'" data-type="'+t.type+'"></div><div class="lib-name">'+esc(t.name)+'</div><div class="lib-actions"><button class="btn btn-sm btn-outline" onclick="event.stopPropagation();addToCloset(\''+t.hash+'\')">收藏</button></div></div>').join('');requestAnimationFrame(()=>initThumbs());const tp=Math.ceil(d.total/20);let nav='';if(tp>1){if(libPage>1)nav+='<button onclick="loadSkinlib('+(libPage-1)+')">上一页</button>';nav+='<span style="font-size:13px;padding:6px">'+libPage+'/'+tp+'</span>';if(libPage<tp)nav+='<button onclick="loadSkinlib('+(libPage+1)+')">下一页</button>'}document.getElementById('skinlibNav').innerHTML=nav}catch(e){}}
+let libLastPs=0;
+function libPageSize(){var el=document.getElementById('skinlibList');var w=1200,cols=0;try{if(el)w=el.clientWidth||w;if(el)cols=(getComputedStyle(el).gridTemplateColumns||'').split(' ').filter(Boolean).length}catch(e){}if(!cols){var minW=w<400?96:(w<700?108:180);var gap=w<700?8:12;cols=Math.max(1,Math.floor((w+gap)/(minW+gap)))}cols=Math.max(1,Math.min(24,cols));var rows=window.innerWidth<700?8:5;return Math.min(96,cols*rows)}
+window.addEventListener('resize',()=>{clearTimeout(window.__libResz);window.__libResz=setTimeout(()=>{if(libPage>0&&libLastPs&&libPageSize()!==libLastPs){const el=document.getElementById('skinlibList');if(el&&el.offsetParent!==null)loadSkinlib(libPage)}},350)});
+async function loadSkinlib(page){libPage=page||1;const s=document.getElementById('libSearch').value;const t=document.getElementById('libType').value;try{const ps=libPageSize();libLastPs=ps;const r=await apiFetch(API+'/mcskin/skinlib?page='+libPage+'&pageSize='+ps+'&search='+encodeURIComponent(s)+'&type='+t);const d=await r.json();const el=document.getElementById('skinlibList');const emp=document.getElementById('skinlibEmpty');if(!d.items||!d.items.length){el.innerHTML='';emp.style.display='block';document.getElementById('skinlibNav').innerHTML='';return}emp.style.display='none';el.innerHTML=d.items.map(t=>'<div class="lib-card" onclick="openTexModal(\''+t.hash+'\','+jsq(t.type)+','+jsq(t.name)+','+jsq(t.uploader)+','+t.size+','+t.isPublic+')"><div class="lib-thumb" data-skin="'+t.hash+'" data-type="'+t.type+'"></div><div class="lib-name">'+esc(t.name)+'</div><div class="tex-meta"><span class="tag model" data-mb style="display:none"></span><span class="tag type'+(t.type==='cape'?' cape':'')+'">'+(t.type==='skin'?'皮肤':'披风')+'</span>'+(t.isPublic?'':'<span class="tag red">私有</span>')+'</div><div class="lib-actions"><button class="btn btn-sm btn-outline" onclick="event.stopPropagation();addToCloset(\''+t.hash+'\')">收藏</button></div></div>').join('');requestAnimationFrame(()=>initThumbs());const tp=Math.ceil(d.total/ps);let nav='';if(tp>1){if(libPage>1)nav+='<button onclick="loadSkinlib('+(libPage-1)+')">上一页</button>';nav+='<span style="font-size:13px;padding:6px">'+libPage+'/'+tp+'</span>';if(libPage<tp)nav+='<button onclick="loadSkinlib('+(libPage+1)+')">下一页</button>'}document.getElementById('skinlibNav').innerHTML=nav}catch(e){toast('皮肤库加载失败')}}
 async function addToCloset(h){const r=await apiFetch(API+'/mcskin/closet/add',{method:'POST',headers:headers(),body:JSON.stringify({hash:h})});toast(r.ok?'已收藏':'已收藏过')}
 
 // ============= 纹理预览弹窗 =============
 let texModalData=null,texModalViewer=null;
+let texModalMode='3d';
+function texPreviewMode(mode){texModalMode=(mode==='raw'?'raw':'3d');const a=document.getElementById('texPreview3d'),b=document.getElementById('texPreviewRaw');if(a)a.style.display=texModalMode==='3d'?'flex':'none';if(b)b.style.display=texModalMode==='raw'?'flex':'none';const c=document.getElementById('texMode3dBtn'),d=document.getElementById('texModeRawBtn');if(c)c.classList.toggle('active',texModalMode==='3d');if(d)d.classList.toggle('active',texModalMode==='raw');if(texModalViewer){try{texModalViewer.autoRotate=(texModalMode==='3d')}catch(e){}}}
 function openTexModal(hash,type,name,uploader,size,isPublic){
   texModalData={hash,type,name:parseName(name),uploader,size:fmtSize(size),isPublic};
   document.getElementById('texModal').classList.add('show');
+  pvLockScroll();
   document.getElementById('texModalNameText').textContent=texModalData.name||texModalData.hash.substring(0,8);
   document.getElementById('texModalRenameBtn').style.display=(currentUser&&(hasRole(currentUser.role,'admin')||hasRole(currentUser.role,'skinadmin')||currentUser.username===uploader))?'inline':'none';
   // 删除按钮：admin/skinadmin 可删任何人的皮肤，普通用户只能删自己的
@@ -477,20 +827,33 @@ function openTexModal(hash,type,name,uploader,size,isPublic){
   const kind=type==='skin'?'皮肤':'披风';
   let info='<div><strong>类型：</strong>'+kind+'</div>';
   if(uploader)info+='<div><strong>上传者：</strong>'+esc(uploader)+'</div>';
+  info+='<div id="texModalNick"><strong>昵称：</strong><span style="color:#8888aa">加载中…</span></div>';
   if(size!=null)info+='<div><strong>大小：</strong>'+texModalData.size+'</div>';
   info+='<div><strong>状态：</strong>'+(isPublic?'<span class="tag green">公开</span>':'<span class="tag">私有</span>')+'</div>';
   info+='<div style="margin-top:4px"><strong>SHA-256：</strong><code style="font-size:10px;word-break:break-all">'+hash+'</code></div>';
   document.getElementById('texModalInfo').innerHTML=info;
+  (function(){const el=document.getElementById('texModalNick');if(!el)return;if(!uploader){el.innerHTML='<strong>昵称：</strong><span style="color:#8888aa">未设置</span>';return;}try{fetch('/api/profile?username='+encodeURIComponent(uploader)).then(function(r){return r.json();}).then(function(d){const n=d&&d.nickname?d.nickname:'';el.innerHTML='<strong>昵称：</strong>'+(n?esc(n):'<span style="color:#8888aa">未设置</span>');}).catch(function(){el.innerHTML='<strong>昵称：</strong><span style="color:#8888aa">未设置</span>';});}catch(e){el.innerHTML='<strong>昵称：</strong><span style="color:#8888aa">未设置</span>';}})();
   const previewEl=document.getElementById('texModalPreview');
-  previewEl.innerHTML='';
+  pvDispose(texModalViewer);texModalViewer=null
+  previewEl.innerHTML='<div class="tex-preview-toggle">'
+    +'<button type="button" id="texMode3dBtn" class="active" onclick="texPreviewMode(\'3d\')">3D</button>'
+    +'<button type="button" id="texModeRawBtn" onclick="texPreviewMode(\'raw\')">原图</button>'
+    +'</div>'
+    +'<div class="tex-preview-3d" id="texPreview3d"></div>'
+    +'<div class="tex-preview-raw" id="texPreviewRaw" style="display:none"><img src="/mcskin/textures/'+hash+'?proxy=1" alt="原图"></div>';
+  texModalMode='3d';
+  const holder=document.getElementById('texPreview3d');
   if(type==='skin'){
-    const c=document.createElement('canvas');c.style.width='100%';c.style.height='280px';previewEl.appendChild(c);
-    try{texModalViewer=new skinview3d.SkinViewer({canvas:c,width:280,height:280});texModalViewer.zoom=1;texModalViewer.loadSkin('/mcskin/textures/'+hash,'default');texModalViewer.autoRotate=true;texModalViewer.autoRotateSpeed=3;texModalViewer.animation=new skinview3d.IdleAnimation()}catch(e){previewEl.innerHTML='<img src="/mcskin/textures/'+hash+'" style="max-width:220px;image-rendering:pixelated">'}
+    texModalViewer=pvMount(holder,'/mcskin/textures/'+hash+'?proxy=1','default',null,0.82);
+    if(!texModalViewer)texPreviewMode('raw');
   }else{
-    previewEl.innerHTML='<img src="/mcskin/textures/'+hash+'" style="max-width:220px;image-rendering:pixelated">';
+    texModalViewer=pvMount(holder,DEFAULT_STEVE,'default','/mcskin/textures/'+hash+'?proxy=1',0.82);
+    if(!texModalViewer)texPreviewMode('raw');
   }
+  if(texModalViewer)setTimeout(function(){pvFit(texModalViewer)},80);
 }
-function closeTexModal(){document.getElementById('texModal').classList.remove('show');document.getElementById('texModalPlayerPicker').style.display='none';if(texModalViewer){try{texModalViewer.dispose()}catch(e){}texModalViewer=null}texModalData=null}
+
+function closeTexModal(){document.getElementById('texModal').classList.remove('show');pvUnlockScroll();document.getElementById('texModalPlayerPicker').style.display='none';pvDispose(texModalViewer);texModalViewer=null;texModalData=null}
 function parseName(n){return(n&&n!=='skin_'+n&&n!=='cape_'+n)?n:''}
 function fmtSize(b){if(b==null)return'';if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(1)+' KB';return(b/1048576).toFixed(1)+' MB'}
 function texModalCollect(){if(!texModalData)return;apiFetch(API+'/mcskin/closet/add',{method:'POST',headers:headers(),body:JSON.stringify({hash:texModalData.hash})}).then(r=>{if(r&&r.ok)toast('已收藏');else toast('已收藏过')})}
@@ -507,7 +870,7 @@ async function texModalSet(){
     picker.style.display='block';
     list.innerHTML=players.map(p=>{
       const skinStat=p.skinHash?'<span class="tag green" style="font-size:10px">皮肤✓</span>':'<span class="tag red" style="font-size:10px">无皮肤</span>';
-      return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid #2a2a3e;border-radius:8px;margin-bottom:6px;cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor=\'#667eea\'" onmouseout="this.style.borderColor=\'#2a2a3e\'" onclick="texModalSetPlayer(\''+esc(p.name)+'\')"><span style="font-weight:600">'+esc(p.name)+'</span>'+skinStat+'</div>'
+      return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid #2a2a3e;border-radius:8px;margin-bottom:6px;cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor=\'#667eea\'" onmouseout="this.style.borderColor=\'#2a2a3e\'" onclick="texModalSetPlayer('+jsq(p.name)+')"><span style="font-weight:600">'+esc(p.name)+'</span>'+skinStat+'</div>'
     }).join('');
   }
 }

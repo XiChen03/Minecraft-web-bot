@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<title>图床设置 - 星玥未眠</title>
+<style>
+/* Theme variables - sync with image hosting (independent key: imagehost_theme) */
+:root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--gradient:linear-gradient(135deg,#667eea,#764ba2);--hover-bg:rgba(255,255,255,.05);--tag-bg:#2a1a3e;--tag-border:#3a2a5e}
+.theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#3a2a2a;--text-secondary:#7a6060;--text-muted:#b09898;--accent:#e080a0;--accent2:#d06080;--gradient:linear-gradient(135deg,#e080a0,#d06080);--hover-bg:rgba(224,128,160,.08);--tag-bg:#f5e8ec;--tag-border:#f0d0d8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);min-height:100vh;display:flex;flex-direction:column}
+a{cursor:pointer;color:inherit;text-decoration:none}
+.header{background:var(--bg-card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.header-inner{max-width:900px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px}
+.header h1{font-size:18px;font-weight:700;color:var(--text-primary);cursor:pointer}
+.header-nav{display:flex;gap:4px;align-items:center}
+.header-nav a{padding:8px 16px;border-radius:8px;font-size:14px;color:var(--text-secondary);transition:all .2s}
+.header-nav a:hover{color:var(--text-primary);background:var(--hover-bg)}
+.body{flex:1;width:100%;max-width:900px;margin:0 auto;padding:30px 20px}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px}
+.card h2{font-size:16px;color:var(--text-secondary);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:13px;color:var(--text-secondary);margin-bottom:4px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:14px;outline:none;font-family:inherit}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent)}
+.checkbox-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px}
+.btn{border:none;border-radius:8px;padding:9px 20px;font-size:13px;font-weight:600;transition:all .2s;cursor:pointer;font-family:inherit}
+.btn-primary{background:var(--gradient);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text-secondary)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm{font-size:12px;padding:6px 14px}
+.save-bar{position:sticky;z-index:50;bottom:0;background:var(--bg-card);border-top:1px solid var(--border);padding:16px 20px;display:flex;justify-content:center;gap:12px}
+.action-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.result-msg{font-size:13px;margin-top:10px}
+.result-msg.ok{color:#4caf50}
+.result-msg.err{color:#f44336}
+.info-note{font-size:12px;color:var(--text-muted);margin-top:4px}
+.uq-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.uq-list{width:100%;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:13px;font-family:inherit;outline:none;overflow-y:auto;scrollbar-width:thin}
+.uq-list:focus{border-color:var(--accent)}
+.uq-list option{padding:7px 9px;border-radius:6px;cursor:pointer;line-height:1.5}
+.uq-list option:checked{background:var(--gradient);color:#fff}
+.uq-list option:hover{background:var(--hover-bg)}
+.uq-side{display:flex;flex-direction:column;gap:12px}
+.uq-meta{font-size:12px;color:var(--text-secondary);line-height:1.8;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:10px 12px;min-height:74px}
+.uq-meta b{color:var(--text-primary);font-weight:600}
+.uq-badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;border:1px solid var(--tag-border);background:var(--tag-bg);color:var(--text-secondary);margin-left:6px}
+.uq-badge.on{border-color:var(--accent);color:var(--accent)}
+@media(max-width:768px){.uq-grid{grid-template-columns:1fr}}
+.toast{position:fixed;bottom:96px;pointer-events:none;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:8px;font-size:14px;z-index:9999;color:#fff;background:#4caf50;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.toast.error{background:#f44336}
+@media(max-width:768px){.toast{bottom:130px}
+  .header-inner{padding:0 12px}
+  .header h1{font-size:15px}
+  .header-nav a{padding:6px 10px;font-size:13px}
+  .body{padding:16px 12px}
+  .card{padding:16px}
+  .form-group input,.form-group textarea,.form-group select{font-size:13px;padding:8px 10px}
+  .save-bar{padding:12px;flex-wrap:wrap}
+  .btn{padding:8px 14px;font-size:12px}
+}
+</style>
+<link rel="stylesheet" href="/ui-enhance.css">
+<script src="/ui-enhance.js" defer></script>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <h1 style="cursor:pointer" onclick="location.href='/image-hosting'">⚙️ 图床设置</h1>
+    <div class="header-nav">
+      <button class="btn btn-outline" style="font-size:12px;padding:4px 10px" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
+      <a onclick="location.href='/image-hosting'">返回图床</a>
+    </div>
+  </div>
+</div>
+<div class="body">
+
+  <!-- 图床 Logo（仅 admin/blogadmin 可见） -->
+  <div class="card" id="logoCard">
+    <h2>🎨 图床 Logo 设置</h2>
+    <div class="form-group"><label>主页用户菜单图床按钮名称</label><input id="cfgImageHostBtnLabel" placeholder="🖼️ 图床"></div>
+    <div class="form-group"><label>图床左上角 Logo</label><input id="cfgImageHostTitle" placeholder="星玥未眠·图床"></div>
+    <div class="form-group"><label>网页标签（浏览器标签页标题）</label><input id="cfgImageHostPageTitle" placeholder="星玥未眠 - 图床"></div>
+    <div class="info-note">修改后点击下方「保存全部」生效，按钮名称显示在主页右上角用户菜单中，Logo 显示在图床页面左上角</div>
+  </div>
+
+  <!-- WebDAV 存储设置（仅 admin/blogadmin 可见） -->
+  <div class="card" id="webdavCard">
+    <h2>☁️ WebDAV 存储设置</h2>
+    <div class="checkbox-row">
+      <input type="checkbox" id="wdEnabled">
+      <label for="wdEnabled">启用 WebDAV 远程存储（图片保存到远程服务器，不占本机空间）</label>
+    </div>
+    <div class="form-group"><label>WebDAV 服务器地址</label><input id="wdUrl" placeholder="https://dav.jianguoyun.com/dav/"></div>
+    <div class="form-group"><label>用户名</label><input id="wdUsername" placeholder="账号/邮箱"></div>
+    <div class="form-group"><label>密码/应用密码</label><input id="wdPassword" type="password" autocomplete="new-password" placeholder="应用密码（非登录密码）"></div>
+    <div class="form-group"><label>图片存储目录</label><input id="wdImgDir" placeholder="imagehost"></div>
+    <div class="action-row">
+      <button class="btn btn-outline btn-sm" onclick="testWebDav()">🔗 测试连接</button>
+    </div>
+    <div class="result-msg" id="wdResult"></div>
+  </div>
+
+  <!-- 容量配置（仅 admin/blogadmin 可见） -->
+  <div class="card" id="quotaCard">
+    <h2>📊 容量配置</h2>
+    <div class="form-group"><label>公开图床总容量（所有用户共享）</label><input id="qPublicTotal" placeholder="5GB"><div class="info-note">当前已用：<span id="qPublicUsed">0 B</span></div></div>
+<div class="form-group"><label>公开视频总容量（所有用户共享）</label><input id="qVideoTotal" placeholder="5GB"><div class="info-note">当前已用：<span id="qVideoUsed">0 B</span></div></div>
+    <div class="form-group"><label>user / blogadmin 组每人可用容量</label><input id="qUserQuota" placeholder="512MB"></div>
+    <div class="form-group"><label>admin 组每人可用容量</label><input id="qAdminQuota" placeholder="1GB"></div>
+    <div class="form-group"><label>视频文件夹每用户默认配额（含子文件夹）</label><input id="qVideoFolderUserQuota" placeholder="2GB"></div>
+    <div class="info-note">支持单位：B / KB / MB / GB（如 512MB、1GB、2G）</div>
+  </div>
+
+  <!-- 上传限制（仅 admin / 图床管理员可修改） -->
+  <div class="card" id="uploadLimitCard">
+    <h2>📤 上传限制</h2>
+    <div class="form-group">
+      <label>图床单次上传图片数量上限（张）</label>
+      <input id="qImageUploadBatchLimit" type="number" min="1" max="100" step="1" placeholder="8" disabled>
+      <div class="info-note" id="uploadLimitNote">默认 8 张，可填 1~100。修改后对新的上传立即生效。</div>
+    </div>
+  </div>
+
+  <!-- 单用户我的图床容量（仅 admin 组可见） -->
+  <div class="card" id="userQuotaCard" style="display:none">
+    <h2>👤 单用户容量</h2>
+    <div class="info-note" style="margin:0 0 14px">给指定用户单独设置「我的图床」可用容量，其他用户不受影响。列表默认显示 8 人，更多可用滚轮下滑。</div>
+    <div class="uq-grid">
+      <div>
+        <label style="display:block;font-size:13px;color:var(--text-secondary);margin-bottom:4px">选择用户</label>
+        <select class="uq-list" id="uqUser" size="8" onchange="onPickUserQuota()"></select>
+      </div>
+      <div class="uq-side">
+        <div class="form-group" style="margin:0">
+          <label>该用户可用容量</label>
+          <input id="uqQuota" placeholder="如 512MB、1GB" disabled>
+        </div>
+        <div class="uq-meta" id="uqMeta">请从左侧选择一个用户</div>
+        <div class="action-row">
+          <button class="btn btn-primary btn-sm" id="uqSaveBtn" onclick="saveUserQuota()" disabled>💾 保存该用户容量</button>
+          <button class="btn btn-outline btn-sm" id="uqResetBtn" onclick="resetUserQuota()" disabled>↺ 恢复默认</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 单用户视频文件夹容量（仅 admin 组可见，与上图床的单用户容量独立） -->
+  <div class="card" id="vfQuotaCard" style="display:none">
+    <h2>🎬 单用户视频文件夹容量</h2>
+    <div class="info-note" style="margin:0 0 14px">给指定用户单独设置「视频文件夹」可用容量（按该用户自己文件夹含子文件夹的总占用计算），与上方「单用户容量」互不影响。</div>
+    <div class="uq-grid">
+      <div>
+        <label style="display:block;font-size:13px;color:var(--text-secondary);margin-bottom:4px">选择用户</label>
+        <select class="uq-list" id="vfUser" size="8" onchange="onPickVfQuota()"></select>
+      </div>
+      <div class="uq-side">
+        <div class="form-group" style="margin:0">
+          <label>该用户视频文件夹容量</label>
+          <input id="vfQuota" placeholder="如 2GB、10GB" disabled>
+        </div>
+        <div class="uq-meta" id="vfMeta">请从左侧选择一个用户</div>
+        <div class="action-row">
+          <button class="btn btn-primary btn-sm" id="vfSaveBtn" onclick="saveVfQuota()" disabled>💾 保存该用户容量</button>
+          <button class="btn btn-outline btn-sm" id="vfResetBtn" onclick="resetVfQuota()" disabled>↺ 恢复默认</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<div class="save-bar">
+  <button class="btn btn-primary" onclick="saveAll()">💾 保存全部</button>
+  <button class="btn btn-outline" onclick="location.href='/image-hosting'">取消</button>
+</div>
+
+<script>function hasRole(r,n){if(!r)return false;var roles=(" "+r.replace(/,/g," ")+" ");return roles.indexOf(" "+n+" ")>-1||roles.indexOf(" admin ")>-1}
+const API = '/api';
+let TOKEN = localStorage.getItem('xingyue_token') || '';
+if (!TOKEN) { location.href = '/'; }
+
+function toast(msg, type) {
+  const t = document.createElement('div'); t.className = 'toast' + (type === 'error' ? ' error' : ''); t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+// 主题：跟随控制台
+function __consoleLight(){try{var a=localStorage.getItem('admin_theme');if(a)return a==='light';var b=localStorage.getItem('blog_theme');if(b)return b!=='dark';var l=localStorage.getItem('imagehost_theme');if(l)return l!=='dark';}catch(e){}return true;}
+function __consoleSave(light){try{var v=light?'light':'dark';localStorage.setItem('admin_theme',v);localStorage.setItem('blog_theme',v);localStorage.setItem('imagehost_theme',v);}catch(e){}}
+function __consoleBtn(){return document.getElementById('themeToggleBtn')||document.getElementById('themeBtn');}
+function __applyConsoleTheme(){var light=__consoleLight();document.body.classList.toggle('theme-light',light);var b=__consoleBtn();if(b)b.textContent=light?'☀️':'🌙';}
+function toggleTheme(){var light=document.body.classList.toggle('theme-light');__consoleSave(light);var b=__consoleBtn();if(b)b.textContent=light?'☀️':'🌙';}
+(function() { __applyConsoleTheme(); })();
+
+// 权限检查：admin/blogadmin（全量设置）与 图床管理员 videoadmin（仅上传限制）可进入，其余角色跳回
+(function checkRole() {
+  try {
+    const stored = localStorage.getItem('xingyue_user');
+    if (stored) {
+      const u = JSON.parse(stored);
+      const roleStr = ' ' + String(u.role || '').replace(/,/g, ' ') + ' ';
+      const canFull = roleStr.indexOf(' admin ') >= 0 || roleStr.indexOf(' blogadmin ') >= 0;
+      const canUpload = canFull || roleStr.indexOf(' videoadmin ') >= 0;
+      if (!canUpload) {
+        toast('无权限访问图床设置', 'error');
+        setTimeout(() => location.href = '/image-hosting', 1200);
+      }
+    } else {
+      location.href = '/image-hosting';
+    }
+  } catch(e) { location.href = '/image-hosting'; }
+})();
+
+function authHeaders() {
+  return {'Content-Type': 'application/json', 'X-Auth-Token': TOKEN};
+}
+
+// 带状态检查的请求：登录过期自动引导重新登录，越权/其它错误明确提示
+async function api(path, opts) {
+  const r = await fetch(API + path, opts);
+  let d = null; try { d = await r.json(); } catch(e) {}
+  if (r.status === 401) { onExpired(); throw new Error('登录已过期'); }
+  if (r.status === 403 || (d && d.error === 'forbidden')) throw new Error('无权限（账号角色不足）');
+  if (!r.ok || (d && d.error)) throw new Error((d && d.error) || ('HTTP ' + r.status));
+  return d || {};
+}
+function onExpired() {
+  toast('登录已过期，请重新登录', 'error');
+  try { localStorage.removeItem('xingyue_token'); } catch(e) {}
+  setTimeout(() => { location.href = '/'; }, 1500);
+}
+// 填充输入框：用户正在编辑时不覆盖
+function setVal(id, v) { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; }
+
+/** 是否 admin/blogadmin（可看全部设置卡片） */
+function isFullAdminRole() {
+  try {
+    const u = JSON.parse(localStorage.getItem('xingyue_user') || '{}');
+    const roles = (' ' + String(u.role || '').replace(/,/g, ' ') + ' ');
+    return roles.indexOf(' admin ') >= 0 || roles.indexOf(' blogadmin ') >= 0;
+  } catch(e) { return false; }
+}
+
+async function loadData() {
+  const full = isFullAdminRole();
+  // 加载图床 Logo 和按钮名称（来自 landing 配置）：仅 admin/blogadmin
+  if (full) {
+    try {
+      const landing = await api('/landing');
+      setVal('cfgImageHostTitle', landing.imageHostTitle || '星玥未眠·图床');
+      setVal('cfgImageHostBtnLabel', landing.imageHostBtnLabel || '🖼️ 图床');
+      setVal('cfgImageHostPageTitle', landing.imageHostPageTitle || '');
+      window._landingData = landing;
+    } catch(e) {}
+    // 加载 WebDAV 配置
+    try {
+      const d = await api('/image-host/webdav-config', {headers: authHeaders()});
+      document.getElementById('wdEnabled').checked = !!d.enabled;
+      setVal('wdUrl', d.url || '');
+      setVal('wdUsername', d.username || '');
+      setVal('wdPassword', d.password || '');
+      setVal('wdImgDir', d.imgDir || 'imagehost');
+    } catch(e) {}
+  } else {
+    // 图床管理员（videoadmin）只处理「上传限制」，隐藏无权修改的卡片，避免一片报错
+    const hide = function(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; };
+    hide('logoCard'); hide('webdavCard');
+  }
+  // 加载容量配置（图床管理员也能读，但只能改「单次上传数量」）
+  try {
+    const q = await api('/image-host/quota', {headers: authHeaders()});
+    setVal('qPublicTotal', formatQuotaInput(q.publicTotalLimit));
+    setVal('qVideoTotal', formatQuotaInput(q.videoPublicTotalLimit));
+    setVal('qUserQuota', formatQuotaInput(q.userQuota));
+    setVal('qAdminQuota', formatQuotaInput(q.adminQuota));
+    setVal('qVideoFolderUserQuota', formatQuotaInput(q.videoFolderUserQuota));
+    setVal('qImageUploadBatchLimit', String(q.imageUploadBatchLimit || 8));
+    document.getElementById('qPublicUsed').textContent = formatBytes(q.publicUsed || 0);
+    document.getElementById('qVideoUsed').textContent = formatBytes(q.videoPublicUsed || 0);
+    if (!full) {
+      const qc = document.getElementById('quotaCard');
+      if (qc) qc.style.display = 'none';
+    }
+    if (!q.canEditUploadLimit && !full) {
+      const uc = document.getElementById('uploadLimitCard');
+      if (uc) uc.style.display = 'none';
+    }
+    applyUploadLimitEditable(!!q.canEditUploadLimit);
+  } catch(e) {
+    if (e.message !== '登录已过期') toast('容量配置读取失败：' + e.message, 'error');
+  }
+  // 单用户容量（仅 admin 组）
+  if (full) { initUserQuotaCard(); initVfQuotaCard(); }
+}
+
+/** 单次上传数量：仅 admin / 图床管理员可改，其余角色只读 */
+function applyUploadLimitEditable(canEdit) {
+  const inp = document.getElementById('qImageUploadBatchLimit');
+  const note = document.getElementById('uploadLimitNote');
+  if (!inp) return;
+  inp.disabled = !canEdit;
+  if (!canEdit) {
+    inp.style.opacity = '.6';
+    inp.style.cursor = 'not-allowed';
+    if (note) note.textContent = '当前账号无权修改（仅 admin 与图床管理员可改），默认 8 张，当前生效：'
+      + (inp.value || '8') + ' 张。';
+  }
+}
+
+function formatBytes(n) {
+  if (!n) return '0 B';
+  if (n < 1024) return n + ' B';
+  if (n < 1024*1024) return (n/1024).toFixed(1) + ' KB';
+  if (n < 1024*1024*1024) return (n/1024/1024).toFixed(1) + ' MB';
+  return (n/1024/1024/1024).toFixed(2) + ' GB';
+}
+function formatQuotaInput(n) {
+  if (!n) return '';
+  if (n >= 1024*1024*1024 && n % (1024*1024*1024) === 0) return (n / (1024*1024*1024)) + 'GB';
+  if (n >= 1024*1024 && n % (1024*1024) === 0) return (n / (1024*1024)) + 'MB';
+  if (n >= 1024 && n % 1024 === 0) return (n / 1024) + 'KB';
+  return String(n);
+}
+
+// ====== 单用户我的图床容量（仅 admin 组） ======
+let _uqUsers = [];
+
+function isAdminGroup() {
+  try {
+    const u = JSON.parse(localStorage.getItem('xingyue_user') || '{}');
+    const roles = (' ' + String(u.role || '').replace(/,/g, ' ') + ' ');
+    return roles.indexOf(' admin ') >= 0;
+  } catch(e) { return false; }
+}
+
+// ====== 单用户视频文件夹容量（仅 admin 组，与上面的图床单用户容量独立） ======
+let _vfUsers = [];
+
+async function initVfQuotaCard() {
+  if (!isAdminGroup()) return;
+  const card = document.getElementById('vfQuotaCard');
+  if (!card) return;
+  card.style.display = '';
+  try {
+    const d = await api('/image-host/video-folder-quota', {headers: authHeaders()});
+    _vfUsers = d.users || [];
+    renderVfQuotaList();
+  } catch(e) {
+    const meta = document.getElementById('vfMeta');
+    if (meta) meta.textContent = '读取失败：' + e.message;
+  }
+}
+
+function renderVfQuotaList() {
+  const sel = document.getElementById('vfUser');
+  if (!sel) return;
+  const keep = sel.value;
+  sel.innerHTML = _vfUsers.map(u => {
+    const label = (u.nickname ? u.nickname + '（' + u.username + '）' : u.username)
+      + ' · ' + formatBytes(u.quota) + (u.custom ? ' · 自定义' : '')
+      + ' · 已用 ' + formatBytes(u.used || 0);
+    return '<option value="' + esc(u.username) + '">' + esc(label) + '</option>';
+  }).join('');
+  if (keep && _vfUsers.some(u => u.username === keep)) sel.value = keep;
+  if (!_vfUsers.length) {
+    sel.innerHTML = '<option disabled>暂无用户</option>';
+  }
+}
+
+function vfCurrent() {
+  const sel = document.getElementById('vfUser');
+  if (!sel || !sel.value) return null;
+  return _vfUsers.find(u => u.username === sel.value) || null;
+}
+
+function onPickVfQuota() {
+  const u = vfCurrent();
+  const inp = document.getElementById('vfQuota');
+  const meta = document.getElementById('vfMeta');
+  const saveBtn = document.getElementById('vfSaveBtn');
+  const resetBtn = document.getElementById('vfResetBtn');
+  if (!u) {
+    if (inp) { inp.value = ''; inp.disabled = true; }
+    if (meta) meta.textContent = '请从左侧选择一个用户';
+    if (saveBtn) saveBtn.disabled = true;
+    if (resetBtn) resetBtn.disabled = true;
+    return;
+  }
+  if (inp) { inp.value = formatQuotaInput(u.quota); inp.disabled = false; }
+  if (meta) {
+    meta.innerHTML = '用户：<b>' + esc(u.nickname || u.username) + '</b>'
+      + ' <span class="uq-badge' + (u.custom ? ' on' : '') + '">' + (u.custom ? '自定义容量' : '默认容量') + '</span><br>'
+      + '当前容量：<b>' + formatBytes(u.quota) + '</b><br>'
+      + '已用：<b>' + formatBytes(u.used || 0) + '</b> / 默认配额：' + formatBytes(u.defaultQuota || 0)
+      + '<br>视频文件夹数量：' + (u.folderCount || 0) + ' 个';
+  }
+  if (saveBtn) saveBtn.disabled = false;
+  if (resetBtn) resetBtn.disabled = !u.custom;
+}
+
+async function saveVfQuota() {
+  const u = vfCurrent();
+  if (!u) return;
+  const val = (document.getElementById('vfQuota').value || '').trim();
+  if (!val) { toast('请填写容量，如 2GB', 'error'); return; }
+  const btn = document.getElementById('vfSaveBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const d = await api('/image-host/video-folder-quota', {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({username: u.username, quota: val})
+    });
+    u.quota = d.quota;
+    u.custom = !!d.custom;
+    u.used = d.used != null ? d.used : u.used;
+    renderVfQuotaList();
+    onPickVfQuota();
+    toast('✅ 已把 ' + (u.nickname || u.username) + ' 的视频文件夹容量设为 ' + formatBytes(d.quota));
+  } catch(e) {
+    toast('保存失败：' + e.message, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function resetVfQuota() {
+  const u = vfCurrent();
+  if (!u) return;
+  const btn = document.getElementById('vfResetBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const d = await api('/image-host/video-folder-quota', {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({username: u.username, clear: true})
+    });
+    u.quota = d.quota;
+    u.custom = false;
+    renderVfQuotaList();
+    onPickVfQuota();
+    toast('↺ 已恢复默认容量');
+  } catch(e) {
+    toast('操作失败：' + e.message, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function initUserQuotaCard() {
+  if (!isAdminGroup()) return;
+  const card = document.getElementById('userQuotaCard');
+  if (!card) return;
+  card.style.display = '';
+  try {
+    const d = await api('/image-host/user-quota', {headers: authHeaders()});
+    _uqUsers = d.users || [];
+    renderUserQuotaList();
+  } catch(e) {
+    const meta = document.getElementById('uqMeta');
+    if (meta) meta.textContent = '读取失败：' + e.message;
+  }
+}
+
+function renderUserQuotaList() {
+  const sel = document.getElementById('uqUser');
+  if (!sel) return;
+  const keep = sel.value;
+  sel.innerHTML = _uqUsers.map(u => {
+    const label = (u.nickname ? u.nickname + '（' + u.username + '）' : u.username)
+      + ' · ' + formatBytes(u.quota) + (u.custom ? ' · 自定义' : '');
+    return '<option value="' + esc(u.username) + '">' + esc(label) + '</option>';
+  }).join('');
+  if (keep && _uqUsers.some(u => u.username === keep)) sel.value = keep;
+  if (!_uqUsers.length) {
+    sel.innerHTML = '<option disabled>暂无用户</option>';
+  }
+}
+
+function uqCurrent() {
+  const sel = document.getElementById('uqUser');
+  if (!sel || !sel.value) return null;
+  return _uqUsers.find(u => u.username === sel.value) || null;
+}
+
+function onPickUserQuota() {
+  const u = uqCurrent();
+  const inp = document.getElementById('uqQuota');
+  const meta = document.getElementById('uqMeta');
+  const saveBtn = document.getElementById('uqSaveBtn');
+  const resetBtn = document.getElementById('uqResetBtn');
+  if (!u) {
+    if (inp) { inp.value = ''; inp.disabled = true; }
+    if (meta) meta.textContent = '请从左侧选择一个用户';
+    if (saveBtn) saveBtn.disabled = true;
+    if (resetBtn) resetBtn.disabled = true;
+    return;
+  }
+  if (inp) { inp.value = formatQuotaInput(u.quota); inp.disabled = false; }
+  if (meta) {
+    meta.innerHTML = '用户：<b>' + esc(u.nickname || u.username) + '</b>'
+      + ' <span class="uq-badge' + (u.custom ? ' on' : '') + '">' + (u.custom ? '自定义容量' : '默认容量') + '</span><br>'
+      + '当前容量：<b>' + formatBytes(u.quota) + '</b><br>'
+      + '已用：<b>' + formatBytes(u.used || 0) + '</b> / 默认配额：' + formatBytes(u.defaultQuota || 0);
+  }
+  if (saveBtn) saveBtn.disabled = false;
+  if (resetBtn) resetBtn.disabled = !u.custom;
+}
+
+async function saveUserQuota() {
+  const u = uqCurrent();
+  if (!u) return;
+  const val = (document.getElementById('uqQuota').value || '').trim();
+  if (!val) { toast('请填写容量，如 1GB', 'error'); return; }
+  const btn = document.getElementById('uqSaveBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const d = await api('/image-host/user-quota', {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({username: u.username, quota: val})
+    });
+    u.quota = d.quota;
+    u.custom = !!d.custom;
+    u.used = d.used != null ? d.used : u.used;
+    renderUserQuotaList();
+    onPickUserQuota();
+    toast('✅ 已把 ' + (u.nickname || u.username) + ' 的容量设为 ' + formatBytes(d.quota));
+  } catch(e) {
+    toast('保存失败：' + e.message, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function resetUserQuota() {
+  const u = uqCurrent();
+  if (!u) return;
+  const btn = document.getElementById('uqResetBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const d = await api('/image-host/user-quota', {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({username: u.username, clear: true})
+    });
+    u.quota = d.quota;
+    u.custom = false;
+    renderUserQuotaList();
+    onPickUserQuota();
+    toast('↺ 已恢复默认容量');
+  } catch(e) {
+    toast('操作失败：' + e.message, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function testWebDav() {
+  const res = document.getElementById('wdResult');
+  res.className = 'result-msg';
+  res.textContent = '⏳ 测试中...';
+  try {
+    const d = await api('/image-host/test-webdav', {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({
+        url: document.getElementById('wdUrl').value.trim(),
+        username: document.getElementById('wdUsername').value.trim(),
+        password: document.getElementById('wdPassword').value.trim(),
+        imgDir: document.getElementById('wdImgDir').value.trim() || 'imagehost'
+      })
+    });
+    if (d.ok) { res.className = 'result-msg ok'; res.textContent = '✅ ' + (d.message || '连接成功'); }
+    else { res.className = 'result-msg err'; res.textContent = '❌ ' + (d.error || '连接失败'); }
+  } catch(e) {
+    res.className = 'result-msg err';
+    res.textContent = '❌ ' + e.message;
+  }
+}
+
+
+async function saveAll() {
+  const errs = [];
+  const full = isFullAdminRole();
+  // 三块配置互不依赖，同时提交（串行会把每次网络往返累加起来）
+  const jobs = [];
+  if (full) {
+    const landing = window._landingData || {};
+    landing.imageHostTitle = document.getElementById('cfgImageHostTitle').value.trim() || '星玥未眠·图床';
+    landing.imageHostBtnLabel = document.getElementById('cfgImageHostBtnLabel').value.trim() || '🖼️ 图床';
+    landing.imageHostPageTitle = document.getElementById('cfgImageHostPageTitle').value.trim() || '星玥未眠 - 图床';
+    jobs.push(['Logo 设置', () => api('/landing', {method:'PUT', headers: authHeaders(), body: JSON.stringify(landing)})]);
+    jobs.push(['WebDAV', () => api('/image-host/webdav-config', {method:'POST', headers: authHeaders(), body: JSON.stringify({
+      enabled: document.getElementById('wdEnabled').checked,
+      url: document.getElementById('wdUrl').value.trim(),
+      username: document.getElementById('wdUsername').value.trim(),
+      password: document.getElementById('wdPassword').value.trim(),
+      imgDir: document.getElementById('wdImgDir').value.trim() || 'imagehost'
+    })})]);
+  }
+  // 容量配置：图床管理员只提交「单次上传数量」，容量字段一律不提交（服务端也会忽略）
+  const quotaBody = {
+    // 无权限账号不提交该项（服务端也会忽略）
+    imageUploadBatchLimit: (function() {
+      const el = document.getElementById('qImageUploadBatchLimit');
+      if (!el || el.disabled) return null;
+      const v = parseInt(el.value, 10);
+      return isNaN(v) ? null : v;
+    })()
+  };
+  if (full) {
+    quotaBody.publicTotalLimit = document.getElementById('qPublicTotal').value.trim();
+    quotaBody.videoPublicTotalLimit = document.getElementById('qVideoTotal').value.trim();
+    quotaBody.userQuota = document.getElementById('qUserQuota').value.trim();
+    quotaBody.adminQuota = document.getElementById('qAdminQuota').value.trim();
+    quotaBody.videoFolderUserQuota = document.getElementById('qVideoFolderUserQuota').value.trim();
+  }
+  jobs.push(['上传/容量配置', () => api('/image-host/quota', {method:'POST', headers: authHeaders(), body: JSON.stringify(quotaBody)})]);
+  await Promise.all(jobs.map(async ([label, run]) => { try { await run(); } catch(e) { errs.push(label + '：' + e.message); } }));
+
+  if (errs.length) { toast('❌ 保存失败 — ' + errs.join('；'), 'error'); return errs; }
+  toast('✅ 全部设置已保存', 'success');
+  return null;
+}
+
+// 保存按钮点击反馈：进行中禁用，结束在按钮上给出结果（避免“点了没反应”）
+const __saveAll = saveAll;
+saveAll = async function() {
+  const btn = document.querySelector('.save-bar .btn-primary');
+  if (!btn || btn.disabled) return;
+  const oldText = btn.textContent;
+  btn.disabled = true; btn.textContent = '⏳ 保存中...';
+  try {
+    const errs = await __saveAll();
+    btn.textContent = (errs && errs.length) ? '❌ 保存失败' : '✅ 已保存';
+  } catch(e) {
+    btn.textContent = '❌ 保存失败';
+  } finally {
+    setTimeout(function() { btn.disabled = false; btn.textContent = oldText; }, 1600);
+  }
+};
+
+loadData();
+</script>
+</body>
+</html>

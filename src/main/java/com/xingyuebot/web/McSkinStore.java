@@ -34,9 +34,89 @@ public class McSkinStore {
     private static final Path DATA_FILE = SKIN_DIR.resolve("data.json");
     private static final Path KEYPAIR_FILE = SKIN_DIR.resolve("keypair.json");
     private static final Path TEXTURES_DIR = SKIN_DIR.resolve("textures");
+    private static final Path THUMBS_DIR = SKIN_DIR.resolve("thumbs");
+    private static final Path THUMB_GEN_FILE = SKIN_DIR.resolve("thumb-gen.txt");
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final SecureRandom RANDOM = new SecureRandom();
+
+    // ==================== 预览缩略图缓存 ====================
+
+    /** 读取页面端生成的预览缩略图（按渲染器版本 + 内容哈希存储） */
+    public static byte[] readThumb(String ver, String hash) {
+        try {
+            Path f = THUMBS_DIR.resolve(ver).resolve(hash + ".png");
+            return Files.isRegularFile(f) ? Files.readAllBytes(f) : null;
+        } catch (Exception e) { return null; }
+    }
+
+    /** 保存预览缩略图缓存 */
+    public static boolean saveThumb(String ver, String hash, byte[] data) {
+        try {
+            Path dir = THUMBS_DIR.resolve(ver);
+            Files.createDirectories(dir);
+            Files.write(dir.resolve(hash + ".png"), data);
+            return true;
+        } catch (Exception e) { return false; }
+    }
+    /** 缩略图缓存代次（清理后 +1，使浏览器上的 immutable 缓存自动失效） */
+    public static int getThumbGen() {
+        try {
+            if (Files.isRegularFile(THUMB_GEN_FILE)) {
+                String t = new String(Files.readAllBytes(THUMB_GEN_FILE), StandardCharsets.UTF_8).trim();
+                return Integer.parseInt(t);
+            }
+        } catch (Exception ignored) {}
+        return 0;
+    }
+
+    public static int bumpThumbGen() {
+        int g = getThumbGen() + 1;
+        try {
+            Files.createDirectories(SKIN_DIR);
+            Files.write(THUMB_GEN_FILE, String.valueOf(g).getBytes(StandardCharsets.UTF_8));
+        } catch (Exception ignored) {}
+        return g;
+    }
+    /** 直接设置缓存代次（管理员页面可手动改版本号） */
+    public static int setThumbGen(int gen) {
+        int g = Math.max(0, gen);
+        try {
+            Files.createDirectories(SKIN_DIR);
+            Files.write(THUMB_GEN_FILE, String.valueOf(g).getBytes(StandardCharsets.UTF_8));
+        } catch (Exception ignored) {}
+        return g;
+    }
+
+    /** 统计缩略图缓存：{ 文件数, 总字节 } */
+    public static long[] thumbStats() {
+        long count = 0, bytes = 0;
+        try {
+            if (Files.isDirectory(THUMBS_DIR)) {
+                java.util.List<Path> files = new java.util.ArrayList<>();
+                Files.walk(THUMBS_DIR).filter(Files::isRegularFile).forEach(files::add);
+                for (Path f : files) {
+                    count++;
+                    try { bytes += Files.size(f); } catch (Exception ignored) {}
+                }
+            }
+        } catch (Exception ignored) {}
+        return new long[]{count, bytes};
+    }
+
+    /** 清理缩略图缓存，返回清理前的 { 文件数, 总字节 } */
+    public static long[] clearThumbs() {
+        long[] before = thumbStats();
+        try {
+            if (Files.isDirectory(THUMBS_DIR)) {
+                java.util.List<Path> all = new java.util.ArrayList<>();
+                Files.walk(THUMBS_DIR).sorted(java.util.Comparator.reverseOrder()).forEach(all::add);
+                for (Path f : all) { try { Files.deleteIfExists(f); } catch (Exception ignored) {} }
+            }
+        } catch (Exception ignored) {}
+        bumpThumbGen();
+        return before;
+    }
 
     // ==================== 数据结构 ====================
 
@@ -434,7 +514,14 @@ public class McSkinStore {
 
     // ==================== Yggdrasil ====================
 
-    private static final long YGG_TOKEN_EXPIRY = 24 * 3600 * 1000L;
+    private static final long YGG_TOKEN_EXPIRY = 30L * 24 * 3600 * 1000L; // 30 天
+
+    /** 根据 Config.mcskinTokenDays 计算 token 有效期毫秒；0 = 永久（不设过期时间） */
+    private static long yggExpiryMs() {
+        int days = com.xingyuebot.Config.mcskinTokenDays;
+        if (days <= 0) return 0L; // 永久
+        return (long) days * 24 * 3600 * 1000L;
+    }
 
     public static synchronized YggToken yggAuthenticate(String username, String password, String clientToken) {
         String owner = null;
@@ -463,9 +550,10 @@ public class McSkinStore {
         token.playerName = selected != null ? selected.name : null;
         token.playerUuid = selected != null ? selected.uuid : null;
         token.created = System.currentTimeMillis();
-        token.expires = token.created + YGG_TOKEN_EXPIRY;
+        long expMs = yggExpiryMs();
+        token.expires = expMs == 0 ? 0L : (token.created + expMs);
         yggTokens.add(token);
-        yggTokens.removeIf(t -> System.currentTimeMillis() > t.expires);
+        yggTokens.removeIf(t -> t.expires != 0 && System.currentTimeMillis() > t.expires);
         save(); return token;
     }
 
@@ -489,14 +577,38 @@ public class McSkinStore {
         token.clientToken = old.clientToken; token.userId = old.userId;
         token.playerName = selected != null ? selected.name : null;
         token.playerUuid = selected != null ? selected.uuid : null;
-        token.created = System.currentTimeMillis(); token.expires = token.created + YGG_TOKEN_EXPIRY;
+        token.created = System.currentTimeMillis();
+        long expMs = yggExpiryMs();
+        token.expires = expMs == 0 ? 0L : (token.created + expMs);
         yggTokens.remove(old); yggTokens.add(token); save(); return token;
     }
 
-    public static synchronized boolean yggValidate(String accessToken, String clientToken) {
-        YggToken t = yggTokens.stream().filter(x -> x.accessToken.equals(accessToken)).findFirst().orElse(null);
+    /**
+     * 由 accessToken 反查该会话当前选中的角色名。
+     * 用于 join 请求里客户端没带 selectedProfile 的情况（部分启动器在多角色时省略该字段）。
+     * token 无效/过期、或该账号名下没有任何角色时返回 null。
+     */
+    public static synchronized String resolveTokenPlayerName(com.google.gson.JsonElement accessTokenEl) {
+        if (accessTokenEl == null || accessTokenEl.isJsonNull()) return null;
+        String accessToken = accessTokenEl.getAsString();
+        if (accessToken == null || accessToken.isEmpty()) return null;
+        YggToken t = yggTokens.stream()
+                .filter(x -> accessToken.equals(x.accessToken))
+                .findFirst().orElse(null);
+        if (t == null) return null;
+        if (t.expires != 0 && System.currentTimeMillis() > t.expires) return null;
+        if (t.playerName != null) {
+            Player p = getPlayerByName(t.playerName);
+            if (p != null && p.owner.equals(t.userId)) return p.name;
+        }
+        // 没绑定角色（登录时是多角色未选）时，退回该账号名下第一个角色
+        return players.stream().filter(p -> p.owner.equals(t.userId))
+                .map(p -> p.name).findFirst().orElse(null);
+    }
+
+    public static synchronized boolean yggValidate(String accessToken, String clientToken) {        YggToken t = yggTokens.stream().filter(x -> x.accessToken.equals(accessToken)).findFirst().orElse(null);
         if (t == null) return false;
-        if (System.currentTimeMillis() > t.expires) { yggTokens.remove(t); save(); return false; }
+        if (t.expires != 0 && System.currentTimeMillis() > t.expires) { yggTokens.remove(t); save(); return false; }
         return clientToken == null || clientToken.equals(t.clientToken);
     }
 
@@ -542,7 +654,13 @@ public class McSkinStore {
         profile.addProperty("username", p.name);
         if (p.skinHash != null) {
             JsonObject skins = new JsonObject();
-            skins.addProperty(p.slim ? "slim" : "default", p.skinHash);
+            // 顺序即偏好顺序：slim 在前；同时补 default，避免只支持 default 模型的客户端渲染错手臂
+            if (p.slim) {
+                skins.addProperty("slim", p.skinHash);
+                skins.addProperty("default", p.skinHash);
+            } else {
+                skins.addProperty("default", p.skinHash);
+            }
             profile.add("skins", skins);
         }
         if (p.capeHash != null) {
@@ -584,23 +702,27 @@ public class McSkinStore {
         }
         texturesObj.add("textures", tex);
         String b64 = Base64.getEncoder().encodeToString(texturesObj.toString().getBytes(StandardCharsets.UTF_8));
+        // 1.20.2+ 客户端只对签名有效的 textures 属性渲染皮肤（PlayerSkin.secure()），
+        // 未签名会被判定为 UNSIGNED，其他玩家看到默认皮肤
+        String sig = signPropertyValue(b64);
 
         com.google.gson.JsonArray props = new com.google.gson.JsonArray();
         JsonObject prop = new JsonObject();
         prop.addProperty("name", "textures");
         prop.addProperty("value", b64);
+        if (sig != null) prop.addProperty("signature", sig);
         props.add(prop);
         profile.add("properties", props);
         return profile;
     }
 
-    /** 签名 profile */
-    public static String signProfile(JsonObject profile) {
-        if (privateKey == null) return null;
+    /** 对属性值（base64 纹理串）签名：authlib-injector 规范为 SHA1withRSA，签名对象是 base64 字符串本身 */
+    public static String signPropertyValue(String value) {
+        if (privateKey == null || value == null) return null;
         try {
             Signature sig = Signature.getInstance("SHA1withRSA");
             sig.initSign(privateKey);
-            sig.update(profile.toString().getBytes(StandardCharsets.UTF_8));
+            sig.update(value.getBytes(StandardCharsets.UTF_8));
             return Base64.getEncoder().encodeToString(sig.sign());
         } catch (Exception e) { return null; }
     }

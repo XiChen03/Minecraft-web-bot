@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<title>发现 - 星玥未眠</title>
+<style>
+/* Theme variables - sync with blog */
+:root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--hover-bg:rgba(255,255,255,.05);--gradient:linear-gradient(135deg,#667eea,#764ba2);--sep:#333;--btn-outline-text:#8888aa;--btn-outline-border:#2a2a3e;--avatar-border:#667eea;--float-shadow:rgba(0,0,0,.5)}
+.theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#5a4a4a;--text-secondary:#a08080;--text-muted:#c0a8a8;--accent:#e080a0;--accent2:#d06080;--hover-bg:rgba(224,128,160,.08);--gradient:linear-gradient(135deg,#e080a0,#d06080);--sep:#f0e0e0;--btn-outline-text:#a08080;--btn-outline-border:#f0e0e0;--avatar-border:#e080a0;--float-shadow:rgba(80,40,40,.3)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);display:flex;flex-direction:column;min-height:100vh}
+a{cursor:pointer;color:inherit;text-decoration:none}
+input{outline:none}
+input:focus{border-color:var(--accent)!important}
+
+/* Header */
+.follow-header{background:var(--bg-card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;flex-shrink:0}
+.header-inner{max-width:900px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:52px}
+.header-logo{font-size:17px;font-weight:700;white-space:nowrap;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer}
+.header-right{display:flex;align-items:center;gap:8px}
+.theme-toggle-btn{background:none;border:1px solid var(--border);border-radius:20px;padding:4px 10px;cursor:pointer;font-size:14px;color:var(--text-secondary);transition:all .2s;display:flex;align-items:center;gap:4px}
+.theme-toggle-btn:hover{background:var(--hover-bg);color:var(--accent);border-color:var(--accent)}
+
+/* Main body */
+.body-wrap{max-width:900px;margin:0 auto;padding:16px;flex:1;width:100%;padding-bottom:80px}
+
+/* Search */
+.search-wrap{margin-bottom:16px}
+.search-input{width:100%;padding:10px 14px;background:var(--bg-input);border:1px solid var(--border);border-radius:10px;color:var(--text-primary);font-size:14px;transition:border-color .2s}
+.search-input::placeholder{color:var(--text-muted)}
+.search-input:focus{border-color:var(--accent)}
+
+/* User list */
+.user-list{display:flex;flex-direction:column;gap:8px}
+.user-card{display:flex;align-items:center;gap:14px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;transition:all .15s}
+.user-card:hover{border-color:var(--accent)}
+.user-card .avatar-wrap{width:48px;height:48px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--bg-input);border:2px solid var(--avatar-border);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--text-muted)}
+.user-card .avatar-wrap img{width:100%;height:100%;object-fit:cover}
+.user-card .info{flex:1;min-width:0}
+.user-card .info .name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.user-card .info .nickname{font-size:15px;font-weight:700;color:var(--text-primary)}
+.user-card .info .username{font-size:12px;color:var(--text-muted)}
+.user-card .info .signature{font-size:12px;color:var(--text-secondary);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:300px}
+.user-card .right-col{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;min-width:0;overflow:hidden}
+.user-card .right-col .btn-row{display:flex;gap:4px;flex-wrap:nowrap}
+.user-card .status-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 10px;border-radius:12px;font-weight:600}
+.user-card .status-badge.online{background:rgba(76,175,80,.15);color:#4caf50;border:1px solid rgba(76,175,80,.3)}
+.user-card .status-badge.offline{background:rgba(100,100,100,.15);color:#888;border:1px solid rgba(100,100,100,.2)}
+.user-card .follow-btn{padding:5px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--btn-outline-border);background:transparent;color:var(--btn-outline-text);transition:all .2s}
+.user-card .follow-btn:hover{border-color:var(--accent);color:var(--accent)}
+.user-card .follow-btn.following{background:rgba(244,67,54,.1);color:#f44336;border-color:rgba(244,67,54,.3)}
+.user-card .msg-btn{padding:5px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--btn-outline-border);background:transparent;color:var(--btn-outline-text);transition:all .2s}
+.user-card .msg-btn:hover{background:rgba(102,126,234,.15);color:var(--accent);border-color:var(--accent)}
+
+/* Empty state */
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-muted);font-size:14px}
+.empty-state .icon{font-size:48px;margin-bottom:12px;display:block}
+
+/* Loading */
+.loading-state{text-align:center;padding:40px;color:var(--text-muted);font-size:14px}
+.spinner{display:inline-block;width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Bottom nav */
+.bottom-nav{position:fixed;bottom:0;left:0;width:100%;background:var(--bg-card);border-top:1px solid var(--border);display:flex;z-index:200;flex-shrink:0}
+.bottom-nav .nav-item{flex:1;text-align:center;padding:10px 0;font-size:12px;color:var(--text-secondary);cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bottom-nav .nav-item:hover{color:var(--accent);background:var(--hover-bg)}
+.bottom-nav .nav-item.active{color:var(--accent)}
+.bottom-nav .nav-item .nav-icon{font-size:18px;line-height:1}
+
+@media(max-width:768px){
+  .body-wrap{padding:12px;padding-bottom:76px}
+  .user-card .info .signature{max-width:160px}
+  .user-card{gap:10px;padding:10px 12px}
+  .user-card .avatar-wrap{width:40px;height:40px;font-size:18px}
+  .user-card .msg-btn,.user-card .follow-btn{padding:3px 8px;font-size:11px}
+}
+</style>
+<link rel="stylesheet" href="/ui-enhance.css">
+<script src="/ui-enhance.js" defer></script>
+</head>
+<body>
+
+<!-- Header -->
+<div class="follow-header">
+  <div class="header-inner">
+    <div class="header-logo" onclick="location.href='/blog'">星玥未眠·博客</div>
+    <div class="header-right">
+      <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
+    </div>
+  </div>
+</div>
+
+<!-- Body -->
+<div class="body-wrap">
+  <h2 style="font-size:18px;color:var(--text-primary);margin-bottom:16px">🔍 发现用户</h2>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <input class="search-input" id="searchInput" type="text" placeholder="🔍 搜索用户..." oninput="filterList()">
+  </div>
+
+  <!-- User list -->
+  <div id="userListContainer">
+    <div class="loading-state" id="loadingState">
+      <div class="spinner"></div>
+      <div>加载中...</div>
+    </div>
+    <div class="user-list" id="userList" style="display:none"></div>
+    <div class="empty-state" id="emptyState" style="display:none">
+      <span class="icon">📭</span>
+      <span id="emptyText">暂无用户</span>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom nav -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="location.href='/discover'">
+    <span class="nav-icon">🔍</span>
+    <span>发现</span>
+  </div>
+  <div class="nav-item" onclick="location.href='/messages'">
+    <span class="nav-icon">📩</span>
+    <span>消息列表</span>
+  </div>
+  <div class="nav-item" onclick="location.href='/follow'">
+    <span class="nav-icon">👥</span>
+    <span>关注列表</span>
+  </div>
+  <div class="nav-item" onclick="location.href='/blog'">
+    <span class="nav-icon">⬅</span>
+    <span>返回首页</span>
+  </div>
+</div>
+
+<script>
+// ====== Constants ======
+const API = '/api';
+let currentUser = null;
+let userListData = [];
+let filteredList = [];
+
+// ====== Theme ======
+if (localStorage.getItem('blog_theme') !== 'dark') {
+  document.body.classList.add('theme-light');
+  document.getElementById('themeToggleBtn').textContent = '☀️';
+}
+
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('theme-light');
+  const theme = isLight ? 'light' : 'dark';
+  localStorage.setItem('blog_theme', theme);
+  document.getElementById('themeToggleBtn').textContent = isLight ? '☀️' : '🌙';
+}
+
+// ====== Utils ======
+function esc(s) {
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function getToken() {
+  return localStorage.getItem('xingyue_token') || '';
+}
+
+// ====== Init ======
+(async function init() {
+  // Get current user
+  try {
+    const raw = localStorage.getItem('xingyue_user');
+    if (raw) currentUser = JSON.parse(raw);
+  } catch(e) {}
+
+  loadList();
+})();
+
+// ====== Load list ======
+async function loadList() {
+  const container = document.getElementById('userList');
+  const loading = document.getElementById('loadingState');
+  const empty = document.getElementById('emptyState');
+
+  container.style.display = 'none';
+  empty.style.display = 'none';
+  loading.style.display = 'block';
+
+  userListData = [];
+  filteredList = [];
+
+  try {
+    const headers = {'Content-Type': 'application/json'};
+    const tok = getToken();
+    if (tok) headers['X-Auth-Token'] = tok;
+    const resp = await fetch(API + '/blog/discover', {headers: headers});
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    const list = Array.isArray(data) ? data : (data.list || data.users || data.data || []);
+
+    // 把自己排到最后
+    userListData = list.sort((a, b) => {
+      if (a.isMe) return 1;
+      if (b.isMe) return -1;
+      return 0;
+    });
+    filteredList = userListData;
+
+    loading.style.display = 'none';
+    if (!userListData.length) {
+      empty.style.display = 'block';
+      document.getElementById('emptyText').textContent = '暂无用户';
+      return;
+    }
+    container.style.display = 'block';
+    renderList(userListData);
+  } catch(e) {
+    loading.style.display = 'none';
+    empty.style.display = 'block';
+    document.getElementById('emptyText').textContent = '加载失败，请稍后重试 (' + e.message + ')';
+  }
+}
+
+// ====== Render ======
+function renderList(list) {
+  const container = document.getElementById('userList');
+  const loading = document.getElementById('loadingState');
+  const empty = document.getElementById('emptyState');
+
+  loading.style.display = 'none';
+
+  if (!list || list.length === 0) {
+    container.style.display = 'none';
+    empty.style.display = 'block';
+    document.getElementById('emptyText').textContent = '没有匹配的用户';
+    return;
+  }
+
+  container.style.display = 'block';
+  empty.style.display = 'none';
+
+  container.innerHTML = list.map(u => {
+    const username = u.username || u.name || '';
+    const nickname = u.nickname || u.nick || username;
+    const avatar = u.avatar || '';
+    const signature = u.signature || u.sig || u.bio || '';
+    const online = u.online === true || u.status === 'online';
+    const isMe = u.isMe === true;
+    const isFollowing = u.isFollowing === true;
+
+    const avatarHtml = avatar
+      ? '<img src="/' + avatar.replace(/^\/+/, '') + '" alt="头像" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><span class="avatar-placeholder" style="display:none">👤</span>'
+      : '<span>👤</span>';
+
+    // 关注/取消关注按钮（自己不显示）
+    let followBtnHtml = '';
+    if (!isMe) {
+      followBtnHtml = isFollowing
+        ? '<button class="follow-btn following" data-username="' + esc(username) + '" onclick="event.stopPropagation();toggleFollow(\'' + esc(username) + '\',this)">已关注</button>'
+        : '<button class="follow-btn" data-username="' + esc(username) + '" onclick="event.stopPropagation();toggleFollow(\'' + esc(username) + '\',this)">+ 关注</button>';
+    }
+
+    // 私信按钮（自己不显示）
+    const msgBtn = isMe ? '' : '<button class="msg-btn" onclick="event.stopPropagation();location.href=\'/messages?with=' + encodeURIComponent(username) + '\'">✉️ 私信</button>';
+
+    return '<div class="user-card" onclick="goToUser(\'' + esc(username) + '\')">'
+      + '<div class="avatar-wrap">' + avatarHtml + '</div>'
+      + '<div class="info">'
+        + '<div class="name-row">'
+          + '<span class="nickname">' + esc(nickname) + (isMe ? ' <span style="font-size:10px;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 4px">我</span>' : '') + '</span>'
+          + '<span class="username">@' + esc(username) + '</span>'
+        + '</div>'
+        + '<div class="signature">' + esc(signature || '这个人很懒，什么都没写') + '</div>'
+      + '</div>'
+      + '<div class="right-col">'
+        + '<span class="status-badge ' + (online ? 'online' : 'offline') + '">' + (online ? '🟢 在线' : '⚫ 离线') + '</span>'
+        + '<div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;justify-content:flex-end">'
+          + msgBtn
+          + followBtnHtml
+        + '</div>'
+      + '</div>'
+    + '</div>';
+  }).join('');
+}
+
+// ====== Follow / Unfollow ======
+async function toggleFollow(username, btn) {
+  const tok = getToken();
+  if (!tok) { toast('请先登录', 'error'); return; }
+  const isFollowing = btn.classList.contains('following');
+  btn.disabled = true;
+  try {
+    const endpoint = isFollowing ? '/blog/unfollow' : '/blog/follow';
+    const resp = await fetch(API + endpoint, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-Auth-Token': tok},
+      body: JSON.stringify({username: username})
+    });
+    const data = await resp.json();
+    if (data.ok) {
+      if (isFollowing) {
+        btn.classList.remove('following');
+        btn.textContent = '+ 关注';
+        toast('已取消关注');
+      } else {
+        btn.classList.add('following');
+        btn.textContent = '已关注';
+        toast('✅ 已关注', 'success');
+      }
+    } else {
+      toast(data.error || '操作失败', 'error');
+    }
+  } catch(e) {
+    toast('操作失败', 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ====== Search filter ======
+function filterList() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  if (!q) {
+    filteredList = userListData;
+  } else {
+    filteredList = userListData.filter(u => {
+      const name = (u.username || u.name || '').toLowerCase();
+      const nick = (u.nickname || u.nick || '').toLowerCase();
+      return name.includes(q) || nick.includes(q);
+    });
+  }
+  renderList(filteredList);
+}
+
+// ====== Navigation ======
+function goToUser(username) {
+  location.href = '/user?username=' + encodeURIComponent(username);
+}
+
+function toast(msg, type) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:70px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:8px;font-size:14px;z-index:99999;color:#fff;background:' + (type==='error'?'#f44336':'#4caf50') + ';box-shadow:0 4px 16px rgba(0,0,0,.3)';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+</script>
+</body>
+</html>

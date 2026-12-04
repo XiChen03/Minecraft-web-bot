@@ -5,6 +5,7 @@ import com.xingyuebot.XingyueBot;
 import com.xingyuebot.bot.BotEvent;
 import com.xingyuebot.bot.QQBotClient;
 import com.xingyuebot.web.WebServer;
+import com.xingyuebot.web.ImageHostStore;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -103,6 +104,37 @@ public class ChatBridge {
         String command = parts[0].toLowerCase();
         String args = parts.length > 1 ? parts[1] : "";
         boolean isAdmin = Config.qqAdmins.contains(memberOpenId);
+        // 自定义指令（后台可配置）：匹配后回复文字 / 图片
+        if (Config.customCommands != null) {
+            for (Config.CustomCommand cc : Config.customCommands) {
+                if (cc == null || cc.cmd == null || cc.cmd.isBlank()) continue;
+                if (!command.equals(cc.cmd.trim().toLowerCase())) continue;
+                boolean imgSent = false;
+                if (cc.image != null && !cc.image.isBlank() && "napcatqq".equals(Config.botMode)) {
+                    byte[] img = loadCmdImage(cc.image);
+                    if (img != null && img.length > 0 && XingyueBot.botClient != null && XingyueBot.botClient.isConnected()) {
+                        XingyueBot.botClient.sendGroupImage(groupOpenId, img, cc.text == null ? "" : cc.text);
+                        imgSent = true;
+                    }
+                }
+                if (!imgSent) {
+                    String text = cc.text == null ? "" : cc.text;
+                    if (cc.image != null && !cc.image.isBlank()) {
+                        String imgUrl = cc.image;
+                        if (imgUrl.startsWith("/")) {
+                            String domain = Config.publicDomain;
+                            if (domain != null && !domain.isBlank()) {
+                                if (!domain.startsWith("http")) domain = "https://" + domain;
+                                imgUrl = domain.replaceAll("/+$", "") + imgUrl;
+                            }
+                        }
+                        text = text.isBlank() ? imgUrl : (text + "\n" + imgUrl);
+                    }
+                    if (!text.isBlank()) reply(groupOpenId, text);
+                }
+                return;
+            }
+        }
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) return;
 
@@ -133,7 +165,8 @@ public class ChatBridge {
                         String existingCode = idx > 0 ? code.substring(idx + 2) : "";
                         ServerPlayer existingPlayer = server.getPlayerList().getPlayerByName(args);
                         if (existingPlayer != null) {
-                            existingPlayer.sendSystemMessage(Component.literal("§e绑定请求\n§7验证码: §6" + existingCode + "\n§7输入 §6/xingyue confirm " + existingCode + " §7完成绑定"));
+                            existingPlayer.sendSystemMessage(Component.literal(
+                                    BindPrompts.codeGame(existingCode, args)));
                         }
                         reply(groupOpenId, "§e已有待验证的绑定请求，已私信告知");
                     } else {
@@ -146,8 +179,8 @@ public class ChatBridge {
                     reply(groupOpenId, "§c玩家 §e" + args + " §c不在线，请让该玩家上线后重试");
                     return;
                 }
-                player.sendSystemMessage(Component.literal("§e=== 绑定请求 ===\n§7你的QQ号正在发起绑定\n§7验证码: §6" + code + "\n§7请输入 §6/xingyue confirm " + code + " §7完成绑定"));
-                reply(groupOpenId, "§a已发起绑定请求！验证码已私信发送给 §e" + args);
+                player.sendSystemMessage(Component.literal(BindPrompts.codeGame(code, args)));
+                reply(groupOpenId, BindPrompts.askQQ(args, memberOpenId));
             }
             case "confirm", "确认" -> {
                 if (args.isEmpty()) {
@@ -163,7 +196,7 @@ public class ChatBridge {
                 // 绑定成功后实时解绑强制绑定状态
                 if (player != null) BindEnforcer.onBound(player);
                 if (player != null) {
-                    reply(groupOpenId, "§a绑定成功！QQ §e" + memberOpenId + " §a↔ §e" + player);
+                    reply(groupOpenId, BindPrompts.successQQ(player, memberOpenId));
                 } else {
                     reply(groupOpenId, "§a✅ 绑定成功！");
                 }
@@ -322,9 +355,19 @@ public class ChatBridge {
                                 + p + "givecoins [id] [数量]\n"
                                 + "                         - 给予金币\n"
                                 + p + "takecoins [id] [数量]\n"
-                                + "                         - 扣除金币\n" : "")
+                                + "                         - 扣除金币\n"
+                                + p + "bot reload    - 重新连接机器人\n"
+                                + p + "bot status    - 机器人连接状态\n" : "")
                         + "§7消息前加" + p + "即可使用指令"
                         + (Config.aiEnabled && Config.aiPrefix != null && !Config.aiPrefix.isEmpty() ? "\n§7消息前加 " + Config.aiPrefix + " 可触发 AI 对话" : "");
+                if (Config.customCommands != null && !Config.customCommands.isEmpty()) {
+                    help += "\n§a=== 自定义指令 ===\n";
+                    for (Config.CustomCommand cc : Config.customCommands) {
+                        if (cc == null || cc.cmd == null || cc.cmd.isBlank()) continue;
+                        String line = (cc.desc == null || cc.desc.isBlank()) ? (Config.commandPrefix + cc.cmd) : cc.desc;
+                        help += "§7" + line + "\n";
+                    }
+                }
                 reply(groupOpenId, help);
             }
             case "帮助" -> {
@@ -351,7 +394,9 @@ public class ChatBridge {
                                 + p + "给钱 [id] [数量]\n"
                                 + "                   - 给予金币\n"
                                 + p + "扣钱 [id] [数量]\n"
-                                + "                   - 扣除金币\n" : "")
+                                + "                   - 扣除金币\n"
+                                + p + "机器人 reload - 重新连接机器人\n"
+                                + p + "机器人 status - 机器人连接状态\n" : "")
                         + "消息前加" + p + "即可使用指令"
                         + (Config.aiEnabled && Config.aiPrefix != null && !Config.aiPrefix.isEmpty() ? "\n§7消息前加 " + Config.aiPrefix + " 可触发 AI 对话" : "");
                 reply(groupOpenId, help);
@@ -377,6 +422,44 @@ public class ChatBridge {
                         "§a=== 服务器状态 ===\n§7名称: §f%s\n§7在线: §e%d§7/§e%d\n§7内存: §e%d§7/§e%d MB\n§7TPS: §e%.1f",
                         Config.serverName, online, maxPlayers, totalMem - freeMem, totalMem,
                         getTPS(server)));
+            }
+            case "bot", "机器人" -> {
+                if (!isAdmin) {
+                    reply(groupOpenId, "§c你没有权限执行此指令");
+                    return;
+                }
+                if (args.isEmpty() || "help".equalsIgnoreCase(args)) {
+                    reply(groupOpenId, "§a=== 机器人管理 ===\n"
+                            + "§7" + Config.commandPrefix + "bot reload - 重新连接机器人\n"
+                            + "§7" + Config.commandPrefix + "bot status - 查看连接状态");
+                    return;
+                }
+                String sub = args.trim().toLowerCase();
+                if ("status".equals(sub) || "状态".equals(sub)) {
+                    reply(groupOpenId, botStatusText());
+                    return;
+                }
+                if (!"reload".equals(sub) && !"reconnect".equals(sub) && !"重连".equals(sub) && !"重启".equals(sub)) {
+                    reply(groupOpenId, "§c未知子命令: " + args + "\n§7用法: " + Config.commandPrefix + "bot reload");
+                    return;
+                }
+                reply(groupOpenId, "§e正在重新连接机器人...");
+                final String gid = groupOpenId;
+                new Thread(() -> {
+                    String result;
+                    try {
+                        XingyueBot.restartBot();
+                        for (int i = 0; i < 20; i++) {
+                            if (XingyueBot.botClient != null && XingyueBot.botClient.isConnected()) break;
+                            try { Thread.sleep(250); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); break; }
+                        }
+                        result = botStatusText();
+                    } catch (Exception e) {
+                        XingyueBot.LOGGER.warn("bot reload failed: {}", e.getMessage());
+                        result = "§c重连失败: " + e.getMessage();
+                    }
+                    reply(gid, result);
+                }, "bot-reload").start();
             }
             case "say", "说" -> {
                 if (!isAdmin) {
@@ -543,6 +626,21 @@ public class ChatBridge {
         }
     }
 
+    /** 当前机器人连接状态文本。 */
+    private String botStatusText() {
+        StringBuilder sb = new StringBuilder("§a=== 机器人状态 ===\n");
+        sb.append("§7模式: §f").append(Config.botMode).append("\n");
+        boolean connected = XingyueBot.botClient != null && XingyueBot.botClient.isConnected();
+        sb.append("§7连接: ").append(connected ? "§a已连接" : "§c未连接").append("\n");
+        if ("napcatqq".equals(Config.botMode)) {
+            String url = Config.napcatqqWsUrl;
+            sb.append("§7地址: §f").append(url == null || url.isEmpty() ? "ws://127.0.0.1:3001" : url);
+        } else {
+            sb.append("§7AppID: §f").append(Config.qqBotAppId.isEmpty() ? "(未配置)" : Config.qqBotAppId);
+        }
+        return sb.toString();
+    }
+
     @SubscribeEvent
     public void onServerChat(ServerChatEvent event) {
         ServerPlayer player = event.getPlayer();
@@ -556,16 +654,24 @@ public class ChatBridge {
             String aiContent = message.substring(usedPrefix.length()).trim();
             if (!aiContent.isEmpty()) {
                 event.setCanceled(true);
-                player.sendSystemMessage(Component.literal("§7正在思考..."));
+                sendPrivate(player, "§7正在思考...");
                 MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
                 XingyueBot.aiManager.chatAsync(aiContent, "mc:" + playerName,
                     resp -> {
-                        if (server != null) {
-                            server.getPlayerList().broadcastSystemMessage(
-                                Component.literal("§b[" + Config.aiResponseName + "]§7: " + resp), false);
-                        }
+                        if (server == null) return;
+                        server.execute(() -> {
+                            ServerPlayer to = server.getPlayerList().getPlayerByName(playerName);
+                            // 回答只私信给提问者（/msg 式），不进公屏、不推 QQ
+                            if (to != null) sendPrivate(to, formatAiPrivate(resp));
+                        });
                     },
-                    err -> player.sendSystemMessage(Component.literal("§c" + err))
+                    err -> {
+                        if (server == null) { sendPrivate(player, "§c" + err); return; }
+                        server.execute(() -> {
+                            ServerPlayer to = server.getPlayerList().getPlayerByName(playerName);
+                            if (to != null) sendPrivate(to, "§c" + err);
+                        });
+                    }
                 );
                 return;
             }
@@ -580,14 +686,14 @@ public class ChatBridge {
     public void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!Config.notifyJoin) return;
         String name = event.getEntity().getName().getString();
-        sendToQQ("§e" + name + " 加入了游戏");
+        notifyPlayerEvent(name, "加入了游戏", "§e" + name + " 加入了游戏");
     }
 
     @SubscribeEvent
     public void onPlayerLeave(PlayerEvent.PlayerLoggedOutEvent event) {
         if (!Config.notifyLeave) return;
         String name = event.getEntity().getName().getString();
-        sendToQQ("§e" + name + " 离开了游戏");
+        notifyPlayerEvent(name, "离开了游戏", "§e" + name + " 离开了游戏");
     }
 
     @SubscribeEvent
@@ -595,7 +701,54 @@ public class ChatBridge {
         if (!Config.notifyDeath) return;
         if (!(event.getEntity() instanceof Player)) return;
         Component deathMsg = event.getEntity().getCombatTracker().getDeathMessage();
-        sendToQQ("§c" + deathMsg.getString());
+        String raw = deathMsg.getString();
+        notifyPlayerEvent(event.getEntity().getName().getString(), "死亡", "§c" + raw);
+    }
+
+    /**
+     * 进出服 / 死亡通知：走「游戏内」「QQ」两条独立通道，各自套用后台的模板。
+     *
+     * @param playerName 玩家名
+     * @param eventText  事件短语（加入了游戏 / 离开了游戏 / 死亡）
+     * @param rawMessage 完整原始消息（已带颜色，作为 {message} 使用）
+     */
+    private void notifyPlayerEvent(String playerName, String eventText, String rawMessage) {
+        String qq = applyNotifyFormat(Config.notifyFormatQQ, playerName, eventText, rawMessage);
+        if (qq != null && !qq.isBlank()) sendToQQ(qq);
+
+        if (!Config.notifyGameEnabled) return;
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return;
+        String inGame = applyNotifyFormat(Config.notifyFormatGame, playerName, eventText, rawMessage);
+        if (inGame == null || inGame.isBlank()) return;
+        server.getPlayerList().broadcastSystemMessage(Component.literal(inGame), false);
+    }
+
+    /** 替换通知模板占位符 */
+    private String applyNotifyFormat(String tpl, String playerName, String eventText, String rawMessage) {
+        if (tpl == null) return null;
+        return tpl
+                .replace("{player}", playerName == null ? "" : playerName)
+                .replace("{event}", eventText == null ? "" : eventText)
+                .replace("{message}", rawMessage == null ? "" : rawMessage)
+                .replace("{server}", Config.serverName == null ? "" : Config.serverName);
+    }
+
+    /** 游戏内 AI 私信内容：套用「AI 私信格式」模板 */
+    private String formatAiPrivate(String reply) {
+        String tpl = Config.aiPrivateFormat;
+        if (tpl == null || tpl.isBlank()) tpl = "§d{name} §7私信你: §f{reply}";
+        return tpl.replace("{name}", Config.aiResponseName == null ? "AI" : Config.aiResponseName)
+                  .replace("{reply}", reply == null ? "" : reply);
+    }
+
+    /**
+     * 私信式发送：只有该玩家能看到，等价于点对点 /msg，不进公屏也不推 QQ。
+     * 用 sendSystemMessage 而不是 broadcastSystemMessage，是这里「不公开」的关键。
+     */
+    private void sendPrivate(ServerPlayer player, String text) {
+        if (player == null || text == null || text.isEmpty()) return;
+        player.sendSystemMessage(Component.literal(text));
     }
 
     private void sendToQQ(String message) {
@@ -655,5 +808,49 @@ public class ChatBridge {
                       .replaceAll("^<@!?[A-Za-z0-9]+>\\s*", "")
                       .replaceAll("^@[\\u4e00-\\u9fa5\\w]+\\s*", "")
                       .trim();
+    }
+
+    /** 读取自定义指令配置的图片：支持 /image-host/file/<id> 与 http(s) 链接 */
+    private byte[] loadCmdImage(String image) {
+        try {
+            if (image == null) return null;
+            String url = image.trim();
+            if (url.isEmpty()) return null;
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("/image-host/file/([A-Za-z0-9_-]+)").matcher(url);
+            if (m.find()) {
+                ImageHostStore.ImageEntry entry = ImageHostStore.getById(m.group(1));
+                if (entry != null) {
+                    byte[] local = ImageHostStore.readContent(entry);
+                    if (local != null && local.length > 0) return local;
+                    if (entry.tgId != null) {
+                        String tg = ImageHostStore.getTgFileUrl(entry.tgId);
+                        if (tg != null) return httpGetBytes(tg);
+                    }
+                }
+            }
+            if (url.startsWith("http://") || url.startsWith("https://")) return httpGetBytes(url);
+            if (url.startsWith("/")) {
+                int port = Config.webPort > 0 ? Config.webPort : 8080;
+                return httpGetBytes("http://127.0.0.1:" + port + url);
+            }
+        } catch (Exception e) {
+            XingyueBot.LOGGER.warn("loadCmdImage failed: {}", e.getMessage());
+        }
+        return null;
+    }
+
+    private byte[] httpGetBytes(String url) {
+        try {
+            java.net.HttpURLConnection conn = (java.net.HttpURLConnection) java.net.URI.create(url).toURL().openConnection();
+            conn.setConnectTimeout(5000);
+            conn.setReadTimeout(10000);
+            conn.setRequestProperty("User-Agent", "XingyueBot/1.4");
+            if (conn.getResponseCode() != 200) return null;
+            try (java.io.InputStream in = conn.getInputStream()) {
+                return in.readAllBytes();
+            }
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

@@ -3,13 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <title>皮肤站设置 - 星玥未眠</title>
 <style>
 :root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--gradient:linear-gradient(135deg,#667eea,#764ba2);--hover-bg:rgba(255,255,255,.05)}
 .theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#3a2a2a;--text-secondary:#7a6060;--text-muted:#b09898;--accent:#e080a0;--accent2:#d06080;--gradient:linear-gradient(135deg,#e080a0,#d06080);--hover-bg:rgba(224,128,160,.08)}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);min-height:100vh;transition:background .3s,color .3s}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);min-height:100vh;display:flex;flex-direction:column;transition:background .3s,color .3s}
 a{cursor:pointer;color:inherit;text-decoration:none}
 .header{background:var(--bg-card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;transition:background .3s,border-color .3s}
 .header-inner{max-width:900px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px}
@@ -17,7 +22,7 @@ a{cursor:pointer;color:inherit;text-decoration:none}
 .header-nav{display:flex;gap:4px;align-items:center}
 .header-nav a{padding:8px 16px;border-radius:8px;font-size:14px;color:var(--text-secondary);transition:all .2s}
 .header-nav a:hover{color:var(--text-primary);background:var(--hover-bg)}
-.body{max-width:900px;margin:0 auto;padding:30px 20px}
+.body{flex:1;width:100%;max-width:900px;margin:0 auto;padding:30px 20px}
 .card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px;transition:background .3s,border-color .3s}
 .card h2{font-size:16px;color:var(--text-secondary);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
 .form-group{margin-bottom:14px}
@@ -28,11 +33,14 @@ a{cursor:pointer;color:inherit;text-decoration:none}
 .btn-primary{background:var(--gradient);color:#fff}
 .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text-secondary)}
 .btn-outline:hover{border-color:var(--accent);color:var(--accent)}
-.save-bar{position:sticky;bottom:0;background:var(--bg-card);border-top:1px solid var(--border);padding:16px 20px;display:flex;justify-content:center;gap:12px;transition:background .3s,border-color .3s}
+.save-bar{position:sticky;z-index:50;bottom:0;background:var(--bg-card);border-top:1px solid var(--border);padding:16px 20px;display:flex;justify-content:center;gap:12px;transition:background .3s,border-color .3s}
 .info-note{font-size:12px;color:var(--text-muted);margin-top:4px}
-.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:8px;font-size:14px;z-index:9999;color:#fff;background:#4caf50;box-shadow:0 4px 16px rgba(0,0,0,.3)}
-@media(max-width:768px){.header-inner{padding:0 12px}.header h1{font-size:15px}.body{padding:16px 12px}.card{padding:16px}}
+.toast{position:fixed;bottom:96px;pointer-events:none;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:8px;font-size:14px;z-index:9999;color:#fff;background:#4caf50;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:86vw;text-align:center}
+.toast.error{background:#f44336}
+@media(max-width:768px){.toast{bottom:130px}.header-inner{padding:0 12px}.header h1{font-size:15px}.body{padding:16px 12px}.card{padding:16px}}
 </style>
+<link rel="stylesheet" href="/ui-enhance.css">
+<script src="/ui-enhance.js" defer></script>
 </head>
 <body>
 <div class="header">
@@ -48,10 +56,42 @@ a{cursor:pointer;color:inherit;text-decoration:none}
   <div class="card">
     <h2>🎨 皮肤站外观设置</h2>
     <div class="form-group"><label>主页用户菜单皮肤站按钮名称</label><input id="cfgBtnLabel" placeholder="🎨 皮肤站"></div>
-    <div class="form-group"><label>皮肤站左上角 Logo</label><input id="cfgTitle" placeholder="🎨 皮肤站"></div>
+    <div class="form-group"><label>皮肤站左上角 Logo</label><input id="cfgTitle" placeholder="皮肤站"></div>
     <div class="form-group"><label>网页标签（浏览器标签页标题）</label><input id="cfgPageTitle" placeholder="星玥未眠 - 皮肤站"></div>
     <div class="info-note">修改后点击下方「保存」生效</div>
   </div>
+  <div class="card">
+    <h2>🔐 登录 Token 有效期</h2>
+    <div class="form-group">
+      <label>Yggdrasil 第三方登录 Token 持续天数</label>
+      <select id="cfgTokenDays" style="width:100%;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:14px;outline:none;font-family:inherit">
+        <option value="7">7 天</option>
+        <option value="30">30 天</option>
+        <option value="90">90 天</option>
+        <option value="365">365 天</option>
+        <option value="0">永久</option>
+      </select>
+      <div class="info-note">选择后需重新登录才对新 Token 生效；已登录用户的 Token 保留原有效期</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>🧹 预览缩略图缓存</h2>
+    <p style="font-size:13px;color:var(--text-secondary);line-height:1.7;margin-bottom:14px">皮肤库 / 收藏夹 / 我的上传的预览卡片会用 3D 模型渲染并缓存在服务器。清空或改版本号后，所有浏览器会重新拉取新的预览图。</p>
+    <div class="form-group">
+      <label>缓存版本号</label>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input id="cfgThumbGen" type="number" min="0" step="1" style="max-width:180px" placeholder="0">
+        <button class="btn btn-outline" id="thumbGenBtn" onclick="applyThumbGen()">应用版本号</button>
+        <span class="info-note" id="thumbStats">统计读取中...</span>
+      </div>
+      <div class="info-note">改版本号：不删文件，仅使浏览器缓存失效重拉；建议当前值 +1。</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">
+      <button class="btn btn-outline" id="thumbClearBtn" onclick="clearThumbCache()">🗑 清空缓存</button>
+      <span class="info-note">删除服务器上的所有预览图并自动 +1 版本号</span>
+    </div>
+  </div>
+
 </div>
 
 <div class="save-bar">
@@ -66,41 +106,146 @@ const API = '/api';
 const TOKEN = localStorage.getItem('xingyue_token') || '';
 let _landingData = {};
 
-if (localStorage.getItem('mcskin_theme') !== 'dark') { document.body.classList.add('theme-light'); document.getElementById('themeToggleBtn').textContent = '☀️'; }
-function toggleTheme() { const l = document.body.classList.toggle('theme-light'); localStorage.setItem('mcskin_theme', l ? 'light' : 'dark'); document.getElementById('themeToggleBtn').textContent = l ? '☀️' : '🌙'; }
+// 主题：跟随控制台
+function __consoleLight(){try{var a=localStorage.getItem('admin_theme');if(a)return a==='light';var b=localStorage.getItem('blog_theme');if(b)return b!=='dark';var l=localStorage.getItem('mcskin_theme');if(l)return l!=='dark';}catch(e){}return true;}
+function __consoleSave(light){try{var v=light?'light':'dark';localStorage.setItem('admin_theme',v);localStorage.setItem('blog_theme',v);localStorage.setItem('mcskin_theme',v);}catch(e){}}
+function __consoleBtn(){return document.getElementById('themeToggleBtn')||document.getElementById('themeBtn');}
+function __applyConsoleTheme(){var light=__consoleLight();document.body.classList.toggle('theme-light',light);var b=__consoleBtn();if(b)b.textContent=light?'☀️':'🌙';}
+function toggleTheme(){var light=document.body.classList.toggle('theme-light');__consoleSave(light);var b=__consoleBtn();if(b)b.textContent=light?'☀️':'🌙';}
+__applyConsoleTheme();
 
 (function() {
   if (!TOKEN) { location.href = '/'; return; }
   try {
     const u = JSON.parse(localStorage.getItem('xingyue_user') || '{}');
-    if (!hasRole(u.role,'admin')) { toast('无权限'); setTimeout(() => location.href = '/mcskin', 1200); }
+    if (!hasRole(u.role,'admin')) { toast('无权限', 'error'); setTimeout(() => location.href = '/mcskin', 1200); }
   } catch(e) { location.href = '/mcskin'; }
 })();
 
 function headers() { return {'Content-Type': 'application/json', 'X-Auth-Token': TOKEN}; }
-function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block'; setTimeout(() => { el.style.display = 'none'; }, 2500); }
+function toast(msg, type) { const el = document.getElementById('toast'); el.className = 'toast' + (type === 'error' ? ' error' : ''); el.textContent = msg; el.style.display = 'block'; setTimeout(() => { el.style.display = 'none'; }, 3000); }
+
+// 带状态检查的请求：登录过期自动引导重新登录，其它错误明确提示
+async function api(path, opts) {
+  const r = await fetch(API + path, opts);
+  let d = null; try { d = await r.json(); } catch(e) {}
+  if (r.status === 401) { onExpired(); throw new Error('登录已过期'); }
+  if (r.status === 403 || (d && d.error === 'forbidden')) throw new Error('无权限（账号角色不足）');
+  if (!r.ok || (d && d.error)) throw new Error((d && d.error) || ('HTTP ' + r.status));
+  return d || {};
+}
+function onExpired() {
+  toast('登录已过期，请重新登录', 'error');
+  try { localStorage.removeItem('xingyue_token'); } catch(e) {}
+  setTimeout(() => { location.href = '/'; }, 1500);
+}
+// 填充输入框：用户正在编辑时不覆盖
+function setVal(id, v) { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; }
+
+// Logo 编辑框只编辑文字：把标题里的图标（🎨 等）拆出来单独保存，保存时自动拼回
+let _mcskinIcon = '';
+function splitLogoTitle(t) {
+  t = (t || '').trim();
+  const m = t.match(/^((?:[\p{Extended_Pictographic}\uFE0F\u200D\u2600-\u27BF\u2190-\u24FF\u2B00-\u2BFF])+)\s*(.*)$/u);
+  if (m && m[2]) return { icon: m[1], text: m[2] };
+  return { icon: '', text: t };
+}
 
 async function loadData() {
   try {
-    const landing = await (await fetch(API + '/landing')).json();
+    const landing = await api('/landing');
     _landingData = landing;
-    document.getElementById('cfgTitle').value = landing.mcskinTitle || '';
-    document.getElementById('cfgBtnLabel').value = landing.mcskinBtnLabel || '';
-    document.getElementById('cfgPageTitle').value = landing.mcskinPageTitle || '';
+    const p = splitLogoTitle(landing.mcskinTitle || '');
+    _mcskinIcon = p.icon;
+    setVal('cfgTitle', p.text);
+    setVal('cfgBtnLabel', landing.mcskinBtnLabel || '');
+    setVal('cfgPageTitle', landing.mcskinPageTitle || '');
   } catch(e) {}
+  try {
+    const cfg = await api('/config', {headers: headers()});
+    const days = cfg.mcskinTokenDays;
+    document.getElementById('cfgTokenDays').value = String(days == null ? 30 : days);
+  } catch(e) {
+    if (e.message !== '登录已过期') toast('Token 有效期读取失败：' + e.message, 'error');
+  }
 }
 
 async function saveAll() {
-  _landingData.mcskinTitle = document.getElementById('cfgTitle').value.trim() || '🎨 皮肤站';
+  const logoText = document.getElementById('cfgTitle').value.trim();
+  _landingData.mcskinTitle = ((_mcskinIcon ? _mcskinIcon + ' ' : '') + logoText).trim() || '皮肤站';
   _landingData.mcskinBtnLabel = document.getElementById('cfgBtnLabel').value.trim() || '🎨 皮肤站';
   _landingData.mcskinPageTitle = document.getElementById('cfgPageTitle').value.trim() || '星玥未眠 - 皮肤站';
-  try {
-    await fetch(API + '/landing', {method:'PUT', headers: headers(), body: JSON.stringify(_landingData)});
-    toast('✅ 设置已保存');
-  } catch(e) { toast('保存失败'); }
+  const errs = [];
+  const days = parseInt(document.getElementById('cfgTokenDays').value) || 30;
+  const jobs = [
+    ['外观设置', () => api('/landing', {method:'PUT', headers: headers(), body: JSON.stringify(_landingData)})],
+    ['Token 有效期', () => api('/config', {method:'POST', headers: headers(), body: JSON.stringify({mcskinTokenDays: days})})]
+  ];
+  await Promise.all(jobs.map(async ([label, run]) => { try { await run(); } catch(e) { errs.push(label + '：' + e.message); } }));
+  if (errs.length) { toast('❌ 保存失败 — ' + errs.join('；'), 'error'); return errs; }
+  toast('✅ 设置已保存');
+  return null;
 }
 
-loadData();
+// 保存按钮点击反馈：进行中禁用，结束在按钮上给出结果（避免“点了没反应”）
+const __saveAll = saveAll;
+saveAll = async function() {
+  const btn = document.querySelector('.save-bar .btn-primary');
+  if (!btn || btn.disabled) return;
+  const oldText = btn.textContent;
+  btn.disabled = true; btn.textContent = '⏳ 保存中...';
+  try {
+    const errs = await __saveAll();
+    btn.textContent = (errs && errs.length) ? '❌ 保存失败' : '✅ 已保存';
+  } catch(e) {
+    btn.textContent = '❌ 保存失败';
+  } finally {
+    setTimeout(function() { btn.disabled = false; btn.textContent = oldText; }, 1600);
+  }
+};
+
+function fmtBytes(n) { n = Number(n) || 0; if (n < 1024) return n + ' B'; if (n < 1048576) return (n / 1024).toFixed(1) + ' KB'; return (n / 1048576).toFixed(2) + ' MB'; }
+
+async function loadThumbStats() {
+  const el = document.getElementById('thumbStats');
+  const inp = document.getElementById('cfgThumbGen');
+  try {
+    const d = await api('/mcskin/thumb/stats', {headers: headers()});
+    el.textContent = '\u5f53\u524d\uff1a' + d.files + ' \u4e2a\u6587\u4ef6\uff0c' + fmtBytes(d.bytes) + '\uff0c\u7248\u672c\u53f7 ' + d.gen;
+    if (inp && document.activeElement !== inp) inp.value = String(d.gen);
+  } catch(e) {
+    el.textContent = '\u7f13\u5b58\u4fe1\u606f\u8bfb\u53d6\u5931\u8d25\uff1a' + e.message;
+  }
+}
+
+async function applyThumbGen() {
+  const inp = document.getElementById('cfgThumbGen');
+  const btn = document.getElementById('thumbGenBtn');
+  const gen = parseInt(inp.value, 10);
+  if (!isFinite(gen) || gen < 0) { toast('\u7248\u672c\u53f7\u5fc5\u987b\u662f\u975e\u8d1f\u6574\u6570', 'error'); return; }
+  const old = btn.textContent; btn.disabled = true; btn.textContent = '\u5e94\u7528\u4e2d...';
+  try {
+    const d = await api('/mcskin/thumb/gen', {method: 'POST', headers: headers(), body: JSON.stringify({gen: gen})});
+    toast('\u2705 \u7f13\u5b58\u7248\u672c\u53f7\u5df2\u8bbe\u4e3a ' + d.gen);
+    try { localStorage.setItem('mcskin_thumb_gen', String(d.gen)); } catch(e) {}
+    await loadThumbStats();
+  } catch(e) { toast('\u274c \u8bbe\u7f6e\u5931\u8d25\uff1a' + e.message, 'error'); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+
+async function clearThumbCache() {
+  if (!confirm('\u786e\u5b9a\u6e05\u7a7a\u6240\u6709\u9884\u89c8\u7f29\u7565\u56fe\u7f13\u5b58\uff1f\u6e05\u7406\u540e\u5361\u7247\u4f1a\u5728\u4e0b\u6b21\u6253\u5f00\u65f6\u91cd\u65b0\u6e32\u67d3\u3002')) return;
+  const btn = document.getElementById('thumbClearBtn');
+  const old = btn.textContent; btn.disabled = true; btn.textContent = '\u6e05\u7406\u4e2d...';
+  try {
+    const d = await api('/mcskin/thumb/clear', {method: 'POST', headers: headers()});
+    toast('\u2705 \u5df2\u6e05\u7406 ' + (d.removed || 0) + ' \u4e2a\u7f13\u5b58\u6587\u4ef6\uff0c\u7248\u672c\u53f7\u2192' + d.gen);
+    await loadThumbStats();
+  } catch(e) { toast('\u274c \u6e05\u7406\u5931\u8d25\uff1a' + e.message, 'error'); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+
+loadData().then(function() { loadThumbStats(); });
 </script>
 </body>
 </html>

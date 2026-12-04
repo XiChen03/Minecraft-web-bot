@@ -16,11 +16,57 @@ public class Config {
     public static boolean notifyJoin = true;
     public static boolean notifyLeave = true;
     public static boolean notifyDeath = true;
+    /**
+     * 进出服/死亡通知：游戏内公告格式。
+     * 占位符：{player} 玩家名 / {event} 事件 / {message} 完整消息 / {server} 服务器名
+     */
+    public static String notifyFormatGame = "§7[§b{server}§7] §f{message}";
+    /** 进出服/死亡通知：QQ 群格式（占位符同上）。默认 {message}，与旧版输出一致 */
+    public static String notifyFormatQQ = "{message}";
+    /**
+     * 是否在游戏内也公告进出服/死亡。
+     * 原版本身就会提示进服与死亡，默认关闭以免刷屏；需要自定义时再打开。
+     */
+    public static boolean notifyGameEnabled = false;
+    /**
+     * 游戏内 AI 回答的私信格式（/msg 式，仅提问者可见）。
+     * 占位符：{name} 回复名称 / {reply} 回答内容
+     */
+    public static String aiPrivateFormat = "§d{name} §7私信你: §f{reply}";
+
+    // ===== 绑定验证提示（QQ 发起 → 游戏内确认 / 游戏内发起 → QQ 确认） =====
+    // 占位符：{code} 验证码 / {player} 游戏ID / {qq} QQ号 / {confirm} 确认指令 / {prefix} 指令前缀 / {at} @提醒
+    public static String bindCodeGame = "§e=== 绑定请求 ===\n§7你的QQ号正在发起绑定\n§7验证码: §6{code}\n§7请输入 §6{confirm} {code} §7完成绑定";
+    public static String bindAskQQ = "§a已发起绑定请求！验证码已私信发送给 §e{player}";
+    public static String bindCodeQQ = "{at} [{player}] 向你发起绑定，验证码: {code}，同意则输入 {confirm} {code}";
+    public static String bindAskGame = "§a已发起绑定请求！验证码: §6{code}";
+    public static String bindSuccessGame = "§a✅ 绑定成功！QQ已关联游戏ID §e{player}";
+    public static String bindSuccessQQ = "§a绑定成功！QQ §e{qq} §a↔ §e{player}";
     public static String serverName = "Xingyue Server";
     /** MOTD 卡片标题（可在 Web 后台修改） */
     public static String motdCardTitle = "星玥未眠查服系统";
     public static String commandPrefix = "/";
     public static List<String> qqAdmins = List.of();
+
+    /** 自定义 QQ 指令（后台「自定义指令」卡片维护） */
+    public static List<CustomCommand> customCommands = new ArrayList<>();
+
+    /** 一条自定义指令：指令 / 帮助介绍 / 回复文字 / 回复图片 */
+    public static class CustomCommand {
+        public String cmd = "";
+        public String desc = "";
+        public String text = "";
+        public String image = "";
+
+        public CustomCommand() {}
+
+        public CustomCommand(String cmd, String desc, String text, String image) {
+            this.cmd = cmd;
+            this.desc = desc;
+            this.text = text;
+            this.image = image;
+        }
+    }
     public static boolean signInEnabled = true;
     public static int signInMinCoins = 50;
     public static int signInMaxCoins = 200;
@@ -59,6 +105,25 @@ public class Config {
     public static String motdDefaultAddress = "";
     public static boolean kickEnabled = true;
     public static boolean likeEnabled = true;
+    /** 皮肤站 Yggdrasil 登录 token 有效期（天），0 = 永久 */
+    public static int mcskinTokenDays = 30;
+
+    // ===== 访问防护（按 IP 限流 + 登录失败锁定） =====
+    public static boolean rateLimitEnabled = true;
+    /**
+     * 是否信任 X-Forwarded-For / CF-Connecting-IP。
+     * 只有前面确实挂了自己的反代（Cloudflare Tunnel、Nginx 等）才可打开；
+     * 直连暴露时开着它等于把限流键交给攻击者随意伪造。
+     * 即便打开，也只有来自本机/内网的连接才会采用转发头。
+     */
+    public static boolean trustProxy = false;
+    public static int rateLimitLogin = 10;          // 登录尝试次数 / 分钟 / IP
+    public static int rateLimitLoginFail = 5;       // 连续失败次数上限
+    public static int rateLimitLoginFailMinutes = 10; // 失败锁定分钟数
+    public static int rateLimitSendCode = 5;        // 验证码次数 / 5 分钟
+    public static int rateLimitRegister = 10;       // 注册/重置次数 / 小时
+    public static int rateLimitUpload = 60;         // 上传次数 / 分钟
+    public static int rateLimitApi = 300;           // 其他 API / 分钟
 
     // ===== RCON 浜掗€?=====
     public static boolean rconEnabled = false;
@@ -124,10 +189,33 @@ public class Config {
         notifyJoin = getBool(json, "notifyPlayerJoin", true);
         notifyLeave = getBool(json, "notifyPlayerLeave", true);
         notifyDeath = getBool(json, "notifyPlayerDeath", true);
+        notifyFormatGame = getString(json, "notifyFormatGame", "§7[§b{server}§7] §f{message}");
+        notifyFormatQQ = getString(json, "notifyFormatQQ", "{message}");
+        notifyGameEnabled = getBool(json, "notifyGameEnabled", false);
+        aiPrivateFormat = getString(json, "aiPrivateFormat", "§d{name} §7私信你: §f{reply}");
+        bindCodeGame = getString(json, "bindCodeGame", "§e=== 绑定请求 ===\n§7你的QQ号正在发起绑定\n§7验证码: §6{code}\n§7请输入 §6{confirm} {code} §7完成绑定");
+        bindAskQQ = getString(json, "bindAskQQ", "§a已发起绑定请求！验证码已私信发送给 §e{player}");
+        bindCodeQQ = getString(json, "bindCodeQQ", "{at} [{player}] 向你发起绑定，验证码: {code}，同意则输入 {confirm} {code}");
+        bindAskGame = getString(json, "bindAskGame", "§a已发起绑定请求！验证码: §6{code}");
+        bindSuccessGame = getString(json, "bindSuccessGame", "§a✅ 绑定成功！QQ已关联游戏ID §e{player}");
+        bindSuccessQQ = getString(json, "bindSuccessQQ", "§a绑定成功！QQ §e{qq} §a↔ §e{player}");
         serverName = getString(json, "serverName", "Xingyue Server");
         motdCardTitle = getString(json, "motdCardTitle", "星玥未眠查服系统");
         commandPrefix = getString(json, "commandPrefix", "/");
         qqAdmins = getStringList(json, "qqAdmins", List.of());
+        customCommands = new ArrayList<>();
+        if (json.has("customCommands") && json.get("customCommands").isJsonArray()) {
+            for (var el : json.getAsJsonArray("customCommands")) {
+                if (!el.isJsonObject()) continue;
+                var o = el.getAsJsonObject();
+                CustomCommand cc = new CustomCommand(
+                        getString(o, "cmd", ""),
+                        getString(o, "desc", ""),
+                        getString(o, "text", ""),
+                        getString(o, "image", ""));
+                if (!cc.cmd.isBlank()) customCommands.add(cc);
+            }
+        }
         signInEnabled = getBool(json, "signInEnabled", true);
         signInMinCoins = getInt(json, "signInMinCoins", 50);
         signInMaxCoins = getInt(json, "signInMaxCoins", 200);
@@ -166,6 +254,16 @@ public class Config {
         motdDefaultAddress = getString(json, "motdDefaultAddress", "");
         kickEnabled = getBool(json, "kickEnabled", true);
         likeEnabled = getBool(json, "likeEnabled", true);
+        mcskinTokenDays = getInt(json, "mcskinTokenDays", 30);
+        rateLimitEnabled = getBool(json, "rateLimitEnabled", true);
+        trustProxy = getBool(json, "trustProxy", false);
+        rateLimitLogin = getInt(json, "rateLimitLogin", 10);
+        rateLimitLoginFail = getInt(json, "rateLimitLoginFail", 5);
+        rateLimitLoginFailMinutes = getInt(json, "rateLimitLoginFailMinutes", 10);
+        rateLimitSendCode = getInt(json, "rateLimitSendCode", 5);
+        rateLimitRegister = getInt(json, "rateLimitRegister", 10);
+        rateLimitUpload = getInt(json, "rateLimitUpload", 60);
+        rateLimitApi = getInt(json, "rateLimitApi", 300);
         rconEnabled = getBool(json, "rconEnabled", false);
         rconHost = getString(json, "rconHost", "127.0.0.1");
         rconPort = getInt(json, "rconPort", 25575);
@@ -226,10 +324,33 @@ public class Config {
         json.addProperty("notifyPlayerJoin", notifyJoin);
         json.addProperty("notifyPlayerLeave", notifyLeave);
         json.addProperty("notifyPlayerDeath", notifyDeath);
+        json.addProperty("notifyFormatGame", notifyFormatGame);
+        json.addProperty("notifyFormatQQ", notifyFormatQQ);
+        json.addProperty("notifyGameEnabled", notifyGameEnabled);
+        json.addProperty("aiPrivateFormat", aiPrivateFormat);
+        json.addProperty("bindCodeGame", bindCodeGame);
+        json.addProperty("bindAskQQ", bindAskQQ);
+        json.addProperty("bindCodeQQ", bindCodeQQ);
+        json.addProperty("bindAskGame", bindAskGame);
+        json.addProperty("bindSuccessGame", bindSuccessGame);
+        json.addProperty("bindSuccessQQ", bindSuccessQQ);
         json.addProperty("serverName", serverName);
         json.addProperty("motdCardTitle", motdCardTitle);
         json.addProperty("commandPrefix", commandPrefix);
         json.add("qqAdmins", listToJsonArray(qqAdmins));
+        com.google.gson.JsonArray ccArr = new com.google.gson.JsonArray();
+        if (customCommands != null) {
+            for (CustomCommand cc : customCommands) {
+                if (cc == null) continue;
+                com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+                o.addProperty("cmd", cc.cmd == null ? "" : cc.cmd);
+                o.addProperty("desc", cc.desc == null ? "" : cc.desc);
+                o.addProperty("text", cc.text == null ? "" : cc.text);
+                o.addProperty("image", cc.image == null ? "" : cc.image);
+                ccArr.add(o);
+            }
+        }
+        json.add("customCommands", ccArr);
         json.addProperty("signInEnabled", signInEnabled);
         json.addProperty("signInMinCoins", signInMinCoins);
         json.addProperty("signInMaxCoins", signInMaxCoins);
@@ -275,6 +396,16 @@ public class Config {
         json.addProperty("motdDefaultAddress", motdDefaultAddress);
         json.addProperty("kickEnabled", kickEnabled);
         json.addProperty("likeEnabled", likeEnabled);
+        json.addProperty("mcskinTokenDays", mcskinTokenDays);
+        json.addProperty("rateLimitEnabled", rateLimitEnabled);
+        json.addProperty("trustProxy", trustProxy);
+        json.addProperty("rateLimitLogin", rateLimitLogin);
+        json.addProperty("rateLimitLoginFail", rateLimitLoginFail);
+        json.addProperty("rateLimitLoginFailMinutes", rateLimitLoginFailMinutes);
+        json.addProperty("rateLimitSendCode", rateLimitSendCode);
+        json.addProperty("rateLimitRegister", rateLimitRegister);
+        json.addProperty("rateLimitUpload", rateLimitUpload);
+        json.addProperty("rateLimitApi", rateLimitApi);
         json.addProperty("rconEnabled", rconEnabled);
         json.addProperty("rconHost", rconHost);
         json.addProperty("rconPort", rconPort);

@@ -3,13 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <title>文件库设置 - 星玥未眠</title>
 <style>
 :root{--bg-body:#0f0f1a;--bg-card:#1a1a2e;--bg-input:#16162a;--border:#2a2a3e;--text-primary:#e0e0e0;--text-secondary:#8888aa;--text-muted:#555;--accent:#667eea;--accent2:#764ba2;--gradient:linear-gradient(135deg,#667eea,#764ba2);--hover-bg:rgba(255,255,255,.05)}
 .theme-light{--bg-body:#faf5f5;--bg-card:#ffffff;--bg-input:#fefafa;--border:#f0e0e0;--text-primary:#3a2a2a;--text-secondary:#7a6060;--text-muted:#b09898;--accent:#e080a0;--accent2:#d06080;--gradient:linear-gradient(135deg,#e080a0,#d06080);--hover-bg:rgba(224,128,160,.08)}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);min-height:100vh;transition:background .3s,color .3s}
+body{font-family:'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg-body);color:var(--text-primary);min-height:100vh;display:flex;flex-direction:column;transition:background .3s,color .3s}
 a{cursor:pointer;color:inherit;text-decoration:none}
 .header{background:var(--bg-card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;transition:background .3s,border-color .3s}
 .header-inner{max-width:900px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px}
@@ -17,7 +22,7 @@ a{cursor:pointer;color:inherit;text-decoration:none}
 .header-nav{display:flex;gap:4px;align-items:center}
 .header-nav a{padding:8px 16px;border-radius:8px;font-size:14px;color:var(--text-secondary);transition:all .2s}
 .header-nav a:hover{color:var(--text-primary);background:var(--hover-bg)}
-.body{max-width:900px;margin:0 auto;padding:30px 20px}
+.body{flex:1;width:100%;max-width:900px;margin:0 auto;padding:30px 20px}
 .card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px;transition:background .3s,border-color .3s}
 .card h2{font-size:16px;color:var(--text-secondary);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
 .form-group{margin-bottom:14px}
@@ -28,11 +33,14 @@ a{cursor:pointer;color:inherit;text-decoration:none}
 .btn-primary{background:var(--gradient);color:#fff}
 .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text-secondary)}
 .btn-outline:hover{border-color:var(--accent);color:var(--accent)}
-.save-bar{position:sticky;bottom:0;background:var(--bg-card);border-top:1px solid var(--border);padding:16px 20px;display:flex;justify-content:center;gap:12px;transition:background .3s,border-color .3s}
+.save-bar{position:sticky;z-index:50;bottom:0;background:var(--bg-card);border-top:1px solid var(--border);padding:16px 20px;display:flex;justify-content:center;gap:12px;transition:background .3s,border-color .3s}
 .info-note{font-size:12px;color:var(--text-muted);margin-top:4px}
-.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:8px;font-size:14px;z-index:9999;color:#fff;background:#4caf50;box-shadow:0 4px 16px rgba(0,0,0,.3)}
-@media(max-width:768px){.header-inner{padding:0 12px}.header h1{font-size:15px}.body{padding:16px 12px}.card{padding:16px}}
+.toast{position:fixed;bottom:96px;pointer-events:none;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:8px;font-size:14px;z-index:9999;color:#fff;background:#4caf50;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:86vw;text-align:center}
+.toast.error{background:#f44336}
+@media(max-width:768px){.toast{bottom:130px}.header-inner{padding:0 12px}.header h1{font-size:15px}.body{padding:16px 12px}.card{padding:16px}}
 </style>
+<link rel="stylesheet" href="/ui-enhance.css">
+<script src="/ui-enhance.js" defer></script>
 </head>
 <body>
 <div class="header">
@@ -70,55 +78,95 @@ const API = '/api';
 const TOKEN = localStorage.getItem('xingyue_token') || '';
 let _landingData = {};
 
-if (localStorage.getItem('imagehost_theme') !== 'dark') { document.body.classList.add('theme-light'); document.getElementById('themeToggleBtn').textContent = '☀️'; }
-function toggleTheme() { const l = document.body.classList.toggle('theme-light'); localStorage.setItem('imagehost_theme', l ? 'light' : 'dark'); document.getElementById('themeToggleBtn').textContent = l ? '☀️' : '🌙'; }
+// 主题：跟随控制台
+function __consoleLight(){try{var a=localStorage.getItem('admin_theme');if(a)return a==='light';var b=localStorage.getItem('blog_theme');if(b)return b!=='dark';var l=localStorage.getItem('imagehost_theme');if(l)return l!=='dark';}catch(e){}return true;}
+function __consoleSave(light){try{var v=light?'light':'dark';localStorage.setItem('admin_theme',v);localStorage.setItem('blog_theme',v);localStorage.setItem('imagehost_theme',v);}catch(e){}}
+function __consoleBtn(){return document.getElementById('themeToggleBtn')||document.getElementById('themeBtn');}
+function __applyConsoleTheme(){var light=__consoleLight();document.body.classList.toggle('theme-light',light);var b=__consoleBtn();if(b)b.textContent=light?'☀️':'🌙';}
+function toggleTheme(){var light=document.body.classList.toggle('theme-light');__consoleSave(light);var b=__consoleBtn();if(b)b.textContent=light?'☀️':'🌙';}
+__applyConsoleTheme();
 
 (function() {
   if (!TOKEN) { location.href = '/'; return; }
   try {
     const u = JSON.parse(localStorage.getItem('xingyue_user') || '{}');
-    if (!hasRole(u.role,'admin')) { toast('无权限'); setTimeout(() => location.href = '/files', 1200); }
+    if (!hasRole(u.role,'admin') && !hasRole(u.role,'fileadmin')) { toast('无权限', 'error'); setTimeout(() => location.href = '/files', 1200); }
   } catch(e) { location.href = '/files'; }
 })();
 
 function headers() { return {'Content-Type': 'application/json', 'X-Auth-Token': TOKEN}; }
-function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block'; setTimeout(() => { el.style.display = 'none'; }, 2500); }
+function toast(msg, type) { const el = document.getElementById('toast'); el.className = 'toast' + (type === 'error' ? ' error' : ''); el.textContent = msg; el.style.display = 'block'; setTimeout(() => { el.style.display = 'none'; }, 3000); }
 function fmtBytes(n) { if (!n || n <= 0) return '0 B'; const u = ['B','KB','MB','GB','TB']; let i = 0; let v = n; while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; } return v.toFixed(i > 0 ? 1 : 0) + ' ' + u[i]; }
+
+// 带状态检查的请求：登录过期自动引导重新登录，越权/其它错误明确提示
+async function api(path, opts) {
+  const r = await fetch(API + path, opts);
+  let d = null; try { d = await r.json(); } catch(e) {}
+  if (r.status === 401) { onExpired(); throw new Error('登录已过期'); }
+  if (r.status === 403 || (d && d.error === 'forbidden')) throw new Error('无权限（账号角色不足）');
+  if (!r.ok || (d && d.error)) throw new Error((d && d.error) || ('HTTP ' + r.status));
+  return d || {};
+}
+function onExpired() {
+  toast('登录已过期，请重新登录', 'error');
+  try { localStorage.removeItem('xingyue_token'); } catch(e) {}
+  setTimeout(() => { location.href = '/'; }, 1500);
+}
+// 填充输入框：用户正在编辑时不覆盖
+function setVal(id, v) { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; }
 
 async function loadData() {
   try {
-    const landing = await (await fetch(API + '/landing')).json();
+    const landing = await api('/landing');
     _landingData = landing;
-    document.getElementById('cfgTitle').value = landing.fileLibraryTitle || '';
-    document.getElementById('cfgBtnLabel').value = landing.fileLibraryBtnLabel || '';
-    document.getElementById('cfgPageTitle').value = landing.fileLibraryPageTitle || '';
+    setVal('cfgTitle', landing.fileLibraryTitle || '');
+    setVal('cfgBtnLabel', landing.fileLibraryBtnLabel || '');
+    setVal('cfgPageTitle', landing.fileLibraryPageTitle || '');
   } catch(e) {}
   try {
-    const q = await (await fetch(API + '/image-host/quota', {headers: headers()})).json();
-    if (q && !q.error) {
-      document.getElementById('cfgQuota').value = fmtBytes(q.fileLibraryQuota || 0);
-      document.getElementById('cfgUsed').textContent = fmtBytes(q.fileLibraryUsed || 0);
-    }
-  } catch(e) {}
+    const q = await api('/image-host/quota', {headers: headers()});
+    setVal('cfgQuota', fmtBytes(q.fileLibraryQuota || 0));
+    document.getElementById('cfgUsed').textContent = fmtBytes(q.fileLibraryUsed || 0);
+  } catch(e) {
+    if (e.message !== '登录已过期') document.getElementById('cfgUsed').textContent = '获取失败';
+  }
 }
 
 async function saveAll() {
   _landingData.fileLibraryTitle = document.getElementById('cfgTitle').value.trim() || '文件库';
   _landingData.fileLibraryBtnLabel = document.getElementById('cfgBtnLabel').value.trim() || '📁 文件库';
   _landingData.fileLibraryPageTitle = document.getElementById('cfgPageTitle').value.trim() || '星玥未眠 - 文件库';
-  try {
-    await fetch(API + '/landing', {method:'PUT', headers: headers(), body: JSON.stringify(_landingData)});
-  } catch(e) {}
+  const errs = [];
+  const jobs = [
+    ['Logo 设置', () => api('/landing', {method:'PUT', headers: headers(), body: JSON.stringify(_landingData)})]
+  ];
   const quotaVal = document.getElementById('cfgQuota').value.trim();
   if (quotaVal) {
-    try {
-      const q = await (await fetch(API + '/image-host/quota', {headers: headers()})).json();
-      q.fileLibraryQuota = quotaVal;
-      await fetch(API + '/image-host/quota', {method:'POST', headers: headers(), body: JSON.stringify(q)});
-    } catch(e) {}
+    // 后端按当前配置合并，只提交文件库配额即可；省掉一次 GET（GET 会全量扫描目录统计已用空间）
+    jobs.push(['配额设置', () => api('/image-host/quota', {method:'POST', headers: headers(), body: JSON.stringify({fileLibraryQuota: quotaVal})})]);
   }
+  await Promise.all(jobs.map(async ([label, run]) => { try { await run(); } catch(e) { errs.push(label + '：' + e.message); } }));
+  if (errs.length) { toast('❌ 保存失败 — ' + errs.join('；'), 'error'); return errs; }
   toast('✅ 设置已保存');
+  return null;
 }
+
+// 保存按钮点击反馈：进行中禁用，结束在按钮上给出结果（避免“点了没反应”）
+const __saveAll = saveAll;
+saveAll = async function() {
+  const btn = document.querySelector('.save-bar .btn-primary');
+  if (!btn || btn.disabled) return;
+  const oldText = btn.textContent;
+  btn.disabled = true; btn.textContent = '⏳ 保存中...';
+  try {
+    const errs = await __saveAll();
+    btn.textContent = (errs && errs.length) ? '❌ 保存失败' : '✅ 已保存';
+  } catch(e) {
+    btn.textContent = '❌ 保存失败';
+  } finally {
+    setTimeout(function() { btn.disabled = false; btn.textContent = oldText; }, 1600);
+  }
+};
 
 loadData();
 </script>

@@ -8,11 +8,12 @@ plugins {
 // 启用 Jar-in-Jar：把第三方库打进模组 jar
 jarJar.enable()
 
-version = mod_version
+// 模组产物命名规则：xingyuebot-<版本>-forge-<MC版本>
+version = ''
 group = mod_group_id
 
 base {
-    archivesName = mod_id
+    archivesName = "${mod_id}-${mod_version}-forge-${minecraft_version}"
 }
 
 // Mojang ships Java 17 to end users in 1.18+, so your mod should target Java 17.
@@ -159,6 +160,8 @@ dependencies {
 // When "copyIdeResources" is enabled, this will also run before the game launches in IDE environments.
 // See https://docs.gradle.org/current/dsl/org.gradle.language.jvm.tasks.ProcessResources.html
 tasks.named('processResources', ProcessResources).configure {
+    // 确保 expand 替换后的文件以 UTF-8 写入（避免 Windows 默认 GBK 编码导致中文乱码）
+    filteringCharset = 'UTF-8'
     var replaceProperties = [
             minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
             forge_version: forge_version, forge_version_range: forge_version_range,
@@ -175,13 +178,15 @@ tasks.named('processResources', ProcessResources).configure {
 
 // Example for how to get properties into the manifest for reading at runtime.
 tasks.named('jar', Jar).configure {
+    archiveClassifier = 'plain'
+
     manifest {
         attributes([
                 'Specification-Title'     : mod_id,
                 'Specification-Vendor'    : mod_authors,
                 'Specification-Version'   : '1', // We are version 1 of ourselves
                 'Implementation-Title'    : project.name,
-                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Version'  : mod_version,
                 'Implementation-Vendor'   : mod_authors,
                 'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
@@ -189,6 +194,13 @@ tasks.named('jar', Jar).configure {
 
     // This is the preferred method to reobfuscate your jar file
     finalizedBy 'reobfJar'
+}
+
+// 部署用 fat jar（含 Jar-in-Jar 依赖）直接命名为 xingyuebot-<版本>-forge-<MC版本>
+tasks.named('jarJar', Jar).configure {
+    archiveClassifier = ''
+    archiveVersion = ''
+    archiveBaseName = "${mod_id}-${mod_version}-forge-${minecraft_version}"
 }
 
 // However if you are in a multi-project build, dev time needs unobfed jar files, so you can delay the obfuscation until publishing by doing:
