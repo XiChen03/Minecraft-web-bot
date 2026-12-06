@@ -1,0 +1,25 @@
+{
+  "version": "1.4.7",
+  "releaseType": "release",
+  "changelogFile": "changelog.zh.md",
+  "changelogType": "markdown",
+  "files": [
+    {
+      "key": "forge",
+      "jar": "mdk-forge-1.20.1/build/libs/xingyuebot-1.4.7-forge-1.20.1.jar",
+      "displayName": "XingyueBot 1.4.7 - Forge 1.20.1",
+      "gameVersions": ["1.20.1", "forge", "server"]
+    },
+    {
+      "key": "neoforge",
+      "jar": "mdk-neoforge-1.21.1/build/libs/xingyuebot-1.4.7-neoforge-1.21.1.jar",
+      "displayName": "XingyueBot 1.4.7 - NeoForge 1.21.1",
+      "gameVersions": ["1.21.1", "neoforge", "server"]
+    }
+  ],
+  "notes": [
+    "gameVersions 用 project.json 里的 gameVersionIds 映射成数字 ID 后提交",
+    "端点是 upload-file；必须带浏览器 User-Agent",
+    "metadata 需转义成纯 ASCII（\\uXXXX）"
+  ]
+}

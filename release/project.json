@@ -1,0 +1,38 @@
+{
+  "current": "1.4.7",
+  "github": {
+    "repo": "XiChen03/Minecraft-web-bot",
+    "defaultBranch": "master"
+  },
+  "curseforge": {
+    "projectId": 1619412,
+    "slug": "xingyue-bot",
+    "url": "https://www.curseforge.com/minecraft/mc-mods/xingyue-bot",
+    "uploadEndpoint": "https://minecraft.curseforge.com/api/projects/1619412/upload-file",
+    "updateEndpoint": "https://minecraft.curseforge.com/api/projects/1619412/update-file",
+    "gameVersionIds": {
+      "1.20.1": 9990,
+      "1.21.1": 11779,
+      "forge": 7498,
+      "neoforge": 10150,
+      "server": 9639
+    },
+    "gameVersionTypeIds": {
+      "minecraft-1.20.1": 75125,
+      "minecraft-1.21.1": 77784,
+      "modloader": 68441,
+      "server": 75208
+    }
+  },
+  "modrinth": {
+    "projectId": "kJ071TsW",
+    "slug": "xingyuebot",
+    "url": "https://modrinth.com/mod/xingyuebot",
+    "api": "https://api.modrinth.com/v2",
+    "environment": ["server_only"],
+    "versionIds": {
+      "1.4.7-forge-1.20.1": "luJDenjc",
+      "1.4.7-neoforge-1.21.1": "5NnwvVuY"
+    }
+  }
+}

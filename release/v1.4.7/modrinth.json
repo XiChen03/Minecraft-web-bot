@@ -1,0 +1,84 @@
+{
+  "version": "1.4.7",
+  "changelogFile": "changelog.en.md",
+  "versions": [
+    {
+      "key": "forge",
+      "jar": "mdk-forge-1.20.1/build/libs/xingyuebot-1.4.7-forge-1.20.1.jar",
+      "name": "XingyueBot 1.4.7 - Forge 1.20.1",
+      "version_number": "1.4.7-forge-1.20.1",
+      "game_versions": ["1.20.1"],
+      "loaders": ["forge"],
+      "version_type": "release",
+      "featured": true,
+      "status": "listed"
+    },
+    {
+      "key": "neoforge",
+      "jar": "mdk-neoforge-1.21.1/build/libs/xingyuebot-1.4.7-neoforge-1.21.1.jar",
+      "name": "XingyueBot 1.4.7 - NeoForge 1.21.1",
+      "version_number": "1.4.7-neoforge-1.21.1",
+      "game_versions": ["1.21.1"],
+      "loaders": ["neoforge"],
+      "version_type": "release",
+      "featured": true,
+      "status": "listed"
+    }
+  ],
+  "gallery": [
+    {
+      "order": 0,
+      "title": "Web panel — landing page",
+      "description": "Customisable landing page served by the mod: server intro, feature cards and quick links.",
+      "featured": true,
+      "source": "https://media.forgecdn.net/attachments/2075/809/1-png.png"
+    },
+    {
+      "order": 1,
+      "title": "Blog",
+      "description": "Built-in blog with categories, tags, search and archives.",
+      "featured": false,
+      "source": "https://media.forgecdn.net/attachments/2075/810/2-png.png"
+    },
+    {
+      "order": 2,
+      "title": "Image host",
+      "description": "Image hosting with public/private galleries, folders and quota display.",
+      "featured": false,
+      "source": "https://media.forgecdn.net/attachments/2075/811/3-png.png"
+    },
+    {
+      "order": 3,
+      "title": "File library",
+      "description": "Browser-based file library with folders, share links and per-file actions.",
+      "featured": false,
+      "source": "https://media.forgecdn.net/attachments/2075/812/4-png.png"
+    },
+    {
+      "order": 4,
+      "title": "Skin site",
+      "description": "Skin and cape management with 3D/2D preview and Yggdrasil-compatible login.",
+      "featured": false,
+      "source": "https://media.forgecdn.net/attachments/2075/813/5-png.png"
+    },
+    {
+      "order": 5,
+      "title": "Admin panel",
+      "description": "Configure the landing page, bot, message formats and storage channels from the browser.",
+      "featured": false,
+      "source": "https://media.forgecdn.net/attachments/2075/815/6-png.png"
+    },
+    {
+      "order": 6,
+      "title": "QQ commands",
+      "description": "Command reference shown in the admin panel — user and admin commands.",
+      "featured": false,
+      "source": "https://media.forgecdn.net/attachments/2075/817/7-png.png"
+    }
+  ],
+  "notes": [
+    "版本用 multipart：data(JSON, 纯ASCII) + file",
+    "画廊用原始二进制 + ?ext=png&featured=&title=&description=&ordering=",
+    "项目正文见 modrinth-body.en.md（PATCH /project/{id} body 字段）"
+  ]
+}
