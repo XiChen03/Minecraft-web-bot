@@ -53,7 +53,25 @@ public class QQBotClient {
     private int heartbeatIntervalMs = 45000;
     protected Consumer<GroupMessageEvent> onGroupMessage;
     protected Consumer<C2CMessageEvent> onC2CMessage;
-    private final Set<String> processedMsgIds = new HashSet<>();
+    private final Set<String> processedMsgIds = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** 同一 msg_id 多次被动回复必须递增 msg_seq，否则平台会拒绝第二条 */
+    private final java.util.concurrent.ConcurrentHashMap<String, Integer> msgSeqMap = new java.util.concurrent.ConcurrentHashMap<>();
+    /** 每个群最近一条入站消息：MC→QQ 主动推送时改走被动回复，绕开"主动消息需权限"的限制 */
+    private final java.util.concurrent.ConcurrentHashMap<String, LastInbound> lastInbound = new java.util.concurrent.ConcurrentHashMap<>();
+    /** 最近一次心跳 ACK（op=11）时间，用来发现"连接还在但已失效"的半死状态 */
+    private volatile long lastAckAt = 0;
+
+    /** 一条入站消息的引用，用于被动回复 */
+    static final class LastInbound {
+        final String msgId;
+        final String eventId;
+        final long at;
+        LastInbound(String msgId, String eventId, long at) {
+            this.msgId = msgId == null ? "" : msgId;
+            this.eventId = eventId == null ? "" : eventId;
+            this.at = at;
+        }
+    }
     private Consumer<Boolean> onConnectionChange;
     private String accessToken = null;
     private long accessTokenExpiry = 0;
@@ -165,6 +183,7 @@ public class QQBotClient {
                         scheduleReconnect();
                         return;
                     }
+                    scheduleTokenRefresh();
                 }
                 connectWebSocket();
             } catch (Exception e) {
@@ -183,12 +202,18 @@ public class QQBotClient {
         }
         scheduler.execute(() -> {
             try {
+                boolean ok = true;
                 if (!Config.qqBotAppSecret.isEmpty()) {
-                    fetchAccessToken();
-                    scheduleTokenRefresh();
+                    ok = fetchAccessToken();
+                    if (ok) scheduleTokenRefresh();
                 }
-                setConnected(true);
-                XingyueBot.LOGGER.info("QBot webhook client ready (no WebSocket)");
+                // 取不到 token 时不能标记"已连接"，否则面板显示在线但所有请求都 401
+                setConnected(ok);
+                if (ok) {
+                    XingyueBot.LOGGER.info("QBot webhook client ready (no WebSocket)");
+                } else {
+                    XingyueBot.LOGGER.error("QBot webhook client 初始化失败：获取 access token 失败");
+                }
             } catch (Exception e) {
                 XingyueBot.LOGGER.error("Failed to init QBot webhook client: {}", e.getMessage());
             }
@@ -213,7 +238,6 @@ public class QQBotClient {
                 int expiresIn = json.has("expires_in") ? json.get("expires_in").getAsInt() : 7200;
                 accessTokenExpiry = System.currentTimeMillis() + expiresIn * 1000L;
                 XingyueBot.LOGGER.debug("Obtained QQ Bot access token via OAuth (expires in {}s)", expiresIn);
-                scheduleTokenRefresh();
                 return true;
             } else {
                 XingyueBot.LOGGER.warn("Get access token failed ({}): {}", resp.statusCode(), resp.body());
@@ -304,11 +328,20 @@ public class QQBotClient {
                 if (eventId != null && !eventId.isEmpty()) {
                     body.append(",\"event_id\":\"").append(escapeJson(eventId)).append("\"");
                 }
+                // 同一 msg_id 的第 N 次回复必须带递增的 msg_seq，否则平台只认第一条
+                if (msgId != null && !msgId.isEmpty()) {
+                    String seqKey = groupOpenId + "|" + msgId;
+                    int seq = msgSeqMap.merge(seqKey, 1, Integer::sum);
+                    if (msgSeqMap.size() > 2000) msgSeqMap.clear();
+                    body.append(",\"msg_seq\":").append(seq);
+                }
                 body.append("}");
                 URI uri = URI.create("https://api.sgroup.qq.com/v2/groups/" + groupOpenId + "/messages");
                 HttpResponse<String> resp = executeWithAuth(uri, "POST", body.toString(), Duration.ofSeconds(10));
-                if (resp.statusCode() != 200) {
-                    XingyueBot.LOGGER.debug("Send message failed ({}): {}", resp.statusCode(), resp.body());
+                if (resp.statusCode() != 200 && resp.statusCode() != 204) {
+                    boolean passive = msgId != null && !msgId.isEmpty();
+                    XingyueBot.LOGGER.warn("发送群消息失败 ({}): {}{}", resp.statusCode(), resp.body(),
+                            passive ? "" : "（主动消息，需要机器人具备主动消息权限）");
                 }
                 // No success log needed for normal operation
             } catch (Exception e) {
@@ -320,6 +353,20 @@ public class QQBotClient {
         }
     }
 
+    /**
+     * 智能发送：该群最近 4 分钟内有入站消息就走被动回复（不受主动消息权限限制），
+     * 否则退回普通发送。用于 MC→QQ 通知这类没有 msg_id 的主动推送。
+     */
+    public void sendGroupMessageSmart(String groupOpenId, String message) {
+        LastInbound last = lastInbound.get(groupOpenId);
+        long ttl = 4 * 60 * 1000L;   // 平台被动回复窗口约 5 分钟，留 1 分钟余量
+        if (last != null && !last.msgId.isEmpty() && System.currentTimeMillis() - last.at < ttl) {
+            sendGroupMessage(groupOpenId, message, last.msgId, last.eventId);
+        } else {
+            sendGroupMessage(groupOpenId, message);
+        }
+    }
+
     /** 使用 QQ 官方机器人 API 发送图片消息（先以公网 URL 上传获取 file_info，再发媒体消息）。返回是否成功入队发送。 */
     public boolean sendGroupImage(String groupOpenId, byte[] imageBytes, String caption) {
         return sendGroupImage(groupOpenId, imageBytes, caption, "", "");
@@ -327,19 +374,20 @@ public class QQBotClient {
 
     public boolean sendGroupImage(String groupOpenId, byte[] imageBytes, String caption, String msgId, String eventId) {
         if (imageBytes == null || imageBytes.length == 0) return false;
-        // QQ 官方 files 接口只接受公网 URL（本地字节无法直接上传），这里动态暴露 /motd-card.png 后用其 URL。
-        String publicUrl = com.xingyuebot.web.WebServer.getMotdCardPublicUrl();
-        if (publicUrl.contains("localhost")) {
-            XingyueBot.LOGGER.warn("MOTD card URL not public (publicDomain not configured); can't upload image. URL={}", publicUrl);
-            return false;
-        }
         try {
             scheduler.execute(() -> {
                 try {
-                    // 1) 以公网 URL 调用 files 接口，获取 file_info
-                    String fileInfo = uploadGroupFileByUrl(groupOpenId, publicUrl);
+                    // 1) 优先用公网 URL 上传；没配公网域名时退回 base64 直传
+                    String fileInfo = null;
+                    String publicUrl = com.xingyuebot.web.WebServer.getMotdCardPublicUrl();
+                    if (publicUrl != null && !publicUrl.contains("localhost")) {
+                        fileInfo = uploadGroupFileByUrl(groupOpenId, publicUrl);
+                    }
                     if (fileInfo == null || fileInfo.isEmpty()) {
-                        XingyueBot.LOGGER.warn("Failed to upload group media via URL; MOTD image not sent.");
+                        fileInfo = uploadGroupFileByData(groupOpenId, imageBytes);
+                    }
+                    if (fileInfo == null || fileInfo.isEmpty()) {
+                        XingyueBot.LOGGER.warn("群图片上传失败（URL 与 base64 两条通道都没成功），消息未发送");
                         return;
                     }
                     // 2) 发送媒体消息 msg_type=7
@@ -391,6 +439,30 @@ public class QQBotClient {
         }
     }
 
+    /**
+     * 以 base64 直传群图片，返回 file_info。
+     * 接口：POST /v2/groups/{groupOpenId}/files；body：{"file_type":1,"file_data":"<base64>","srv_send_msg":false}
+     */
+    private String uploadGroupFileByData(String groupOpenId, byte[] imageBytes) {
+        try {
+            JsonObject body = new JsonObject();
+            body.addProperty("file_type", 1);
+            body.addProperty("file_data", java.util.Base64.getEncoder().encodeToString(imageBytes));
+            body.addProperty("srv_send_msg", false);
+            URI uri = URI.create("https://api.sgroup.qq.com/v2/groups/" + groupOpenId + "/files");
+            HttpResponse<String> resp = executeWithAuth(uri, "POST", body.toString(), Duration.ofSeconds(30));
+            if (resp.statusCode() != 200) {
+                XingyueBot.LOGGER.warn("群图片 base64 上传失败 ({}): {}", resp.statusCode(), resp.body());
+                return null;
+            }
+            JsonObject json = JsonParser.parseString(resp.body()).getAsJsonObject();
+            return json.has("file_info") ? json.get("file_info").getAsString() : null;
+        } catch (Exception e) {
+            XingyueBot.LOGGER.error("群图片 base64 上传异常: {}", e.getMessage());
+            return null;
+        }
+    }
+
     public void kickMember(String groupOpenId, String memberOpenId) {
         if (!isConnected() || groupOpenId == null || memberOpenId == null) return;
         try {
@@ -418,6 +490,7 @@ public class QQBotClient {
         if (resp.statusCode() == 401 && !Config.qqBotAppSecret.isEmpty()) {
             XingyueBot.LOGGER.warn("Token expired (401), refreshing immediately...");
             if (fetchAccessToken()) {
+                scheduleTokenRefresh();
                 resp = httpClient.send(buildRequest(uri, method, body, timeout), HttpResponse.BodyHandlers.ofString());
             }
         }
@@ -499,8 +572,17 @@ public class QQBotClient {
     private void startHeartbeat(int intervalMs) {
         stopHeartbeat();
         this.heartbeatIntervalMs = intervalMs;
+        this.lastAckAt = System.currentTimeMillis();
         heartbeatTask = scheduler.scheduleAtFixedRate(() -> {
             if (ws != null && connected) {
+                // 半死连接检测：网关不再回 op=11 时，TCP 可能还没断，但实际已经收不到消息了
+                long silence = System.currentTimeMillis() - lastAckAt;
+                if (lastAckAt > 0 && silence > Math.max(90_000L, intervalMs * 2L)) {
+                    XingyueBot.LOGGER.warn("心跳超过 {}s 未收到 ACK，判定连接失效，主动重连", silence / 1000);
+                    lastAckAt = 0;
+                    try { if (ws != null) ws.abort(); } catch (Exception ignored) {}
+                    return;
+                }
                 JsonObject payload = new JsonObject();
                 payload.addProperty("op", 1);
                 payload.addProperty("d", lastSeq.get());
@@ -518,28 +600,29 @@ public class QQBotClient {
 
     private void scheduleTokenRefresh() {
         stopTokenRefresh();
-        if (!Config.qqBotAppSecret.isEmpty()) {
-            long now = System.currentTimeMillis();
-            long ttl = accessTokenExpiry - now;
-            if (ttl <= 0) ttl = 7200_000L;
-            long refreshDelay = Math.max(30_000L, (long)(ttl * 0.75));
-            tokenRefreshFuture = scheduler.schedule(() -> {
-                if (!connected || stopped) {
-                    scheduleTokenRefresh();
-                    return;
-                }
-                XingyueBot.LOGGER.debug("Refreshing QQ Bot access token...");
-                String oldToken = accessToken;
-                if (fetchAccessToken()) {
-                    XingyueBot.LOGGER.debug("QQ Bot access token refreshed successfully");
-                } else {
-                    accessToken = oldToken;
-                    XingyueBot.LOGGER.warn("Failed to refresh QQ Bot access token, retrying in 30s");
-                    tokenRefreshFuture = scheduler.schedule(this::scheduleTokenRefresh, 30, TimeUnit.SECONDS);
-                    return;
-                }
-            }, refreshDelay, TimeUnit.MILLISECONDS);
-        }
+        if (Config.qqBotAppSecret.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        long ttl = accessTokenExpiry - now;
+        if (ttl <= 0) ttl = 7200_000L;
+        long refreshDelay = Math.max(30_000L, (long) (ttl * 0.75));
+        tokenRefreshFuture = scheduler.schedule(() -> {
+            if (stopped) return;
+            // 即使当前未连接也要刷新：token 过期后重连会一直 401
+            if (!connected && System.currentTimeMillis() < accessTokenExpiry) {
+                scheduleTokenRefresh();
+                return;
+            }
+            XingyueBot.LOGGER.debug("Refreshing QQ Bot access token...");
+            String oldToken = accessToken;
+            if (fetchAccessToken()) {
+                XingyueBot.LOGGER.debug("QQ Bot access token refreshed successfully");
+                scheduleTokenRefresh();
+            } else {
+                accessToken = oldToken;
+                XingyueBot.LOGGER.warn("Failed to refresh QQ Bot access token, retrying in 30s");
+                tokenRefreshFuture = scheduler.schedule(this::scheduleTokenRefresh, 30, TimeUnit.SECONDS);
+            }
+        }, refreshDelay, TimeUnit.MILLISECONDS);
     }
 
     private void stopTokenRefresh() {
@@ -559,9 +642,10 @@ public class QQBotClient {
     private void scheduleReconnect() {
         if (stopped) return;
         cancelReconnect();
-        int delay = RECONNECT_DELAYS[Math.min(reconnectAttempt, RECONNECT_DELAYS.length - 1)];
+        // 指数退避 1,2,4,8,16,32,60…，上限 60 秒，避免平台限流时被持续敲打
+        int delay = Math.min(60, 1 << Math.min(reconnectAttempt, 6));
         reconnectAttempt++;
-        XingyueBot.LOGGER.debug("Scheduling reconnect in {}s (attempt {})", delay, reconnectAttempt);
+        XingyueBot.LOGGER.info("QQ Bot 将在 {}s 后重连（第 {} 次）", delay, reconnectAttempt);
         reconnectFuture = scheduler.schedule(() -> {
             if (!stopped) {
                 XingyueBot.LOGGER.debug("Reconnecting QQ Bot...");
@@ -569,8 +653,6 @@ public class QQBotClient {
             }
         }, delay, TimeUnit.SECONDS);
     }
-
-    private static final int[] RECONNECT_DELAYS = {1, 3, 5, 10};
 
     public String fetchNickname(String groupOpenId, String memberOpenId) {
         String cached = nicknameCache.get(memberOpenId);
@@ -778,6 +860,9 @@ public class QQBotClient {
                     if (processedMsgIds.size() > 1000) {
                         processedMsgIds.clear();
                     }
+                    // 记下这轮的入站消息，MC→QQ 推送时据此走被动回复
+                    lastInbound.put(finalGroup, new LastInbound(msgId, eventId, System.currentTimeMillis()));
+                    if (lastInbound.size() > 500) lastInbound.clear();
                 }
                 if (onGroupMessage != null) {
                     log("[收到] " + finalNick + ": " + content.substring(0, Math.min(50, content.length())));
@@ -834,7 +919,7 @@ public class QQBotClient {
                             }
                         }
                         case 0 -> handleDispatch(payload);
-                        case 11 -> {}
+                        case 11 -> lastAckAt = System.currentTimeMillis();
                         case 7 -> {
                             XingyueBot.LOGGER.debug("Server requested reconnect");
                             cancelReconnect();

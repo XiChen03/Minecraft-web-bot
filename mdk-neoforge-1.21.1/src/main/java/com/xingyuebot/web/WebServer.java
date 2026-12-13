@@ -375,8 +375,9 @@ public class WebServer {
                     os.write(bytes);
                 }
             }
-            if (XingyueBot.LOGGER.isDebugEnabled() || true) {
-                XingyueBot.LOGGER.info("QBot callback response: status={} body={} elapsedMs={}", result.statusCode, result.body == null ? "<empty>" : result.body, System.currentTimeMillis() - startTime);
+            // 只在 debug 时打印，避免把消息内容与回调细节长期写进日志
+            if (XingyueBot.LOGGER.isDebugEnabled()) {
+                XingyueBot.LOGGER.debug("QBot callback response: status={} body={} elapsedMs={}", result.statusCode, result.body == null ? "<empty>" : result.body, System.currentTimeMillis() - startTime);
             }
         } catch (IOException ioe) {
             if (!exchange.getResponseHeaders().containsKey("Content-Type")) {

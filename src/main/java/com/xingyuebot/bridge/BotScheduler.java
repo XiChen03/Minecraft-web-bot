@@ -61,8 +61,7 @@ public final class BotScheduler {
     }
 
     private static void tick() {
-        // 只在自部署 Bot 模式下有意义
-        if (!"napcatqq".equals(Config.botMode)) return;
+        // 自部署 / 官方模式都适用：长时间挂机后都可能出现"连接还在但实际失效"
         if (!Config.napcatReconnectEnabled) return;
 
         LocalTime now = LocalTime.now();
@@ -75,7 +74,7 @@ public final class BotScheduler {
         if (!parseTimes().contains(hhmm)) return;
 
         lastFiredMinute = minuteKey;
-        XingyueBot.LOGGER.info("定时重连触发（{}），正在重启自部署 Bot…", hhmm);
+        XingyueBot.LOGGER.info("定时重连触发（{}，模式 {}），正在重启 Bot…", hhmm, Config.botMode);
         try {
             XingyueBot.restartBot();
             XingyueBot.LOGGER.info("定时重连完成（{}）", hhmm);

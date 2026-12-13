@@ -3470,6 +3470,10 @@ async function fetchConfig() {
     updateQbotCallbackDisplay();
     document.getElementById('napcatqqWsUrl').value = data.napcatqqWsUrl || 'ws://127.0.0.1:3001';
     document.getElementById('napcatqqToken').value = data.napcatqqToken || '';
+    var _nre = document.getElementById('napcatReconnectEnabled');
+    if (_nre) _nre.checked = data.napcatReconnectEnabled === true;
+    var _nrt = document.getElementById('napcatReconnectTimes');
+    if (_nrt) _nrt.value = data.napcatReconnectTimes || '06:00,12:00';
     document.getElementById('napcatqqHttpUrl').value = data.napcatqqHttpUrl || 'http://127.0.0.1:3000';
     document.getElementById('napcatqqHttpToken').value = data.napcatqqHttpToken || '';
     document.getElementById('aiWebSearch').checked = data.aiWebSearch === true;
@@ -3963,6 +3967,11 @@ async function saveAll() {
     body.napcatqqHttpUrl = document.getElementById('napcatqqHttpUrl').value.trim();
     body.napcatqqHttpToken = document.getElementById('napcatqqHttpToken').value.trim();
   }
+  // 定时重连对自部署 / 官方两种模式都生效，放在模式分支之外
+  var _nre2 = document.getElementById('napcatReconnectEnabled');
+  var _nrt2 = document.getElementById('napcatReconnectTimes');
+  body.napcatReconnectEnabled = _nre2 ? _nre2.checked : false;
+  body.napcatReconnectTimes = _nrt2 ? (_nrt2.value.trim() || '06:00,12:00') : '06:00,12:00';
   // SSL 配置
   const _sslCb2 = document.getElementById('cfgSslEnabled');
   if (_sslCb2) body.sslEnabled = _sslCb2.checked;

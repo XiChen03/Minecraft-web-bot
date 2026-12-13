@@ -107,6 +107,16 @@ public class MemberCache {
         return info != null && info.qq != null ? info.qq : "";
     }
 
+    /** 反查：QQ 号 → member_openid（官方模式踢人/管理需要 openid） */
+    public static String getOpenIdByQQ(String qqNumber) {
+        if (qqNumber == null || qqNumber.isEmpty()) return "";
+        for (Map.Entry<String, MemberInfo> e : cache.entrySet()) {
+            String qq = e.getValue() != null ? e.getValue().qq : null;
+            if (qq != null && qq.equals(qqNumber)) return e.getKey();
+        }
+        return "";
+    }
+
     /** Save on shutdown. */
     public static void shutdown() {
         save();

@@ -34,6 +34,10 @@ public class ChatBridge {
         // NapCat mode: auto-accept any group (IDs are QQ numbers, not openIDs)
         if (!"napcatqq".equals(Config.botMode) && !Config.qqBotGroupIds.contains(event.groupOpenId)) return;
 
+        // 记录本次消息上下文：官方模式下所有回复都要带 msg_id 走被动回复
+        CUR_MSG_ID.set(event.msgId == null ? "" : event.msgId);
+        CUR_EVT_ID.set(event.eventId == null ? "" : event.eventId);
+
         String prefix = Config.commandPrefix;
         String fullWidthPrefix = prefix.isEmpty() ? "" : String.valueOf((char)(prefix.charAt(0) + 65248));
         // Validate it's a full-width ASCII equivalent
@@ -110,7 +114,8 @@ public class ChatBridge {
                 if (cc == null || cc.cmd == null || cc.cmd.isBlank()) continue;
                 if (!command.equals(cc.cmd.trim().toLowerCase())) continue;
                 boolean imgSent = false;
-                if (cc.image != null && !cc.image.isBlank() && "napcatqq".equals(Config.botMode)) {
+                // 官方模式现在也支持图片（公网 URL 上传，失败时自动退回 base64 直传）
+                if (cc.image != null && !cc.image.isBlank()) {
                     byte[] img = loadCmdImage(cc.image);
                     if (img != null && img.length > 0 && XingyueBot.botClient != null && XingyueBot.botClient.isConnected()) {
                         XingyueBot.botClient.sendGroupImage(groupOpenId, img, cc.text == null ? "" : cc.text);
@@ -206,7 +211,12 @@ public class ChatBridge {
                 reply(groupOpenId, result);
             }
             case "赞我" -> {
-                if (!Config.likeEnabled || !"napcatqq".equals(Config.botMode)) {
+                if (!"napcatqq".equals(Config.botMode)) {
+                    // 官方开放平台没有点赞接口，不是开关问题
+                    reply(groupOpenId, "§c点赞功能仅支持自部署Bot模式（QQ官方接口无此能力）");
+                    return;
+                }
+                if (!Config.likeEnabled) {
                     reply(groupOpenId, "§c点赞功能未开启");
                     return;
                 }
@@ -594,8 +604,25 @@ public class ChatBridge {
                         reply(groupOpenId, "§c机器人未连接");
                     }
                 } else {
-                    // QQ official API mode - not supported
-                    reply(groupOpenId, "§c踢人功能仅支持自部署Bot模式");
+                    // 官方模式：用 QQ 号反查 member_openid 后调用 DELETE /v2/groups/{gid}/members/{openid}
+                    String kickQQ = args.trim().replaceAll("\\[CQ:at,qq=(\\d+)\\]", "$1").replaceAll("@", "").trim();
+                    java.util.regex.Matcher atQQ = java.util.regex.Pattern.compile("(\\d+)").matcher(kickQQ);
+                    if (atQQ.find()) kickQQ = atQQ.group(1);
+                    if (!kickQQ.matches("\\d+")) {
+                        reply(groupOpenId, "§c请输入有效的QQ号");
+                        return;
+                    }
+                    String openId = com.xingyuebot.bot.MemberCache.getOpenIdByQQ(kickQQ);
+                    if (openId.isEmpty()) {
+                        reply(groupOpenId, "§c没有找到该 QQ 对应的 openid，请先让对方在群里发一条消息");
+                        return;
+                    }
+                    if (XingyueBot.botClient != null && XingyueBot.botClient.isConnected()) {
+                        XingyueBot.botClient.kickMember(groupOpenId, openId);
+                        reply(groupOpenId, "§a已尝试踢出QQ: " + kickQQ);
+                    } else {
+                        reply(groupOpenId, "§c机器人未连接");
+                    }
                 }
             }
             case "sign", "签到" -> {
@@ -775,12 +802,29 @@ public class ChatBridge {
             XingyueBot.messageBuffer.add("server", "服务器", clean);
         }
         for (String groupId : Config.qqBotGroupIds) {
-            XingyueBot.botClient.sendGroupMessage(groupId, message);
+            // 有最近的入站消息时走被动回复，避开官方"主动消息需权限"的限制
+            XingyueBot.botClient.sendGroupMessageSmart(groupId, message);
         }
     }
 
+    /** 当前正在处理的入站消息上下文（官方模式被动回复需要 msg_id / event_id） */
+    private static final ThreadLocal<String> CUR_MSG_ID = new ThreadLocal<>();
+    private static final ThreadLocal<String> CUR_EVT_ID = new ThreadLocal<>();
+
     private void reply(String groupOpenId, String message) {
-        reply(groupOpenId, message, "", "");
+        String mid = CUR_MSG_ID.get();
+        String eid = CUR_EVT_ID.get();
+        if ((mid != null && !mid.isEmpty()) || (eid != null && !eid.isEmpty())) {
+            reply(groupOpenId, message, mid == null ? "" : mid, eid == null ? "" : eid);
+            return;
+        }
+        // 不在入站消息上下文里（异步任务等）：交给智能通道，尽量走被动回复
+        if (!"napcatqq".equals(Config.botMode) && !Config.qqBotGroupIds.contains(groupOpenId)) return;
+        if (XingyueBot.botClient != null && XingyueBot.botClient.isConnected()) {
+            String clean = message.replaceAll("§[0-9a-fklmnor]", "").trim();
+            if (!clean.isEmpty()) XingyueBot.messageBuffer.add("qq", "机器人", clean);
+            XingyueBot.botClient.sendGroupMessageSmart(groupOpenId, message);
+        }
     }
 
     /**

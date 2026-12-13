@@ -371,7 +371,15 @@ public class MessageRouter {
     }
 
     private void reply(String groupOpenId, String message) {
-        reply(groupOpenId, message, "", "");
+        // 没有明确入站消息上下文时，走"最近消息被动回复"，避免官方模式发成主动消息
+        if (!"napcatqq".equals(Config.botMode) && !Config.qqBotGroupIds.contains(groupOpenId)) return;
+        if (XingyueBot.botClient != null && XingyueBot.botClient.isConnected()) {
+            String clean = message.replaceAll("§[0-9a-fklmnor]", "").trim();
+            if (!clean.isEmpty()) {
+                XingyueBot.messageBuffer.add("qq", "机器人", clean);
+            }
+            XingyueBot.botClient.sendGroupMessageSmart(groupOpenId, message);
+        }
     }
 
     private void reply(String groupOpenId, String message, String msgId, String eventId) {
