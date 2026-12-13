@@ -36,24 +36,34 @@ public class Config {
 
     // ===== 绑定验证提示（QQ 发起 → 游戏内确认 / 游戏内发起 → QQ 确认） =====
     // 占位符：{code} 验证码 / {player} 游戏ID / {qq} QQ号 / {confirm} 确认指令 / {prefix} 指令前缀 / {at} @提醒
+    /** 游戏内：收到「QQ 发起绑定」的验证码提示 */
     public static String bindCodeGame = "§e=== 绑定请求 ===\n§7你的QQ号正在发起绑定\n§7验证码: §6{code}\n§7请输入 §6{confirm} {code} §7完成绑定";
+    /** QQ：发起绑定后回复「验证码已私信给玩家」 */
     public static String bindAskQQ = "§a已发起绑定请求！验证码已私信发送给 §e{player}";
+    /** QQ：游戏内发起绑定后，发到群里的带验证码提示 */
     public static String bindCodeQQ = "{at} [{player}] 向你发起绑定，验证码: {code}，同意则输入 {confirm} {code}";
+    /** 游戏内：发起绑定后回复「已发起，验证码」 */
     public static String bindAskGame = "§a已发起绑定请求！验证码: §6{code}";
+    /** 游戏内：绑定成功 */
     public static String bindSuccessGame = "§a✅ 绑定成功！QQ已关联游戏ID §e{player}";
+    /** QQ：绑定成功 */
     public static String bindSuccessQQ = "§a绑定成功！QQ §e{qq} §a↔ §e{player}";
 
     // ===== 未绑定玩家提示（强制绑定开启时发给还没绑定的玩家） =====
     // 留空 = 不显示这一条
+    /** 登录时推送的绑定教程（支持多行） */
     public static String bindTutorialGame = "§e=== QQ绑定教程 ===\n"
             + "§7方式一: §f在QQ群发送 {prefix}bind 你的游戏ID\n"
             + "§7方式二: §f在游戏内输入 /xingyue bind 你的QQ号\n"
             + "§7然后按提示在另一个端确认即可完成绑定\n"
             + "§c绑定后才能正常游戏！";
+    /** 左下角（动作栏）常驻提示 */
     public static String bindActionbarGame = "§c⚠ 请进行QQ绑定后游玩！ §e/xingyue bind <QQ号>";
     public static String serverName = "Xingyue Server";
     /** MOTD 卡片标题（可在 Web 后台修改） */
     public static String motdCardTitle = "星玥未眠查服系统";
+    /** 查服卡片是否在「在线」徽标左侧显示 TPS */
+    public static boolean motdCardShowTps = true;
     public static String commandPrefix = "/";
     public static List<String> qqAdmins = List.of();
 
@@ -220,6 +230,7 @@ public class Config {
         bindActionbarGame = getString(json, "bindActionbarGame", "§c⚠ 请进行QQ绑定后游玩！ §e/xingyue bind <QQ号>");
         serverName = getString(json, "serverName", "Xingyue Server");
         motdCardTitle = getString(json, "motdCardTitle", "星玥未眠查服系统");
+        motdCardShowTps = getBool(json, "motdCardShowTps", true);
         commandPrefix = getString(json, "commandPrefix", "/");
         qqAdmins = getStringList(json, "qqAdmins", List.of());
         customCommands = new ArrayList<>();
@@ -359,6 +370,7 @@ public class Config {
         json.addProperty("bindActionbarGame", bindActionbarGame);
         json.addProperty("serverName", serverName);
         json.addProperty("motdCardTitle", motdCardTitle);
+        json.addProperty("motdCardShowTps", motdCardShowTps);
         json.addProperty("commandPrefix", commandPrefix);
         json.add("qqAdmins", listToJsonArray(qqAdmins));
         com.google.gson.JsonArray ccArr = new com.google.gson.JsonArray();

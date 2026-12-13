@@ -1175,6 +1175,7 @@ public class WebServer {
         cfg.addProperty("bindActionbarGame", Config.bindActionbarGame);
         cfg.addProperty("serverName", Config.serverName);
         cfg.addProperty("motdCardTitle", Config.motdCardTitle);
+        cfg.addProperty("motdCardShowTps", Config.motdCardShowTps);
         cfg.addProperty("commandPrefix", Config.commandPrefix);
         JsonArray ccArr = new JsonArray();
         if (Config.customCommands != null) {
@@ -1345,6 +1346,7 @@ public class WebServer {
         if (json.has("bindActionbarGame")) Config.bindActionbarGame = json.get("bindActionbarGame").getAsString();
         if (json.has("serverName")) Config.serverName = json.get("serverName").getAsString();
         if (json.has("motdCardTitle")) Config.motdCardTitle = json.get("motdCardTitle").getAsString();
+        if (json.has("motdCardShowTps")) Config.motdCardShowTps = json.get("motdCardShowTps").getAsBoolean();
         if (json.has("commandPrefix")) Config.commandPrefix = json.get("commandPrefix").getAsString();
         if (json.has("customCommands") && json.get("customCommands").isJsonArray()) {
             java.util.List<Config.CustomCommand> ccList = new java.util.ArrayList<>();

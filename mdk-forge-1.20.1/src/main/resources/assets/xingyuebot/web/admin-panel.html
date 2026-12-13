@@ -385,6 +385,9 @@
             <label>MOTD 默认地址</label>
             <input id="motdDefaultAddress" placeholder="play.xingyueserver.com" oninput="saveMiscConfig()">
           </div>
+          <div class="form-group">
+            <label class="checkbox-label"><input id="motdCardShowTps" type="checkbox" onchange="saveMiscConfig()"> 查服卡片显示 TPS（显示在「在线」左侧）</label>
+          </div>
           <div class="form-group" id="kickSettingWrap">
             <label class="checkbox-label"><input id="kickEnabled" type="checkbox" onchange="saveMiscConfig()"> 启用踢出</label>
           </div>

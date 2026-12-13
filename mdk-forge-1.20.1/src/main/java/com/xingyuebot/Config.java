@@ -62,6 +62,8 @@ public class Config {
     public static String serverName = "Xingyue Server";
     /** MOTD 卡片标题（可在 Web 后台修改） */
     public static String motdCardTitle = "星玥未眠查服系统";
+    /** 查服卡片是否在「在线」徽标左侧显示 TPS */
+    public static boolean motdCardShowTps = true;
     public static String commandPrefix = "/";
     public static List<String> qqAdmins = List.of();
 
@@ -228,6 +230,7 @@ public class Config {
         bindActionbarGame = getString(json, "bindActionbarGame", "§c⚠ 请进行QQ绑定后游玩！ §e/xingyue bind <QQ号>");
         serverName = getString(json, "serverName", "Xingyue Server");
         motdCardTitle = getString(json, "motdCardTitle", "星玥未眠查服系统");
+        motdCardShowTps = getBool(json, "motdCardShowTps", true);
         commandPrefix = getString(json, "commandPrefix", "/");
         qqAdmins = getStringList(json, "qqAdmins", List.of());
         customCommands = new ArrayList<>();
@@ -367,6 +370,7 @@ public class Config {
         json.addProperty("bindActionbarGame", bindActionbarGame);
         json.addProperty("serverName", serverName);
         json.addProperty("motdCardTitle", motdCardTitle);
+        json.addProperty("motdCardShowTps", motdCardShowTps);
         json.addProperty("commandPrefix", commandPrefix);
         json.add("qqAdmins", listToJsonArray(qqAdmins));
         com.google.gson.JsonArray ccArr = new com.google.gson.JsonArray();

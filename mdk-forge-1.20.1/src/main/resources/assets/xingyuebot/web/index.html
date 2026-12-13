@@ -3430,6 +3430,8 @@ async function fetchConfig() {
     if (_tpEl) _tpEl.checked = data.trustProxy === true;
     document.getElementById('motdEnabled').checked = data.motdEnabled === true;
     document.getElementById('motdDefaultAddress').value = data.motdDefaultAddress || '';
+    var _mtps = document.getElementById('motdCardShowTps');
+    if (_mtps) _mtps.checked = data.motdCardShowTps !== false;
     document.getElementById('kickEnabled').checked = data.kickEnabled === true;
     document.getElementById('likeEnabled').checked = data.likeEnabled === true;
     document.getElementById('rconEnabled').checked = data.rconEnabled === true;
@@ -4691,6 +4693,7 @@ function saveMiscConfig() {
   const body = {
     motdEnabled: document.getElementById('motdEnabled').checked,
     motdDefaultAddress: document.getElementById('motdDefaultAddress').value.trim(),
+    motdCardShowTps: !!(document.getElementById('motdCardShowTps') || {}).checked,
     kickEnabled: document.getElementById('kickEnabled').checked,
     likeEnabled: document.getElementById('likeEnabled').checked,
     rconEnabled: document.getElementById('rconEnabled').checked,

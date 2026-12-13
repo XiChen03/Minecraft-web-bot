@@ -142,6 +142,18 @@ public final class MotdCardRenderer {
             g.fillOval(546, 42, 8, 8);
             drawText(g, "在线", 562, 52, cjkBold(13f), new Color(140, 245, 195), false);
 
+            // TPS 徽标：「在线」左侧，数值由调用方写入 status.tps；没有该字段就不画
+            if (Config.motdCardShowTps && status.has("tps") && !status.get("tps").isJsonNull()) {
+                double tps = status.get("tps").getAsDouble();
+                // 颜色分级：>=18 绿、>=15 黄、其余红
+                Color accent = tps >= 18 ? new Color(82, 224, 165)
+                        : (tps >= 15 ? new Color(240, 200, 90) : new Color(235, 110, 110));
+                g.setColor(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 34));
+                g.fillRoundRect(437, 31, 84, 30, 15, 15);
+                String tpsText = String.format(java.util.Locale.ROOT, "TPS %.1f", tps);
+                drawText(g, tpsText, 479, 52, new Font("Segoe UI", Font.BOLD, 12), accent, true);
+            }
+
             // 玩家信息卡
             JsonObject players = status.has("players") && status.get("players").isJsonObject()
                     ? status.getAsJsonObject("players") : new JsonObject();

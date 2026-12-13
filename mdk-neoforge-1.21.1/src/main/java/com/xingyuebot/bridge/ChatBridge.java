@@ -306,6 +306,10 @@ public class ChatBridge {
                         sb.append("§aIP: §f").append(motdAddress).append("§r");
                         // 优先渲染 MOTD 卡片图片发送，失败则回退文本
                         try {
+                            // 本服 TPS 写进 status，卡片据此在「在线」左侧画 TPS 徽标
+                            if (server != null) {
+                                json.addProperty("tps", getTPS(server));
+                            }
                             byte[] card = MotdCardRenderer.render(json, motdAddress);
                             // 动态暴露最新卡片供 /motd-card.png 公网访问
                             WebServer.setMotdCard(card);
