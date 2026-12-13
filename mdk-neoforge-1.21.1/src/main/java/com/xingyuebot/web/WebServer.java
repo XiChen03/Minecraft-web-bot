@@ -1223,6 +1223,8 @@ public class WebServer {
         cfg.addProperty("qbotWebhookEnabled", Config.qbotWebhookEnabled);
         cfg.addProperty("qbotCallbackPath", Config.qbotCallbackPath);
         cfg.addProperty("napcatqqWsUrl", Config.napcatqqWsUrl);
+        cfg.addProperty("napcatReconnectEnabled", Config.napcatReconnectEnabled);
+        cfg.addProperty("napcatReconnectTimes", Config.napcatReconnectTimes);
         cfg.addProperty("napcatqqHttpUrl", Config.napcatqqHttpUrl);
         cfg.addProperty("napcatqqToken", maskSecret(Config.napcatqqToken));
         cfg.addProperty("napcatqqHttpToken", maskSecret(Config.napcatqqHttpToken));
@@ -1400,6 +1402,8 @@ public class WebServer {
         if (json.has("qbotWebhookEnabled")) Config.qbotWebhookEnabled = json.get("qbotWebhookEnabled").getAsBoolean();
         if (json.has("qbotCallbackPath")) Config.qbotCallbackPath = json.get("qbotCallbackPath").getAsString();
         if (json.has("napcatqqWsUrl")) Config.napcatqqWsUrl = json.get("napcatqqWsUrl").getAsString();
+        if (json.has("napcatReconnectEnabled")) Config.napcatReconnectEnabled = json.get("napcatReconnectEnabled").getAsBoolean();
+        if (json.has("napcatReconnectTimes")) Config.napcatReconnectTimes = json.get("napcatReconnectTimes").getAsString();
         if (json.has("napcatqqHttpUrl")) Config.napcatqqHttpUrl = json.get("napcatqqHttpUrl").getAsString();
         if (json.has("napcatqqToken") && !json.get("napcatqqToken").getAsString().contains("****")) {
             Config.napcatqqToken = json.get("napcatqqToken").getAsString();
@@ -2208,6 +2212,30 @@ public class WebServer {
         return email.matches("^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}$");
     }
 
+    /**
+     * 昵称是否属于保留词。管理员/系统类昵称容易被冒充，直接禁止。
+     * 匹配时忽略大小写与首尾空格。
+     */
+    private static boolean isReservedNickname(String nickname) {
+        if (nickname == null) return false;
+        String n = nickname.trim().toLowerCase(java.util.Locale.ROOT);
+        if (n.isEmpty()) return false;
+        switch (n) {
+            case "admin":
+            case "administrator":
+            case "超级管理员":
+            case "管理员":
+            case "管理員":
+            case "系统":
+            case "系統":
+            case "system":
+            case "root":
+                return true;
+            default:
+                return false;
+        }
+    }
+
     private String handleRegister(String body) {
         JsonObject json = JsonParser.parseString(body).getAsJsonObject();
         String email = json.get("email").getAsString();
@@ -2217,6 +2245,9 @@ public class WebServer {
         String nickname = json.has("nickname") && !json.get("nickname").isJsonNull()
                 ? json.get("nickname").getAsString().trim() : "";
         if (nickname.length() > 24) nickname = nickname.substring(0, 24);
+        if (isReservedNickname(nickname)) {
+            return "{\"ok\":false,\"error\":\"该昵称不可使用，请换一个\"}";
+        }
 
         if (email == null || password == null || code == null) {
             return "{\"ok\":false,\"error\":\"参数不完整\"}";
@@ -7434,8 +7465,12 @@ public class WebServer {
             if (username == null) return "{\"error\":\"unauthorized\"}";
             String body = readBody(exchange);
             JsonObject json = JsonParser.parseString(body).getAsJsonObject();
-            String nickname = json.has("nickname") ? json.get("nickname").getAsString() : "";
+            String nickname = json.has("nickname") ? json.get("nickname").getAsString().trim() : "";
             String signature = json.has("signature") ? json.get("signature").getAsString() : "";
+            if (nickname.length() > 24) nickname = nickname.substring(0, 24);
+            if (isReservedNickname(nickname)) {
+                return "{\"error\":\"该昵称不可使用，请换一个\"}";
+            }
             if (auth.updateProfile(username, nickname, signature)) {
                 // 如果有头像字段，也更新
                 if (json.has("avatar")) {

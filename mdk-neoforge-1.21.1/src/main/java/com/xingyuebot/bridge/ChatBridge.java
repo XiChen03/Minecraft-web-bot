@@ -485,8 +485,25 @@ public class ChatBridge {
                 }
                 server.execute(() -> {
                     String withSlash = args.startsWith("/") ? args : "/" + args;
-                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), withSlash);
-                    reply(groupOpenId, "§a指令已执行: " + withSlash);
+                    // 执行指令并把控制台反馈收集起来回传群聊，
+                    // 否则群里只能看到"指令已执行"，出没出错、有没有输出完全不知道
+                    java.util.List<String> output = runCommandCaptured(server, withSlash);
+                    StringBuilder sb = new StringBuilder("§a✔ 已执行 §f" + withSlash);
+                    if (output.isEmpty()) {
+                        sb.append("\n§7（该指令没有产生控制台输出）");
+                    } else {
+                        sb.append("\n§7控制台反馈:");
+                        int shown = 0;
+                        for (String line : output) {
+                            if (shown >= 12) {
+                                sb.append("\n§7…（共 ").append(output.size()).append(" 行，已省略）");
+                                break;
+                            }
+                            sb.append("\n§f").append(line);
+                            shown++;
+                        }
+                    }
+                    reply(groupOpenId, sb.toString());
                 });
             }
             case "givecoins", "给钱" -> {
@@ -764,6 +781,51 @@ public class ChatBridge {
 
     private void reply(String groupOpenId, String message) {
         reply(groupOpenId, message, "", "");
+    }
+
+    /**
+     * 执行一条服务器指令，并把指令的反馈文本收集起来（用于回传 QQ 群）。
+     *
+     * 原理：用一个只收集 sendSystemMessage 的 CommandSource 包一层 CommandSourceStack，
+     * 指令的所有成功/失败提示都会流到这个 source 上，而不是只写进服务器控制台。
+     */
+    private static java.util.List<String> runCommandCaptured(MinecraftServer server, String command) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        net.minecraft.commands.CommandSourceStack base = server.createCommandSourceStack();
+
+        net.minecraft.commands.CommandSource capture = new net.minecraft.commands.CommandSource() {
+            @Override
+            public void sendSystemMessage(Component component) {
+                if (component == null) return;
+                String s = component.getString();
+                if (s == null) return;
+                s = s.replaceAll("§[0-9a-fk-orx]", "").trim();
+                if (!s.isEmpty()) out.add(s);
+            }
+
+            @Override
+            public boolean acceptsSuccess() { return true; }
+
+            @Override
+            public boolean acceptsFailure() { return true; }
+
+            @Override
+            public boolean shouldInformAdmins() { return false; }
+        };
+
+        net.minecraft.commands.CommandSourceStack stack = new net.minecraft.commands.CommandSourceStack(
+                capture,
+                base.getPosition(),
+                base.getRotation(),
+                base.getLevel(),
+                4,
+                "QQ-Console",
+                Component.literal("QQ-Console"),
+                server,
+                null);
+
+        server.getCommands().performPrefixedCommand(stack, command);
+        return out;
     }
 
     private void reply(String groupOpenId, String message, String msgId, String eventId) {

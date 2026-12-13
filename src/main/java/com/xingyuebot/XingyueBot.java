@@ -67,6 +67,7 @@ public class XingyueBot {
                 if (qqBotClient != null) qqBotClient.connect();
             }
             if (napCatClient != null) napCatClient.connect();
+            com.xingyuebot.bridge.BotScheduler.start();
             LOGGER.info("XingyueBot services started successfully");
         } catch (Exception e) {
             LOGGER.error("Failed to start XingyueBot services", e);
@@ -105,6 +106,7 @@ public class XingyueBot {
     }
 
     public static void stopServices() {
+        com.xingyuebot.bridge.BotScheduler.stop();
         stopBotClient();
         if (aiManager != null) aiManager.shutdown();
         if (webServer != null) webServer.stop();

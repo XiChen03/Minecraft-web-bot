@@ -73,6 +73,13 @@ input:focus,select:focus{border-color:var(--accent)!important}
 .modal-box label{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:5px}
 .modal-box select,.modal-box input{width:100%}
 .modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+/* 移动弹窗：可搜索的文件夹树 */
+.mv-tree{display:flex;flex-direction:column;gap:4px;max-height:44vh;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:8px;background:var(--bg-input);scrollbar-width:thin}
+.mv-node{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--text-primary);font-size:13px;cursor:pointer;text-align:left;width:100%}
+.mv-node:hover{border-color:var(--accent);color:var(--accent)}
+.mv-node.active{border-color:var(--accent);background:rgba(102,126,234,.14);color:var(--accent);font-weight:600}
+.mv-node .mv-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv-hint{font-size:11px;color:var(--text-muted);padding:6px 2px}
 #previewArea img{max-width:100%;max-height:64vh;display:block;margin:0 auto;border-radius:8px}
 #previewArea video{max-width:100%;max-height:64vh;display:block;margin:0 auto;border-radius:8px;background:#000}
 #previewArea audio{width:100%;margin:30px 0}
@@ -300,10 +307,12 @@ input:focus,select:focus{border-color:var(--accent)!important}
 
 <!-- 移动 -->
 <div class="overlay" id="moveModal" style="display:none">
-  <div class="modal-box">
-    <h3>移动到...</h3>
-    <div class="form-group"><label>目标文件夹</label><select id="moveSelect"></select></div>
-    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('moveModal')">取消</button><button class="btn" onclick="doMove()">移动</button></div>
+  <div class="modal-box" style="width:460px">
+    <h3>移动到…</h3>
+    <p class="mv-hint" id="moveHint" style="margin:0 0 10px">选择目标文件夹（支持搜索，层级用缩进表示）</p>
+    <div class="form-group" style="margin-bottom:10px"><input id="moveSearch" placeholder="搜索文件夹…" oninput="renderMoveTree()"></div>
+    <div class="mv-tree" id="moveTree"></div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeMoveModal()">取消</button><button class="btn" onclick="doMove()">移动</button></div>
   </div>
 </div>
 
@@ -668,21 +677,102 @@ async function deleteSelected() {
   }
   catch(e) { toast(e.error || '删除失败', 'error'); }
 }
+// ====== 移动弹窗（可搜索的文件夹树）======
+let _moveFolders = [];      // 全部候选文件夹路径
+let _moveTargetPath = '';   // 当前选中的目标路径
+
+/** 当前路径的子孙目录不能作为目标（会移进自己里面） */
+function isUnder(path, parent) {
+  if (!parent) return false;
+  return path === parent || path.startsWith(parent + '/');
+}
+
+/** 按层级把路径列表渲染成带缩进的树；支持关键字过滤 */
+function renderMoveTree() {
+  const box = document.getElementById('moveTree');
+  if (!box) return;
+  let kw = (document.getElementById('moveSearch') || {}).value || '';
+  kw = kw.trim().toLowerCase();
+
+  // 过滤：命中的目录连同其祖先一起显示，保留层级感
+  let list = _moveFolders;
+  if (kw) {
+    const keep = new Set();
+    _moveFolders.forEach(p => {
+      if (p.toLowerCase().includes(kw)) {
+        const parts = p.split('/');
+        for (let i = 1; i <= parts.length; i++) keep.add(parts.slice(0, i).join('/'));
+      }
+    });
+    list = _moveFolders.filter(p => keep.has(p));
+  }
+
+  box.innerHTML = '';
+
+  const addNode = (label, path, depth, active) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mv-node' + (active ? ' active' : '');
+    if (depth > 0) btn.style.paddingLeft = (10 + depth * 18) + 'px';
+    const ic = document.createElement('span');
+    ic.textContent = depth === 0 && path === '' ? '📁' : '📂';
+    const nm = document.createElement('span');
+    nm.className = 'mv-name';
+    nm.textContent = label;
+    btn.appendChild(ic);
+    btn.appendChild(nm);
+    btn.addEventListener('click', () => { _moveTargetPath = path; renderMoveTree(); });
+    box.appendChild(btn);
+  };
+
+  addNode('根目录', '', 0, _moveTargetPath === '');
+  list.forEach(p => {
+    const depth = p.split('/').length - 1;
+    const name = p.split('/').pop();
+    addNode(name, p, depth, _moveTargetPath === p);
+  });
+
+  if (!list.length && kw) {
+    const empty = document.createElement('div');
+    empty.style.cssText = 'font-size:12px;color:var(--text-muted);padding:10px 4px;text-align:center';
+    empty.textContent = '没有匹配的文件夹';
+    box.appendChild(empty);
+  }
+}
+
+function pickMoveTarget(path) {
+  _moveTargetPath = path;
+  renderMoveTree();
+}
+
+function closeMoveModal() {
+  document.getElementById('moveModal').style.display = 'none';
+}
+
 async function showMoveModal() {
   if (!selected.size) return;
   try {
     const d = await api('/file-library/folders');
-    const sel = document.getElementById('moveSelect');
-    sel.innerHTML = '<option value="">根目录</option>' + d.folders
-      .filter(f => f !== curPath)
-      .map(f => '<option value="' + esc(f) + '">' + esc(f) + '</option>').join('');
+    // 排除当前目录及其所有子目录
+    _moveFolders = (d.folders || []).filter(f => !isUnder(f, curPath));
+    _moveTargetPath = '';
+    const s = document.getElementById('moveSearch');
+    if (s) s.value = '';
+    const hint = document.getElementById('moveHint');
+    if (hint) hint.textContent = '已选中 ' + selected.size + ' 项 · 选择目标文件夹（支持搜索，层级用缩进表示）';
+    renderMoveTree();
     document.getElementById('moveModal').style.display = 'flex';
   } catch(e) { toast('加载文件夹失败', 'error'); }
 }
 async function doMove() {
-  const target = document.getElementById('moveSelect').value;
-  try { const d = await api('/file-library/move', {method:'POST', body: JSON.stringify({path: curPath, paths: [...selected], target})}); closeModal('moveModal'); toast('已移动 ' + (d.moved || 0) + ' 项'); loadList(); }
-  catch(e) { toast(e.error || '移动失败', 'error'); }
+  const target = _moveTargetPath;
+  try {
+    const d = await api('/file-library/move', {method:'POST', body: JSON.stringify({path: curPath, paths: [...selected], target})});
+    closeMoveModal();
+    toast('已移动 ' + ((d && d.moved) || 0) + ' 项');
+    loadList();
+  }
+  catch(e) { toast((e && e.error) || '移动失败', 'error'); }
 }
 function findItem(name) { return (items.files || []).find(f => f.name === name) || null; }
 

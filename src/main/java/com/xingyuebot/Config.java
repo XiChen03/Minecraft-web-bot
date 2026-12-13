@@ -157,6 +157,10 @@ public class Config {
     public static String napcatqqHttpUrl = "";
     public static String napcatqqToken = "";
     public static String napcatqqHttpToken = "";
+    /** 自部署 Bot 定时重连开关 */
+    public static boolean napcatReconnectEnabled = false;
+    /** 定时重连时间点，24 小时制 HH:mm，逗号分隔，例如 "06:00,12:00" */
+    public static String napcatReconnectTimes = "06:00,12:00";
     public static String btnNameServer = "🖥";
     public static String videoPageLogo = "视频播放";
     public static String videoBtnLabel = "🎬 视频";
@@ -293,6 +297,8 @@ public class Config {
         qbotWebhookEnabled = getBool(json, "qbotWebhookEnabled", false);
         qbotCallbackPath = getString(json, "qbotCallbackPath", "/qbot/callback");
         napcatqqWsUrl = getString(json, "napcatqqWsUrl", "");
+        napcatReconnectEnabled = getBool(json, "napcatReconnectEnabled", false);
+        napcatReconnectTimes = getString(json, "napcatReconnectTimes", "06:00,12:00");
         napcatqqHttpUrl = getString(json, "napcatqqHttpUrl", "");
         napcatqqToken = getString(json, "napcatqqToken", "");
         napcatqqHttpToken = getString(json, "napcatqqHttpToken", "");
@@ -403,6 +409,8 @@ public class Config {
         json.addProperty("qbotWebhookEnabled", qbotWebhookEnabled);
         json.addProperty("qbotCallbackPath", qbotCallbackPath);
         json.addProperty("napcatqqWsUrl", napcatqqWsUrl);
+        json.addProperty("napcatReconnectEnabled", napcatReconnectEnabled);
+        json.addProperty("napcatReconnectTimes", napcatReconnectTimes);
         json.addProperty("napcatqqHttpUrl", napcatqqHttpUrl);
         json.addProperty("napcatqqToken", napcatqqToken);
         json.addProperty("napcatqqHttpToken", napcatqqHttpToken);
