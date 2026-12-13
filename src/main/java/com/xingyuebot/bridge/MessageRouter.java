@@ -202,7 +202,17 @@ public class MessageRouter {
             }
             case "motd", "查服" -> {
                 if (!Config.motdQueryEnabled) { reply(groupOpenId, "§c查服功能已关闭"); return; }
-                String motdAddress = args.isEmpty() ? (Config.motdDefaultAddress.isEmpty() ? "nop.mc6.cn:33982" : Config.motdDefaultAddress) : args;
+                String motdAddress;
+                if (args.isEmpty()) {
+                    // 不填地址就用后台配置的默认地址，不再回落到写死的第三方服务器
+                    motdAddress = Config.resolveMotdAddress();
+                    if (motdAddress.isEmpty()) {
+                        reply(groupOpenId, "§c还没有设置默认查询地址\n§7请管理员在后台「杂类整合 → MOTD 默认地址」填写，或直接发送 §e" + Config.commandPrefix + "查服 <地址>");
+                        return;
+                    }
+                } else {
+                    motdAddress = args;
+                }
                 String motdResult = WebServer.pingMotdServer(motdAddress);
                 try {
                     JsonObject json = JsonParser.parseString(motdResult).getAsJsonObject();

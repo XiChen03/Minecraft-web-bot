@@ -122,6 +122,17 @@ public class Config {
     public static String motdAddress = "";
     public static boolean motdQueryEnabled = true;
     public static String motdDefaultAddress = "";
+
+    /**
+     * 解析「查服」默认地址：MOTD 默认地址 → 旧版 motdAddress → 公网域名。
+     * 三者都没配时返回空串，由调用方提示用户去后台配置，不再回落到写死的第三方地址。
+     */
+    public static String resolveMotdAddress() {
+        if (motdDefaultAddress != null && !motdDefaultAddress.isBlank()) return motdDefaultAddress.trim();
+        if (motdAddress != null && !motdAddress.isBlank()) return motdAddress.trim();
+        if (publicDomain != null && !publicDomain.isBlank()) return publicDomain.trim();
+        return "";
+    }
     public static boolean kickEnabled = true;
     public static boolean likeEnabled = true;
     /** 皮肤站 Yggdrasil 登录 token 有效期（天），0 = 永久 */
