@@ -306,8 +306,8 @@ public class ChatBridge {
                         sb.append("§aIP: §f").append(motdAddress).append("§r");
                         // 优先渲染 MOTD 卡片图片发送，失败则回退文本
                         try {
-                            // 本服 TPS 写进 status，卡片据此在「在线」左侧画 TPS 徽标
-                            if (server != null) {
+                            // 只有查的地址就是本服时才显示 TPS：查别人服时 TPS 没有意义
+                            if (server != null && isSelfAddress(motdAddress)) {
                                 json.addProperty("tps", getTPS(server));
                             }
                             byte[] card = MotdCardRenderer.render(json, motdAddress);
@@ -661,6 +661,43 @@ public class ChatBridge {
                 reply(groupOpenId, "§c未知指令: " + Config.commandPrefix + command + "\n§7输入 " + Config.commandPrefix + "help 查看可用指令");
             }
         }
+    }
+
+    /**
+     * 查询的地址是否就是本服。
+     *
+     * 只有查自己服时 TPS 才有意义；查别人服还显示本服 TPS 会误导。
+     * 判断依据：主机名是否等于「MOTD 默认地址 / motd 地址 / 公网域名」，
+     * 或者是否为本机回环地址。端口与协议会被忽略。
+     */
+    private static boolean isSelfAddress(String address) {
+        String host = hostOf(address);
+        if (host.isEmpty()) return false;
+        if (host.equals("localhost") || host.equals("127.0.0.1") || host.equals("::1")) return true;
+        String[] candidates = {Config.motdDefaultAddress, Config.motdAddress, Config.publicDomain};
+        for (String cand : candidates) {
+            String h = hostOf(cand);
+            if (!h.isEmpty() && h.equalsIgnoreCase(host)) return true;
+        }
+        return false;
+    }
+
+    /** 从 "host:port" / "https://host/path" / "[::1]:25565" 中取出小写主机名 */
+    private static String hostOf(String raw) {
+        if (raw == null) return "";
+        String s = raw.trim().toLowerCase(java.util.Locale.ROOT);
+        if (s.isEmpty()) return "";
+        int scheme = s.indexOf("://");
+        if (scheme >= 0) s = s.substring(scheme + 3);
+        int slash = s.indexOf('/');
+        if (slash >= 0) s = s.substring(0, slash);
+        if (s.startsWith("[")) {
+            int end = s.indexOf(']');
+            return end > 0 ? s.substring(1, end) : s;
+        }
+        int colon = s.lastIndexOf(':');
+        if (colon > 0 && s.indexOf(':') == colon) s = s.substring(0, colon);
+        return s;
     }
 
     private double getTPS(MinecraftServer server) {
