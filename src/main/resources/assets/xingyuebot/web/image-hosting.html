@@ -230,9 +230,14 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)!important}
 /* 移动目标选择弹窗 */.mv-list{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;max-height:62vh}
 .mv-section{display:flex;flex-direction:column;min-height:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--bg-card)}
 .mv-section>.mv-group{padding:8px 10px;margin:0;background:var(--bg-input);border-bottom:1px solid var(--border);text-transform:none;font-size:12px;letter-spacing:0}
-.mv-section-body{display:flex;flex-direction:column;gap:6px;overflow-y:auto;padding:8px;max-height:26vh;min-height:76px;scrollbar-width:thin}
+.mv-section-body{display:flex;flex-direction:column;gap:2px;overflow-y:auto;padding:8px;max-height:26vh;min-height:76px;scrollbar-width:thin}
+.mv-row{display:flex;align-items:center;gap:2px}
+.mv-tg{flex:0 0 20px;width:20px;height:30px;border:none;background:transparent;color:var(--text-secondary);font-size:10px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transition:transform .12s}
+.mv-tg:hover{color:var(--accent)}
+.mv-tg.open{transform:rotate(90deg)}
+.mv-tg.mv-tg-empty{visibility:hidden;cursor:default}
 .mv-empty{font-size:12px;color:var(--text-muted);padding:10px 4px;text-align:center}
-.mv-item{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg-input);color:var(--text-primary);font-size:13px;cursor:pointer;text-align:left;transition:all .15s}
+.mv-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg-input);color:var(--text-primary);font-size:13px;cursor:pointer;text-align:left;transition:all .15s;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mv-item:hover{border-color:var(--accent);color:var(--accent)}
 .mv-item.active{border-color:var(--accent);background:var(--hover-bg);color:var(--accent);font-weight:600}
 .mv-item .mv-c{margin-left:auto;font-size:11px;color:var(--text-muted)}
@@ -1633,48 +1638,86 @@ async function loadFoldersOf(scope) {
 }
 
 /** 把扁平文件夹数组按 parent 关系整理成「先序 + 层级深度」列表，供缩进渲染 */
-function mvFlattenTree(folders) {
-  const byId = {};
-  (folders || []).forEach(f => { if (f && f.id) byId[f.id] = f; });
-  const children = {};
+/** 移动弹窗的区块与展开状态（展开 key = sectionKey:folderId） */
+let _mvSections = [];
+let _mvExpanded = new Set();
+
+/** 把带 parent 的扁平文件夹列表构建成树（保留 count / owner 等原始字段） */
+function mvBuildTree(folders) {
+  const nodes = {};
+  (folders || []).forEach(f => { if (f && f.id) nodes[f.id] = { f: f, children: [] }; });
   const roots = [];
-  (folders || []).forEach(f => {
-    if (!f || !f.id) return;
-    const p = f.parent || '';
-    if (p && byId[p]) (children[p] = children[p] || []).push(f);
-    else roots.push(f);
+  Object.keys(nodes).forEach(id => {
+    const node = nodes[id];
+    const p = node.f.parent || '';
+    if (p && nodes[p]) nodes[p].children.push(node);
+    else roots.push(node);
   });
-  const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'zh-CN');
-  roots.sort(byName);
-  Object.keys(children).forEach(k => children[k].sort(byName));
-  const out = [];
-  (function walk(list, depth) {
-    list.forEach(f => {
-      out.push({ f: f, depth: depth });
-      if (children[f.id]) walk(children[f.id], depth + 1);
-    });
-  })(roots, 0);
-  return out;
+  const byName = (a, b) => String(a.f.name || '').localeCompare(String(b.f.name || ''), 'zh-CN');
+  (function sortTree(list) { list.sort(byName); list.forEach(n => sortTree(n.children)); })(roots);
+  return roots;
 }
 
-/** 单个文件夹按钮：depth 决定缩进，scope 决定目标图床 */
-function mvItemHtml(f, depth, scope, unit) {
-  const pad = depth > 0 ? ' style="padding-left:' + (14 + depth * 18) + 'px"' : '';
-  const dataScope = scope ? ' data-scope="' + scope + '"' : '';
-  const click = scope
-    ? "pickMoveTarget(this,'" + escAttr(f.id) + "','" + scope + "')"
-    : "pickMoveTarget(this,'" + escAttr(f.id) + "')";
-  const act = (f.id === currentFolder && (!scope || scope === currentScope)) ? ' active' : '';
-  return '<button class="mv-item' + act + '" data-fid="' + escAttr(f.id) + '"' + dataScope + pad + ' onclick="' + click + '">'
-    + '📂 ' + esc(f.name)
-    + (f.count ? '<span class="mv-c">' + f.count + unit + '</span>' : '')
-    + '</button>';
+/** 递归渲染树节点；展开状态存在 _mvExpanded（key = sectionKey:folderId） */
+function mvNodesHtml(nodes, depth, sec) {
+  return nodes.map(node => {
+    const f = node.f;
+    const key = sec.key + ':' + f.id;
+    const hasKids = node.children.length > 0;
+    const open = _mvExpanded.has(key);
+    const pad = 6 + depth * 16;
+    const act = (f.id === currentFolder && sec.scope === currentScope) ? ' active' : '';
+    let html = '<div class="mv-row" style="padding-left:' + pad + 'px">';
+    html += hasKids
+      ? '<button type="button" class="mv-tg' + (open ? ' open' : '') + '" title="' + (open ? '折叠' : '展开') + '"'
+        + ' onclick="mvToggle(\'' + escAttr(sec.key) + '\',\'' + escAttr(f.id) + '\',event)">▶</button>'
+      : '<span class="mv-tg mv-tg-empty"></span>';
+    html += '<button type="button" class="mv-item' + act + '" data-fid="' + escAttr(f.id) + '"'
+      + ' onclick="' + sec.clickFor(f) + '">📂 ' + esc(f.name)
+      + (f.count ? '<span class="mv-c">' + f.count + sec.unit + '</span>' : '')
+      + '</button></div>';
+    if (open && hasKids) html += mvNodesHtml(node.children, depth + 1, sec);
+    return html;
+  }).join('');
 }
 
 /** 一个独立滚动区域：标题栏固定，内容区自己滚 */
-function mvSectionHtml(title, bodyHtml) {
-  return '<div class="mv-section"><div class="mv-group">' + title + '</div>'
-    + '<div class="mv-section-body">' + bodyHtml + '</div></div>';
+function mvSectionHtml(sec) {
+  let body = '';
+  if (sec.rootHtml) {
+    body += '<div class="mv-row" style="padding-left:6px"><span class="mv-tg mv-tg-empty"></span>' + sec.rootHtml + '</div>';
+  }
+  body += mvNodesHtml(sec.nodes, 0, sec);
+  if (!body) body = '<div class="mv-empty">暂无可移动到的文件夹</div>';
+  return '<div class="mv-section"><div class="mv-group">' + sec.title + '</div>'
+    + '<div class="mv-section-body">' + body + '</div></div>';
+}
+
+/** 重绘整个移动弹窗（折叠/展开后调用） */
+function mvPaint() {
+  const list = document.getElementById('moveList');
+  if (!list) return;
+  list.innerHTML = _mvSections.map(mvSectionHtml).join('');
+}
+
+/** 展开/折叠一个文件夹 */
+function mvToggle(secKey, folderId, ev) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  const key = secKey + ':' + folderId;
+  if (_mvExpanded.has(key)) _mvExpanded.delete(key); else _mvExpanded.add(key);
+  mvPaint();
+}
+
+/** 默认展开到当前所在文件夹：把它和它的所有祖先都展开 */
+function mvExpandCurrent(secKey, folders, folderId) {
+  const byId = {};
+  (folders || []).forEach(f => { if (f && f.id) byId[f.id] = f; });
+  let cur = byId[folderId];
+  let guard = 0;
+  while (cur && guard++ < 64) {
+    _mvExpanded.add(secKey + ':' + cur.id);
+    cur = cur.parent ? byId[cur.parent] : null;
+  }
 }
 
 /** 移动「文件夹」到另一个文件夹下 */
@@ -1694,14 +1737,20 @@ async function moveFolderDialog(id) {
   const isVideo = currentScope === 'video';
   const unit = isVideo ? ' 个' : ' 张';
   _moveIds = [];
-  const list = document.getElementById('moveList');
-  let body = '<button class="mv-item" data-fid="" onclick="doMoveFolder(\'' + escAttr(id) + '\', null)">📁 根目录</button>';
-  body += mvFlattenTree(_canPick).map(x => {
-    return '<button class="mv-item" style="padding-left:' + (x.depth > 0 ? 14 + x.depth * 18 : 12) + 'px" '
-      + 'onclick="doMoveFolder(\'' + escAttr(id) + '\',\'' + escAttr(x.f.id) + '\')">📂 ' + esc(x.f.name) + '</button>';
-  }).join('');
-  if (!_canPick.length) body += '<div class="mv-empty">暂无可移动到的文件夹</div>';
-  list.innerHTML = mvSectionHtml('📂 目标文件夹', body);
+  _mvExpanded.clear();
+  const nodes = mvBuildTree(_canPick);
+  // 默认展开一级，方便直接看到候选
+  nodes.forEach(n => _mvExpanded.add('folder:' + n.f.id));
+  _mvSections = [{
+    key: 'folder',
+    title: '📂 目标文件夹',
+    scope: null,
+    unit: unit,
+    nodes: nodes,
+    rootHtml: '<button type="button" class="mv-item" onclick="doMoveFolder(\'' + escAttr(id) + '\', null)">📁 根目录</button>',
+    clickFor: function (f) { return "doMoveFolder('" + escAttr(id) + "','" + escAttr(f.id) + "')"; }
+  }];
+  mvPaint();
   const title = document.getElementById('moveTitle');
   if (title) title.textContent = '📂 移动这个文件夹到';
   document.getElementById('moveModal').classList.add('active');
@@ -1736,6 +1785,7 @@ async function openMoveModal(ids) {
   const title = document.getElementById('moveTitle');
   if (title) title.textContent = '📂 移动 ' + ids.length + _unit + _what + '到';
   const list = document.getElementById('moveList');
+  _mvExpanded.clear();
   if (_isVideo) {
     // 视频只有一套文件夹体系。普通用户只能在自己的文件夹树里移动：
     // 既不能移到「未分类」根目录，也不能移进别人的文件夹。
@@ -1754,13 +1804,20 @@ async function openMoveModal(ids) {
       };
       targets = folders.filter(mine);
     }
-    let body = '';
-    if (full) {
-      body += '<button class="mv-item' + (currentFolder === '' ? ' active' : '') + '" data-fid="" onclick="pickMoveTarget(this,\'\')">📁 未分类视频（根目录）</button>';
-    }
-    body += mvFlattenTree(targets).map(x => mvItemHtml(x.f, x.depth, null, _unit)).join('');
-    if (!body) body = '<div class="mv-empty">暂无可移动到的文件夹</div>';
-    list.innerHTML = mvSectionHtml('🎬 视频文件夹', body);
+    const nodes = mvBuildTree(targets);
+    nodes.forEach(n => _mvExpanded.add('video:' + n.f.id));
+    _mvSections = [{
+      key: 'video',
+      title: '🎬 视频文件夹',
+      scope: null,
+      unit: _unit,
+      nodes: nodes,
+      rootHtml: full
+        ? '<button type="button" class="mv-item' + (currentFolder === '' ? ' active' : '') + '" onclick="pickMoveTarget(this,\'\')">📁 未分类视频（根目录）</button>'
+        : '',
+      clickFor: function (f) { return "pickMoveTarget(this,'" + escAttr(f.id) + "')"; }
+    }];
+    mvPaint();
   } else {
     // 图床：可跨「我的图床 / 公开图床」移动 —— 两个独立滚动区域，各自带滚动条
     const other = currentScope === 'private' ? 'public' : 'private';
@@ -1768,15 +1825,33 @@ async function openMoveModal(ids) {
     const otherLabel = other === 'public' ? '🌐 公开图床' : '🖼️ 我的图床';
     const otherFolders = await loadFoldersOf(other);
 
-    let curBody = '<button class="mv-item' + (currentFolder === '' ? ' active' : '') + '" data-fid="" data-scope="' + currentScope
-      + '" onclick="pickMoveTarget(this,\'\',\'' + currentScope + '\')">📁 未分类图片（根目录）</button>';
-    curBody += mvFlattenTree(folders).map(x => mvItemHtml(x.f, x.depth, currentScope, _unit)).join('');
+    const curNodes = mvBuildTree(folders);
+    const otherNodes = mvBuildTree(otherFolders);
+    // 默认展开一级 + 当前所在文件夹的祖先链
+    curNodes.forEach(n => _mvExpanded.add('cur:' + n.f.id));
+    otherNodes.forEach(n => _mvExpanded.add('other:' + n.f.id));
+    mvExpandCurrent('cur', folders, currentFolder);
 
-    let otherBody = '<button class="mv-item" data-fid="" data-scope="' + other
-      + '" onclick="pickMoveTarget(this,\'\',\'' + other + '\')">📁 未分类图片（根目录）</button>';
-    otherBody += mvFlattenTree(otherFolders).map(x => mvItemHtml(x.f, x.depth, other, _unit)).join('');
-
-    list.innerHTML = mvSectionHtml(curLabel, curBody) + mvSectionHtml(otherLabel, otherBody);
+    _mvSections = [{
+      key: 'cur',
+      title: curLabel,
+      scope: currentScope,
+      unit: _unit,
+      nodes: curNodes,
+      rootHtml: '<button type="button" class="mv-item' + (currentFolder === '' ? ' active' : '') + '"'
+        + ' onclick="pickMoveTarget(this,\'\',\'' + currentScope + '\')">📁 未分类图片（根目录）</button>',
+      clickFor: function (f) { return "pickMoveTarget(this,'" + escAttr(f.id) + "','" + currentScope + "')"; }
+    }, {
+      key: 'other',
+      title: otherLabel,
+      scope: other,
+      unit: _unit,
+      nodes: otherNodes,
+      rootHtml: '<button type="button" class="mv-item"'
+        + ' onclick="pickMoveTarget(this,\'\',\'' + other + '\')">📁 未分类图片（根目录）</button>',
+      clickFor: function (f) { return "pickMoveTarget(this,'" + escAttr(f.id) + "','" + other + "')"; }
+    }];
+    mvPaint();
   }
   _moveTarget = currentFolder || '';
   document.getElementById('moveModal').classList.add('active');
