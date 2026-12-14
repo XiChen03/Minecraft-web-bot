@@ -74,8 +74,13 @@ input:focus,select:focus{border-color:var(--accent)!important}
 .modal-box select,.modal-box input{width:100%}
 .modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 /* 移动弹窗：可搜索的文件夹树 */
-.mv-tree{display:flex;flex-direction:column;gap:4px;max-height:44vh;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:8px;background:var(--bg-input);scrollbar-width:thin}
-.mv-node{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--text-primary);font-size:13px;cursor:pointer;text-align:left;width:100%}
+.mv-tree{display:flex;flex-direction:column;gap:2px;max-height:44vh;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:8px;background:var(--bg-input);scrollbar-width:thin}
+.mv-row{display:flex;align-items:center;gap:2px}
+.mv-toggle{flex:0 0 20px;width:20px;height:30px;border:none;background:transparent;color:var(--text-secondary);cursor:pointer;font-size:10px;padding:0;transition:transform .12s;display:flex;align-items:center;justify-content:center}
+.mv-toggle:hover{color:var(--accent)}
+.mv-toggle.empty{visibility:hidden;cursor:default}
+.mv-toggle.open{transform:rotate(90deg)}
+.mv-node{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--text-primary);font-size:13px;cursor:pointer;text-align:left;flex:1;min-width:0}
 .mv-node:hover{border-color:var(--accent);color:var(--accent)}
 .mv-node.active{border-color:var(--accent);background:rgba(102,126,234,.14);color:var(--accent);font-weight:600}
 .mv-node .mv-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -677,9 +682,11 @@ async function deleteSelected() {
   }
   catch(e) { toast(e.error || '删除失败', 'error'); }
 }
-// ====== 移动弹窗（可搜索的文件夹树）======
-let _moveFolders = [];      // 全部候选文件夹路径
-let _moveTargetPath = '';   // 当前选中的目标路径
+// ====== 移动弹窗（可展开的文件夹树，类似资源管理器）======
+let _moveFolders = [];          // 全部候选项（完整相对路径）
+let _moveTreeRoot = null;       // 构建好的树
+let _moveExpanded = new Set();  // 已展开的节点路径
+let _moveTargetPath = '';       // 当前选中的目标路径
 
 /** 当前路径的子孙目录不能作为目标（会移进自己里面） */
 function isUnder(path, parent) {
@@ -687,52 +694,103 @@ function isUnder(path, parent) {
   return path === parent || path.startsWith(parent + '/');
 }
 
-/** 按层级把路径列表渲染成带缩进的树；支持关键字过滤 */
+/** 把扁平路径列表构建成树：{ name, path, children[] } */
+function buildMoveTree(paths) {
+  const root = { name: '根目录', path: '', children: [] };
+  const index = { '': root };
+  paths.forEach(p => {
+    if (!p) return;
+    let sofar = '';
+    let parent = root;
+    p.split('/').forEach(seg => {
+      if (!seg) return;
+      sofar = sofar ? sofar + '/' + seg : seg;
+      if (!index[sofar]) {
+        const node = { name: seg, path: sofar, children: [] };
+        index[sofar] = node;
+        parent.children.push(node);
+      }
+      parent = index[sofar];
+    });
+  });
+  (function sortTree(n) {
+    n.children.sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh-CN'));
+    n.children.forEach(sortTree);
+  })(root);
+  return root;
+}
+
+/** 命中关键字的节点：自身命中，或任一后代命中 */
+function nodeMatches(node, kw) {
+  if (!kw) return true;
+  if (String(node.name).toLowerCase().includes(kw)) return true;
+  return node.children.some(c => nodeMatches(c, kw));
+}
+
+/** 递归渲染；返回是否有任何节点被画出 */
+function renderMoveNode(box, node, depth, kw) {
+  const hasChildren = node.children.length > 0;
+  const visible = kw ? nodeMatches(node, kw) : true;
+  if (!visible) return false;
+
+  // 搜索时强制展开，方便直接看到命中层级
+  const open = kw ? true : _moveExpanded.has(node.path);
+
+  const row = document.createElement('div');
+  row.className = 'mv-row';
+  row.style.paddingLeft = (depth * 16) + 'px';
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'mv-toggle' + (hasChildren ? (open ? ' open' : '') : ' empty');
+  toggle.textContent = '▶';
+  toggle.title = open ? '折叠' : '展开';
+  if (hasChildren) {
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (_moveExpanded.has(node.path)) _moveExpanded.delete(node.path);
+      else _moveExpanded.add(node.path);
+      renderMoveTree();
+    });
+  }
+  row.appendChild(toggle);
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'mv-node' + (_moveTargetPath === node.path ? ' active' : '');
+  btn.title = node.path || '根目录';
+  const ic = document.createElement('span');
+  ic.textContent = depth === 0 ? '📁' : '📂';
+  const nm = document.createElement('span');
+  nm.className = 'mv-name';
+  nm.textContent = node.name;
+  btn.appendChild(ic);
+  btn.appendChild(nm);
+  btn.addEventListener('click', () => {
+    _moveTargetPath = node.path;
+    // 选中时顺手展开，符合资源管理器习惯
+    if (hasChildren) _moveExpanded.add(node.path);
+    renderMoveTree();
+  });
+  row.appendChild(btn);
+  box.appendChild(row);
+
+  if (open && hasChildren) {
+    node.children.forEach(c => renderMoveNode(box, c, depth + 1, kw));
+  }
+  return true;
+}
+
 function renderMoveTree() {
   const box = document.getElementById('moveTree');
   if (!box) return;
   let kw = (document.getElementById('moveSearch') || {}).value || '';
   kw = kw.trim().toLowerCase();
 
-  // 过滤：命中的目录连同其祖先一起显示，保留层级感
-  let list = _moveFolders;
-  if (kw) {
-    const keep = new Set();
-    _moveFolders.forEach(p => {
-      if (p.toLowerCase().includes(kw)) {
-        const parts = p.split('/');
-        for (let i = 1; i <= parts.length; i++) keep.add(parts.slice(0, i).join('/'));
-      }
-    });
-    list = _moveFolders.filter(p => keep.has(p));
-  }
-
   box.innerHTML = '';
-
-  const addNode = (label, path, depth, active) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'mv-node' + (active ? ' active' : '');
-    if (depth > 0) btn.style.paddingLeft = (10 + depth * 18) + 'px';
-    const ic = document.createElement('span');
-    ic.textContent = depth === 0 && path === '' ? '📁' : '📂';
-    const nm = document.createElement('span');
-    nm.className = 'mv-name';
-    nm.textContent = label;
-    btn.appendChild(ic);
-    btn.appendChild(nm);
-    btn.addEventListener('click', () => { _moveTargetPath = path; renderMoveTree(); });
-    box.appendChild(btn);
-  };
-
-  addNode('根目录', '', 0, _moveTargetPath === '');
-  list.forEach(p => {
-    const depth = p.split('/').length - 1;
-    const name = p.split('/').pop();
-    addNode(name, p, depth, _moveTargetPath === p);
-  });
-
-  if (!list.length && kw) {
+  if (!_moveTreeRoot) return;
+  const any = renderMoveNode(box, _moveTreeRoot, 0, kw);
+  if (!any) {
     const empty = document.createElement('div');
     empty.style.cssText = 'font-size:12px;color:var(--text-muted);padding:10px 4px;text-align:center';
     empty.textContent = '没有匹配的文件夹';
@@ -753,13 +811,35 @@ async function showMoveModal() {
   if (!selected.size) return;
   try {
     const d = await api('/file-library/folders');
-    // 排除当前目录及其所有子目录
-    _moveFolders = (d.folders || []).filter(f => !isUnder(f, curPath));
+    const all = (d.folders || []).filter(f => typeof f === 'string');
+
+    // 被选中的文件夹（含其子孙）不能作为移动目标；当前目录本身也不作为目标
+    const folderNames = (items.folders || []).map(f => typeof f === 'string' ? f : (f && f.name)).filter(Boolean);
+    const movingFolders = folderNames.filter(n => selected.has(n)).map(n => joinPath(n));
+
+    const blocked = (p) => {
+      if (p === curPath) return true;
+      return movingFolders.some(fp => p === fp || p.startsWith(fp + '/'));
+    };
+
+    _moveFolders = all.filter(p => !blocked(p));
+    _moveTreeRoot = buildMoveTree(_moveFolders);
+
+    // 默认展开：根节点 + 当前所在路径的祖先链，便于看清位置
+    _moveExpanded = new Set(['']);
+    if (curPath) {
+      let sofar = '';
+      curPath.split('/').forEach(seg => {
+        sofar = sofar ? sofar + '/' + seg : seg;
+        _moveExpanded.add(sofar);
+      });
+    }
+
     _moveTargetPath = '';
     const s = document.getElementById('moveSearch');
     if (s) s.value = '';
     const hint = document.getElementById('moveHint');
-    if (hint) hint.textContent = '已选中 ' + selected.size + ' 项 · 选择目标文件夹（支持搜索，层级用缩进表示）';
+    if (hint) hint.textContent = '已选中 ' + selected.size + ' 项 · 点 ▶ 展开文件夹，点名称选中目标';
     renderMoveTree();
     document.getElementById('moveModal').style.display = 'flex';
   } catch(e) { toast('加载文件夹失败', 'error'); }
