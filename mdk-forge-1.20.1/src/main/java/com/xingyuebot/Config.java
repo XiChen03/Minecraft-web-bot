@@ -64,6 +64,13 @@ public class Config {
     public static String motdCardTitle = "星玥未眠查服系统";
     /** 查服卡片是否在「在线」徽标左侧显示 TPS */
     public static boolean motdCardShowTps = true;
+
+    // ===== 定时备份（config/xingyuebot 网页配置与用户数据） =====
+    public static boolean backupEnabled = false;
+    /** 备份间隔（小时）：24 = 每天一次，72 = 每 3 天一次 */
+    public static int backupIntervalHours = 24;
+    /** 最多保留多少份备份 */
+    public static int backupKeep = 10;
     public static String commandPrefix = "/";
     public static List<String> qqAdmins = List.of();
 
@@ -242,6 +249,9 @@ public class Config {
         serverName = getString(json, "serverName", "Xingyue Server");
         motdCardTitle = getString(json, "motdCardTitle", "星玥未眠查服系统");
         motdCardShowTps = getBool(json, "motdCardShowTps", true);
+        backupEnabled = getBool(json, "backupEnabled", false);
+        backupIntervalHours = getInt(json, "backupIntervalHours", 24);
+        backupKeep = getInt(json, "backupKeep", 10);
         commandPrefix = getString(json, "commandPrefix", "/");
         qqAdmins = getStringList(json, "qqAdmins", List.of());
         customCommands = new ArrayList<>();
@@ -382,6 +392,9 @@ public class Config {
         json.addProperty("serverName", serverName);
         json.addProperty("motdCardTitle", motdCardTitle);
         json.addProperty("motdCardShowTps", motdCardShowTps);
+        json.addProperty("backupEnabled", backupEnabled);
+        json.addProperty("backupIntervalHours", backupIntervalHours);
+        json.addProperty("backupKeep", backupKeep);
         json.addProperty("commandPrefix", commandPrefix);
         json.add("qqAdmins", listToJsonArray(qqAdmins));
         com.google.gson.JsonArray ccArr = new com.google.gson.JsonArray();

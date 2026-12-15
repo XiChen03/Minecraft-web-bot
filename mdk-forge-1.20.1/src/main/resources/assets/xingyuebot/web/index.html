@@ -571,7 +571,9 @@ body.admin-open .floating-btn,body.admin-open .floating-btn-sm,body.admin-open .
   /* 用户列表行：手机端做成卡片 */
   #userList .user-row{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--bg-card);gap:4px 0}
   #userList .user-row .c-acc{flex:1 1 100%;width:auto;font-weight:600;font-size:14px}
-  #userList .user-row .c-nick{flex:1 1 100%;width:auto;font-size:12.5px}
+  #userList .user-row .c-nick{flex:1 1 100%;width:auto;font-size:12.5px;cursor:text;border-radius:6px;padding:2px 4px;margin:0 -4px}
+  #userList .user-row .c-nick:hover{background:rgba(255,255,255,.06)}
+  #userList .user-row .c-nick.nick-dirty{border:1px solid #ffc107;background:rgba(255,193,7,.08)}
   #userList .user-row .c-roles{flex:1 1 100%;margin:6px 0 2px;gap:2px}
   #userList .user-row .role-checks label{display:inline-flex;align-items:center;min-height:30px;margin-right:10px}
   #userList .user-row .c-act{flex:1 1 100%;margin:2px 0 0;text-align:right}
@@ -1037,6 +1039,7 @@ async function showAdminPanel() {
   document.body.classList.add('admin-open');
   try { applyAdminThemeToBody(); } catch (e) {}
   if (window.__setPageReady) window.__setPageReady();
+  if (typeof loadBackupList === 'function') loadBackupList();
   const editorTab = document.getElementById('landingEditorTab');
   document.getElementById('floatingServerPanel').style.display = 'none';
   if (editorTab) editorTab.style.display = '';
@@ -3282,6 +3285,9 @@ function switchTab(name, el) {
   if (name === 'storage') {
     loadTgStorage();
   }
+  if (name === 'dashboard') {
+    loadBackupList();
+  }
 }
 
 async function fetchStatus() {
@@ -3528,6 +3534,7 @@ var _webUsers = [];
 var _webUserQuery = '';
 var _webUserPage = 1;
 var _pendingRoles = {};
+var _pendingNicknames = {};
 var WEB_USER_PAGE_SIZE = 15;
 
 async function fetchWebUsers() {
@@ -3536,6 +3543,7 @@ async function fetchWebUsers() {
     _webUsers = data.users || [];
     // 清理已不存在用户的待保存改动
     Object.keys(_pendingRoles).forEach(function (k) { if (!_webUsers.some(function (u) { return u.username === k; })) delete _pendingRoles[k]; });
+    Object.keys(_pendingNicknames).forEach(function (k) { if (!_webUsers.some(function (u) { return u.username === k; })) delete _pendingNicknames[k]; });
     renderWebUsers();
   } catch (e) {
     var el = document.getElementById('userList');
@@ -3612,9 +3620,15 @@ function renderWebUsers() {
       return '<label style="font-size:11px;cursor:pointer;margin-right:8px;white-space:nowrap"><input type="checkbox" class="role-cb" data-user="' + escapeAttr(u.username) + '" value="' + r + '"' + (roles.indexOf(r) >= 0 ? ' checked' : '') + ' onchange="markRolesChanged(this)"> ' + roleLabels[r] + '</label>';
     }).join('');
     var nick = u.nickname ? escapeHtml(u.nickname) : '<span style="color:var(--text-muted)">未设置</span>';
+    var pendingNick = _pendingNicknames[u.username];
+    var nickVal = pendingNick !== undefined ? pendingNick : (u.nickname || '');
+    var nickDirty = pendingNick !== undefined && pendingNick !== (u.nickname || '');
+    if (nickDirty) {
+      nick = nickVal ? escapeHtml(nickVal) : '<span style="color:#ffc107">未设置（保存后清除）</span>';
+    }
     return '<div class="user-row">' +
       '<span class="c-acc" title="' + escapeAttr(u.username) + '">' + escapeHtml(u.username) + (hasSpecial ? '' : ' <span style="font-size:10px;color:var(--text-muted)">普通用户</span>') + '</span>' +
-      '<span class="c-nick" title="' + escapeAttr(u.nickname || '') + '">' + nick + '</span>' +
+      '<span class="c-nick' + (nickDirty ? ' nick-dirty' : '') + '" data-nick="' + escapeAttr(u.nickname || '') + '" title="双击编辑昵称（留空保存 = 清除昵称）" ondblclick="startEditUserNick(\'' + escapeAttr(u.username) + '\', this)">' + nick + '</span>' +
       '<div class="role-checks c-roles" data-orig="' + escapeAttr(u.role || 'user') + '"' + (dirty ? ' style="border:1px solid #ffc107;border-radius:6px;padding:2px 6px"' : '') + '>' + checkboxes + '</div>' +
       '<span class="c-act"><button class="btn btn-danger btn-sm" onclick="removeWebUser(\'' + escapeAttr(u.username) + '\')" style="padding:4px 10px;font-size:11px">删除</button></span>' +
       '</div>';
@@ -3654,23 +3668,178 @@ function markRolesChanged(cb) {
   }
 }
 
+/** 双击昵称开始编辑；Enter / 失焦提交到待保存表，Esc 取消。提交后仍需点「保存更改」才会写库 */
+function startEditUserNick(username, el) {
+  if (!el || el.querySelector('input')) return;
+  var orig = el.dataset.nick || '';
+  var cur = (_pendingNicknames[username] !== undefined) ? _pendingNicknames[username] : orig;
+  el.innerHTML = '';
+  var input = document.createElement('input');
+  input.type = 'text';
+  input.maxLength = 24;
+  input.value = cur;
+  input.placeholder = '留空则清除昵称';
+  input.style.cssText = 'width:100%;font-size:12.5px;padding:2px 6px;box-sizing:border-box';
+  el.appendChild(input);
+  var done = false;
+  function finish(save) {
+    if (done) return;
+    done = true;
+    if (save) {
+      var v = input.value.trim();
+      if (v === orig) delete _pendingNicknames[username];
+      else _pendingNicknames[username] = v;
+    } else {
+      delete _pendingNicknames[username];
+    }
+    renderWebUsers();
+  }
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+  });
+  input.addEventListener('blur', function () { finish(true); });
+  input.focus();
+  input.select();
+}
+
 async function saveUserRoles() {
-  var names = Object.keys(_pendingRoles);
+  var nameSet = {};
+  Object.keys(_pendingRoles).forEach(function (k) { nameSet[k] = 1; });
+  Object.keys(_pendingNicknames).forEach(function (k) { nameSet[k] = 1; });
+  var names = Object.keys(nameSet);
   if (names.length === 0) { toast('没有需要保存的更改', 'success'); return; }
   var ok = 0;
   for (var i = 0; i < names.length; i++) {
     var username = names[i];
-    var roles = _pendingRoles[username];
+    var u = _webUsers.find(function (x) { return x.username === username; }) || {};
+    var body = { username: username, role: _pendingRoles[username] !== undefined ? (_pendingRoles[username] || 'user') : (u.role || 'user') };
+    if (_pendingNicknames[username] !== undefined) body.nickname = _pendingNicknames[username];
     try {
-      var data = await api('/users', { method: 'PUT', body: JSON.stringify({ username: username, role: roles || 'user' }) });
-      if (data.ok) { ok++; delete _pendingRoles[username]; }
-      else toast('修改 ' + username + ' 失败: ' + (data.error || '未知错误'), 'error');
+      var data = await api('/users', { method: 'PUT', body: JSON.stringify(body) });
+      if (data.ok) {
+        ok++;
+        delete _pendingRoles[username];
+        delete _pendingNicknames[username];
+      } else toast('修改 ' + username + ' 失败: ' + (data.error || '未知错误'), 'error');
     } catch (e) {
       toast('修改 ' + username + ' 失败', 'error');
     }
   }
-  if (ok > 0) toast('已保存 ' + ok + ' 个用户的权限更改', 'success');
+  if (ok > 0) toast('已保存 ' + ok + ' 个用户的更改', 'success');
   fetchWebUsers();
+}
+
+// ==================== 定时备份 ====================
+let _backupSaveTimer = null;
+
+function fmtBackupSize(bytes) {
+  var n = Number(bytes) || 0;
+  if (n >= 1048576) return (n / 1048576).toFixed(2) + ' MB';
+  if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+  return n + ' B';
+}
+
+/** 当前输入框对应的间隔小时数（1~365*24 兜底） */
+function backupIntervalHours() {
+  var num = parseInt((document.getElementById('backupIntervalNum') || {}).value, 10) || 24;
+  var unit = parseInt((document.getElementById('backupIntervalUnit') || {}).value, 10) || 1;
+  return Math.max(1, Math.min(365 * 24, num * unit));
+}
+
+function updateBackupIntervalPreview() {
+  var el = document.getElementById('backupIntervalPreview');
+  if (el) el.textContent = '每 ' + backupIntervalHours() + ' 小时备份一次（约 ' + (backupIntervalHours() / 24).toFixed(1) + ' 天）';
+}
+
+function saveBackupConfigDelayed() {
+  clearTimeout(_backupSaveTimer);
+  _backupSaveTimer = setTimeout(saveBackupConfig, 500);
+}
+
+/** 间隔输入框变化：立即更新预览，并延迟保存 */
+function updateBackupInterval() {
+  updateBackupIntervalPreview();
+  saveBackupConfigDelayed();
+}
+
+async function saveBackupConfig() {
+  updateBackupIntervalPreview();
+  var body = {
+    backupEnabled: !!(document.getElementById('backupEnabled') || {}).checked,
+    backupIntervalHours: backupIntervalHours(),
+    backupKeep: Math.max(1, Math.min(200, parseInt((document.getElementById('backupKeep') || {}).value, 10) || 10))
+  };
+  try {
+    var d = await api('/config', { method: 'POST', body: JSON.stringify(body) });
+    if (d && d.ok) toast('备份设置已保存', 'success');
+  } catch (e) {}
+}
+
+function renderBackupList(d) {
+  var el = document.getElementById('backupList');
+  if (!el) return;
+  var list = (d && d.backups) || [];
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-state" style="font-size:12px">暂无备份文件</div>';
+    return;
+  }
+  el.innerHTML = list.map(function (b) {
+    var t = b.time ? new Date(b.time).toLocaleString() : '—';
+    return '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:12px;flex-wrap:wrap">' +
+      '<span style="flex:1 1 220px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHtml(b.name) + '</span>' +
+      '<span style="color:var(--text-secondary)">' + fmtBackupSize(b.size) + '</span>' +
+      '<span style="color:var(--text-secondary)">' + escapeHtml(t) + '</span>' +
+      '<button class="btn btn-danger btn-sm" onclick="deleteBackup(\'' + escapeAttr(b.name) + '\')">删除</button>' +
+      '</div>';
+  }).join('');
+}
+
+async function loadBackupList() {
+  try {
+    var d = await api('/backup/list');
+    if (!d || d.error) return;
+    var cb = document.getElementById('backupEnabled');
+    if (cb) cb.checked = !!d.enabled;
+    var hours = Math.max(1, parseInt(d.intervalHours, 10) || 24);
+    var numEl = document.getElementById('backupIntervalNum');
+    var unitEl = document.getElementById('backupIntervalUnit');
+    if (numEl && unitEl) {
+      if (hours % 24 === 0 && hours >= 24) { unitEl.value = '24'; numEl.value = String(hours / 24); }
+      else { unitEl.value = '1'; numEl.value = String(hours); }
+    }
+    var keepEl = document.getElementById('backupKeep');
+    if (keepEl) keepEl.value = String(d.keep || 10);
+    updateBackupIntervalPreview();
+    var lastEl = document.getElementById('backupLastRun');
+    if (lastEl) lastEl.textContent = d.lastBackup ? new Date(d.lastBackup).toLocaleString() : '还没有备份';
+    renderBackupList(d);
+  } catch (e) {}
+}
+
+async function runBackupNow() {
+  var st = document.getElementById('backupStatus');
+  if (st) st.textContent = '⏳ 正在备份...';
+  try {
+    var d = await api('/backup/run', { method: 'POST' });
+    if (d && d.ok) {
+      if (st) st.textContent = '✅ 已生成 ' + d.name;
+      loadBackupList();
+    } else {
+      if (st) st.textContent = '❌ ' + ((d && d.error) || '备份失败');
+    }
+  } catch (e) {
+    if (st) st.textContent = '❌ 备份失败';
+  }
+}
+
+async function deleteBackup(name) {
+  if (!confirm('确定删除备份 ' + name + ' 吗？')) return;
+  try {
+    var d = await api('/backup/delete', { method: 'POST', body: JSON.stringify({ name: name }) });
+    if (d && d.ok) { toast('已删除', 'success'); loadBackupList(); }
+    else toast((d && d.error) || '删除失败', 'error');
+  } catch (e) { toast('删除失败', 'error'); }
 }
 
 // 反向代理信任开关：只在「直连对端是本机/内网」时才采信 CF-Connecting-IP / X-Forwarded-For。
@@ -3954,6 +4123,9 @@ async function saveAll() {
     motdCardTitle: document.getElementById('motdCardTitle').value,
     commandPrefix: document.getElementById('commandPrefix').value,
     customCommands: window._customCommandsLoaded ? (window._customCommands || []).filter(function(c) { return c && String(c.cmd || '').trim(); }) : undefined,
+    backupEnabled: !!(document.getElementById('backupEnabled') || {}).checked,
+    backupIntervalHours: backupIntervalHours(),
+    backupKeep: Math.max(1, Math.min(200, parseInt((document.getElementById('backupKeep') || {}).value, 10) || 10)),
     botMode: mode
   };
   // 只保存当前模式相关的 API 凭证，避免切换时覆盖另一种模式的配置

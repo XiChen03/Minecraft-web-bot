@@ -450,6 +450,15 @@ public class AuthManager {
         return true;
     }
 
+    /** 只改昵称（不动签名）；空字符串表示清除用户自己设置的昵称 */
+    public boolean setNickname(String username, String nickname) {
+        UserInfo user = users.get(username);
+        if (user == null) return false;
+        user.nickname = nickname == null ? "" : nickname;
+        saveUsers();
+        return true;
+    }
+
     public boolean updateAvatar(String username, String avatarPath) {
         UserInfo user = users.get(username);
         if (user == null) return false;

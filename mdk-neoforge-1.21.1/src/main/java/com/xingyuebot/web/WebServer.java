@@ -705,6 +705,20 @@ public class WebServer {
                     else if ("DELETE".equals(method)) yield handleRemoveUser(readBody(exchange));
                     else yield "{\"error\":\"method not allowed\"}"; }
                 }
+                case "/backup/list" -> {
+                    String r = requireAdmin.apply(null); if (r != null) yield r;
+                    yield handleBackupList();
+                }
+                case "/backup/run" -> {
+                    String r = requireAdmin.apply(null); if (r != null) yield r;
+                    if (!"POST".equals(method)) yield "{\"error\":\"method not allowed\"}";
+                    yield handleBackupRun();
+                }
+                case "/backup/delete" -> {
+                    String r = requireAdmin.apply(null); if (r != null) yield r;
+                    if (!"POST".equals(method)) yield "{\"error\":\"method not allowed\"}";
+                    yield handleBackupDelete(readBody(exchange));
+                }
                 case "/ai/chat" -> {
                     if ("POST".equals(method)) yield handleAiChat(readBody(exchange));
                     else yield "{\"error\":\"method not allowed\"}";
@@ -913,6 +927,49 @@ public class WebServer {
         return "{\"error\":\"邮箱或密码错误\"}";
     }
 
+    private String handleBackupList() {
+        JsonObject resp = new JsonObject();
+        resp.addProperty("enabled", Config.backupEnabled);
+        resp.addProperty("intervalHours", Config.backupIntervalHours);
+        resp.addProperty("keep", Config.backupKeep);
+        resp.addProperty("lastBackup", BackupManager.lastBackupTime());
+        JsonArray arr = new JsonArray();
+        for (BackupManager.BackupInfo b : BackupManager.listBackups()) {
+            JsonObject o = new JsonObject();
+            o.addProperty("name", b.name);
+            o.addProperty("size", b.size);
+            o.addProperty("time", b.time);
+            arr.add(o);
+        }
+        resp.add("backups", arr);
+        return resp.toString();
+    }
+
+    private String handleBackupRun() {
+        try {
+            BackupManager.BackupResult r = BackupManager.createBackup();
+            JsonObject resp = new JsonObject();
+            resp.addProperty("ok", true);
+            resp.addProperty("name", r.name);
+            resp.addProperty("size", r.size);
+            return resp.toString();
+        } catch (Exception e) {
+            XingyueBot.LOGGER.error("Manual backup failed", e);
+            return "{\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
+        }
+    }
+
+    private String handleBackupDelete(String body) {
+        try {
+            JsonObject json = JsonParser.parseString(body == null ? "" : body).getAsJsonObject();
+            String name = json.has("name") && !json.get("name").isJsonNull() ? json.get("name").getAsString() : "";
+            if (BackupManager.deleteBackup(name)) return "{\"ok\":true}";
+            return "{\"error\":\"删除失败或文件不存在\"}";
+        } catch (Exception e) {
+            return "{\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
+        }
+    }
+
     private String handleGetUsers() {
         JsonArray arr = new JsonArray();
         for (var entry : auth.getAllUsers().entrySet()) {
@@ -960,21 +1017,36 @@ public class WebServer {
     private String handleUpdateUser(String body) {
         try {
             JsonObject json = JsonParser.parseString(body == null ? "" : body).getAsJsonObject();
-            if (json == null || !json.has("username") || json.get("username").isJsonNull()
-                    || !json.has("role") || json.get("role").isJsonNull()) {
-                return "{\"error\":\"username and role required\"}";
+            if (json == null || !json.has("username") || json.get("username").isJsonNull()) {
+                return "{\"error\":\"username required\"}";
             }
             String username = json.get("username").getAsString();
-            String role = json.get("role").getAsString();
-            XingyueBot.LOGGER.info("Updating user role: {} -> {}", username, role);
-            if (auth.updateUserRole(username, role)) {
-                return "{\"ok\":true}";
+            boolean hasRole = json.has("role") && !json.get("role").isJsonNull();
+            boolean hasNick = json.has("nickname") && !json.get("nickname").isJsonNull();
+            if (!hasRole && !hasNick) {
+                return "{\"error\":\"role or nickname required\"}";
             }
-            // Debug: check if user exists
-            boolean exists = auth.userExists(username);
-            String currentRole = auth.getUser(username) != null ? auth.getUser(username).role : "null";
-            XingyueBot.LOGGER.warn("updateUserRole failed: exists={}, role={}", exists, currentRole);
-            return "{\"error\":\"cannot update admin or user not found\"}";
+            if (hasRole) {
+                String role = json.get("role").getAsString();
+                XingyueBot.LOGGER.info("Updating user role: {} -> {}", username, role);
+                if (!auth.updateUserRole(username, role)) {
+                    boolean exists = auth.userExists(username);
+                    String currentRole = auth.getUser(username) != null ? auth.getUser(username).role : "null";
+                    XingyueBot.LOGGER.warn("updateUserRole failed: exists={}, role={}", exists, currentRole);
+                    return "{\"error\":\"cannot update admin or user not found\"}";
+                }
+            }
+            if (hasNick) {
+                String nickname = json.get("nickname").getAsString().trim();
+                if (nickname.length() > 24) nickname = nickname.substring(0, 24);
+                if (isReservedNickname(nickname)) {
+                    return "{\"error\":\"该昵称不可使用，请换一个\"}";
+                }
+                if (!auth.setNickname(username, nickname)) {
+                    return "{\"error\":\"user not found\"}";
+                }
+            }
+            return "{\"ok\":true}";
         } catch (Exception e) {
             XingyueBot.LOGGER.error("Error updating user role", e);
             return "{\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
@@ -1176,6 +1248,9 @@ public class WebServer {
         cfg.addProperty("serverName", Config.serverName);
         cfg.addProperty("motdCardTitle", Config.motdCardTitle);
         cfg.addProperty("motdCardShowTps", Config.motdCardShowTps);
+        cfg.addProperty("backupEnabled", Config.backupEnabled);
+        cfg.addProperty("backupIntervalHours", Config.backupIntervalHours);
+        cfg.addProperty("backupKeep", Config.backupKeep);
         cfg.addProperty("commandPrefix", Config.commandPrefix);
         JsonArray ccArr = new JsonArray();
         if (Config.customCommands != null) {
@@ -1347,6 +1422,9 @@ public class WebServer {
         if (json.has("serverName")) Config.serverName = json.get("serverName").getAsString();
         if (json.has("motdCardTitle")) Config.motdCardTitle = json.get("motdCardTitle").getAsString();
         if (json.has("motdCardShowTps")) Config.motdCardShowTps = json.get("motdCardShowTps").getAsBoolean();
+        if (json.has("backupEnabled")) Config.backupEnabled = json.get("backupEnabled").getAsBoolean();
+        if (json.has("backupIntervalHours")) Config.backupIntervalHours = Math.max(1, Math.min(24 * 365, json.get("backupIntervalHours").getAsInt()));
+        if (json.has("backupKeep")) Config.backupKeep = Math.max(1, Math.min(200, json.get("backupKeep").getAsInt()));
         if (json.has("commandPrefix")) Config.commandPrefix = json.get("commandPrefix").getAsString();
         if (json.has("customCommands") && json.get("customCommands").isJsonArray()) {
             java.util.List<Config.CustomCommand> ccList = new java.util.ArrayList<>();

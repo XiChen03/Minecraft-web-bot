@@ -310,6 +310,45 @@
       </div>
 
       <div class="card full-width">
+        <h2><span class="icon">&#128190;</span>定时备份</h2>
+        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">
+          定时备份网页配置与用户数据（<code>config/xingyuebot/</code> 目录：config.json、users.json、landing.json 等），
+          备份文件保存在服务器的 <code>backups/</code> 目录。
+        </div>
+        <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end">
+          <div class="form-group" style="grid-column:span 3;margin-bottom:0">
+            <label class="checkbox-label"><input id="backupEnabled" type="checkbox" onchange="saveBackupConfig()"> 启用定时备份</label>
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label>执行间隔</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input id="backupIntervalNum" type="number" min="1" max="365" value="24" style="width:90px" oninput="updateBackupInterval()">
+              <select id="backupIntervalUnit" onchange="updateBackupInterval()">
+                <option value="1">小时</option>
+                <option value="24">天</option>
+              </select>
+            </div>
+            <div class="msg-format-preview" id="backupIntervalPreview">每 24 小时备份一次</div>
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label>最多保留份数</label>
+            <input id="backupKeep" type="number" min="1" max="200" value="10" oninput="saveBackupConfigDelayed()">
+            <div class="msg-format-preview">超出后自动删除最旧的备份</div>
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label>最近一次备份</label>
+            <div id="backupLastRun" style="font-size:12px;color:var(--text-secondary);padding:8px 0">—</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" onclick="runBackupNow()">💾 立即备份</button>
+          <button class="btn btn-outline btn-sm" onclick="loadBackupList()">🔄 刷新列表</button>
+          <span id="backupStatus" style="font-size:12px;color:var(--text-secondary)"></span>
+        </div>
+        <div id="backupList" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card full-width">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
           <div>
             <button class="btn btn-primary" onclick="saveAll()">保存所有配置</button>
@@ -724,7 +763,7 @@
         <button class="btn btn-primary btn-sm" onclick="changeUsername()" style="margin-bottom:1px">修改</button>
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:16px">
-        <button class="btn btn-primary" onclick="saveUserRoles()">💾 保存权限更改</button>
+        <button class="btn btn-primary" onclick="saveUserRoles()">💾 保存更改</button>
       </div>
       <hr style="border-top:1px solid var(--border);margin:16px 0">
       <h3 style="font-size:14px;color:var(--text-secondary);margin-bottom:12px">反向代理与真实 IP</h3>

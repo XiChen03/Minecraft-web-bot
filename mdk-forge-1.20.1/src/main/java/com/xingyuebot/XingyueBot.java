@@ -19,9 +19,7 @@ import com.xingyuebot.command.ModCommands;
 import net.minecraftforge.common.MinecraftForge;
 
 /**
- * XingyueBot 服务容器（Forge 模组形态）。
- * 由 {@link ForgeBootstrap} 在 mod 初始化时启动。
- */
+ * XingyueBot 鏈嶅姟瀹瑰櫒锛團orge 妯＄粍褰㈡€侊級銆? * 鐢?{@link ForgeBootstrap} 鍦?mod 鍒濆鍖栨椂鍚姩銆? */
 public class XingyueBot {
     public static final Logger LOGGER = LoggerFactory.getLogger(XingyueBot.class);
 
@@ -64,6 +62,7 @@ public class XingyueBot {
             }
             if (napCatClient != null) napCatClient.connect();
             com.xingyuebot.bridge.BotScheduler.start();
+            com.xingyuebot.web.BackupManager.start();
             LOGGER.info("XingyueBot services started successfully");
         } catch (Exception e) {
             LOGGER.error("Failed to start XingyueBot services", e);
@@ -103,6 +102,7 @@ public class XingyueBot {
 
     public static void stopServices() {
         com.xingyuebot.bridge.BotScheduler.stop();
+        com.xingyuebot.web.BackupManager.stop();
         stopBotClient();
         if (aiManager != null) aiManager.shutdown();
         if (webServer != null) webServer.stop();
