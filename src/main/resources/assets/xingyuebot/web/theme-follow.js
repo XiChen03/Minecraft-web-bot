@@ -2,7 +2,7 @@
  * 1) 页面加载/返回主页过渡页：跟随当前页面主题（主页/博客 = blog_theme）
  * 2) 悬浮按钮面板 / 账号下拉菜单：跟随当前页面主题（主页 = 博客主题），不再跟随控制台
  * 3) 控制台页面(/admin)才使用 admin_theme
- * 4) 未设置主题时一律默认亮色
+ * 4) 未设置主题时一律默认亮色（含皮肤站）
  */
 (function () {
   if (window.__adminThemeSync) return;
@@ -17,7 +17,7 @@
       if (p.indexOf('/blog') === 0) return localStorage.getItem('blog_theme') !== 'dark';
       if (p.indexOf('/image-hosting') === 0 || p.indexOf('/image-host-settings') === 0) return localStorage.getItem('imagehost_theme') !== 'dark';
       if (p.indexOf('/files') === 0 || p.indexOf('/file-library') === 0) return localStorage.getItem('imagehost_theme') !== 'dark';
-      if (p.indexOf('/mcskin') === 0) return localStorage.getItem('mcskin_theme') === 'light';
+      if (p.indexOf('/mcskin') === 0) return localStorage.getItem('mcskin_theme') !== 'dark';
       if (p === '/admin') { var a = localStorage.getItem('admin_theme'); return a === null || a === 'light'; }
     } catch (e) {}
     return true;
