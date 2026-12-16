@@ -1051,6 +1051,8 @@ async function showAdminPanel() {
       if (!hasRole(u.role, 'admin')) { toast('仅管理员可访问控制台', 'error'); if (window.__setPageReady) window.__setPageReady(); return; }
     } catch(e) {}
   }
+  // 如果正在编辑首页，打开控制台时先退出编辑模式，否则编辑工具栏会残留在控制台上面
+  if (landingEditMode) { try { toggleLandingEdit(); } catch (e) {} }
   // 后台面板已从首页分离，未加载时从服务器按需拉取（需管理员 token）
   // 用单例 Promise 防止并发调用（快速连点 / 路由与点击同时触发）插入两份面板
   var mc = document.getElementById('mainContent');
@@ -1694,8 +1696,8 @@ function applyLandingContent(c, skipBg) {
   const features = c.features && c.features.length ? c.features : DEFAULT_LANDING.features;
   window._landingFeatures = features;
   const grid = document.getElementById('featureGrid');
-  grid.innerHTML = features.map(f =>
-    '<div class="feature-card" style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:32px;text-align:center;transition:all .3s"><div class="card-tag" style="margin-bottom:10px">' + (f.icon || '🎮') + ' ' + (f.tag || f.title || '') + '</div><h3 style="margin:8px 0 6px;color:var(--text-card-title)">' + (f.title || '') + '</h3><p style="color:var(--text-card-desc);line-height:1.6;margin:0">' + (f.desc || '') + '</p></div>'
+  grid.innerHTML = features.map((f, i) =>
+    '<div class="feature-card" data-feat-index="' + i + '" style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:32px;text-align:center;transition:all .3s"><div class="card-tag" style="margin-bottom:10px">' + (f.icon || '🎮') + ' ' + (f.tag || f.title || '') + '</div><h3 style="margin:8px 0 6px;color:var(--text-card-title)">' + (f.title || '') + '</h3><p style="color:var(--text-card-desc);line-height:1.6;margin:0">' + (f.desc || '') + '</p></div>'
   ).join('');
 
   const downloads = (c.downloads && c.downloads.length) ? c.downloads : DEFAULT_LANDING.downloads;
@@ -2108,6 +2110,15 @@ function syncLandingDomOrder() {
   });
 }
 
+/** 特色卡片重排后同步数据顺序，否则保存时图标/标签会和文字错位。 */
+function syncFeatureDomOrder() {
+  const cards = Array.from(document.querySelectorAll('#featureGrid .feature-card'));
+  const cur = window._landingFeatures || [];
+  const ordered = cards.map(c => cur[Number(c.getAttribute('data-feat-index'))]).filter(Boolean);
+  if (ordered.length === cards.length && ordered.length) window._landingFeatures = ordered;
+  cards.forEach((card, i) => card.setAttribute('data-feat-index', i));
+}
+
 function lebAttachMovers() {
   document.querySelectorAll('#featureGrid .feature-card, #howToJoinGrid .feature-card').forEach(card => {
     if (card.querySelector('.leb-mover')) return;
@@ -2131,6 +2142,7 @@ function moveLandingCard(btn, dir) {
   if (dir < 0) card.parentNode.insertBefore(card, sib);
   else card.parentNode.insertBefore(sib, card);
   syncLandingDomOrder();
+  syncFeatureDomOrder();
   if (typeof startSubtitleTyping === 'function') { /* 不影响副标题 */ }
 }
 
