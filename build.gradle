@@ -58,7 +58,45 @@ tasks.register('syncStandalone', Copy) {
     from shadowJar.archiveFile
     into standaloneDir
 }
-build.finalizedBy syncStandalone
+
+// 版本号变动时同步更新独立运行版的启动脚本与 README 中的版本号
+def launcherVersion = version.toString()
+tasks.register('syncStandaloneLaunchers') {
+    doLast {
+        standaloneDir.mkdirs()
+        def bat = '''@echo off
+REM XingyueBot standalone launcher (Windows)
+REM Requires Java 17+
+REM Usage: start.bat  [--port <port>]   (example: start.bat --port 9090)
+cd /d "%~dp0"
+
+set "JAVA=java"
+if defined XINGYUE_JAVA set "JAVA=%XINGYUE_JAVA%"
+
+"%JAVA%" -jar xingyuebot-@VERSION@.jar %*
+pause
+'''.replace('@VERSION@', launcherVersion).replace('\n', '\r\n')
+        new File(standaloneDir, 'start.bat').bytes = bat.getBytes('UTF-8')
+
+        def sh = '''#!/usr/bin/env bash
+# XingyueBot standalone launcher (Linux/macOS)
+# Requires Java 17+
+cd "$(dirname "$0")"
+JAVACMD=${XINGYUE_JAVA:-java}
+"$JAVACMD" -jar xingyuebot-@VERSION@.jar "$@"
+'''.replace('@VERSION@', launcherVersion)
+        new File(standaloneDir, 'start.sh').bytes = sh.getBytes('UTF-8')
+
+        def readme = new File(standaloneDir, 'README.txt')
+        if (readme.exists()) {
+            def text = readme.getText('UTF-8')
+            text = text.replaceAll(/XingyueBot \d+(?:\.\d+)+/, "XingyueBot ${launcherVersion}")
+            text = text.replaceAll(/xingyuebot-\d+(?:\.\d+)+\.jar/, "xingyuebot-${launcherVersion}.jar")
+            readme.setText(text, 'UTF-8')
+        }
+    }
+}
+build.finalizedBy syncStandalone, syncStandaloneLaunchers
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
