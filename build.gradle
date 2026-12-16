@@ -61,13 +61,15 @@ tasks.register('syncStandalone', Copy) {
 
 // 版本号变动时同步更新独立运行版的启动脚本与 README 中的版本号
 def launcherVersion = version.toString()
+def launcherBat = '点击启动独立版.bat'
+def launcherSh = '点击启动独立版.sh'
 tasks.register('syncStandaloneLaunchers') {
     doLast {
         standaloneDir.mkdirs()
         def bat = '''@echo off
 REM XingyueBot standalone launcher (Windows)
 REM Requires Java 17+
-REM Usage: start.bat  [--port <port>]   (example: start.bat --port 9090)
+REM Usage: 点击启动独立版.bat  [--port <port>]   (example: 点击启动独立版.bat --port 9090)
 cd /d "%~dp0"
 
 set "JAVA=java"
@@ -76,7 +78,9 @@ if defined XINGYUE_JAVA set "JAVA=%XINGYUE_JAVA%"
 "%JAVA%" -jar xingyuebot-@VERSION@.jar %*
 pause
 '''.replace('@VERSION@', launcherVersion).replace('\n', '\r\n')
-        new File(standaloneDir, 'start.bat').bytes = bat.getBytes('UTF-8')
+        new File(standaloneDir, launcherBat).bytes = bat.getBytes('UTF-8')
+        // 清理旧文件名，避免和新脚本并存造成困惑
+        new File(standaloneDir, 'start.bat').delete()
 
         def sh = '''#!/usr/bin/env bash
 # XingyueBot standalone launcher (Linux/macOS)
@@ -85,13 +89,15 @@ cd "$(dirname "$0")"
 JAVACMD=${XINGYUE_JAVA:-java}
 "$JAVACMD" -jar xingyuebot-@VERSION@.jar "$@"
 '''.replace('@VERSION@', launcherVersion)
-        new File(standaloneDir, 'start.sh').bytes = sh.getBytes('UTF-8')
+        new File(standaloneDir, launcherSh).bytes = sh.getBytes('UTF-8')
+        new File(standaloneDir, 'start.sh').delete()
 
         def readme = new File(standaloneDir, 'README.txt')
         if (readme.exists()) {
             def text = readme.getText('UTF-8')
             text = text.replaceAll(/XingyueBot \d+(?:\.\d+)+/, "XingyueBot ${launcherVersion}")
             text = text.replaceAll(/xingyuebot-\d+(?:\.\d+)+\.jar/, "xingyuebot-${launcherVersion}.jar")
+            text = text.replace('start.bat', launcherBat).replace('start.sh', launcherSh)
             readme.setText(text, 'UTF-8')
         }
     }
