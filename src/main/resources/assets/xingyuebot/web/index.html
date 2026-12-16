@@ -622,14 +622,24 @@ body.admin-open .floating-btn,body.admin-open .floating-btn-sm,body.admin-open .
     <span class="leb-target" id="lebTarget">未选择文本</span>
     <div class="leb-sep"></div>
     <div class="leb-tools">
-      <button class="leb-btn" title="加粗" onmousedown="event.preventDefault()" onclick="lebFormat('fontWeight','700')"><b>B</b></button>
-      <button class="leb-btn" title="斜体" onmousedown="event.preventDefault()" onclick="lebFormat('fontStyle','italic')"><i>I</i></button>
-      <button class="leb-btn" title="下划线" onmousedown="event.preventDefault()" onclick="lebFormat('textDecoration','underline')"><u>U</u></button>
+      <button class="leb-btn" title="加粗" onmousedown="event.preventDefault()" onclick="lebToggle('fontWeight')"><b>B</b></button>
+      <button class="leb-btn" title="斜体" onmousedown="event.preventDefault()" onclick="lebToggle('fontStyle')"><i>I</i></button>
+      <button class="leb-btn" title="下划线" onmousedown="event.preventDefault()" onclick="lebToggle('textDecoration')"><u>U</u></button>
       <select class="leb-size" id="lebSize" title="字号（先选中文字）" onchange="lebSetSize(this.value);this.value=''">
         <option value="">字号</option>
         <option value="14">14</option><option value="16">16</option><option value="18">18</option>
         <option value="20">20</option><option value="24">24</option><option value="28">28</option>
         <option value="32">32</option><option value="40">40</option><option value="52">52</option>
+        <option value="64">64</option><option value="72">72</option><option value="96">96</option><option value="120">120</option>
+      </select>
+      <select class="leb-size" id="lebFamily" title="字体（先选中文字）" onchange="lebSetFamily(this.value);this.value=''">
+        <option value="">字体</option>
+        <option value="'Segoe UI','Microsoft YaHei',sans-serif">系统默认</option>
+        <option value="'Microsoft YaHei',sans-serif">微软雅黑</option>
+        <option value="SimSun,serif">宋体</option>
+        <option value="SimHei,sans-serif">黑体</option>
+        <option value="KaiTi,serif">楷体</option>
+        <option value="Consolas,monospace">等宽</option>
       </select>
       <input type="color" class="leb-color" id="lebColor" value="#e080a0" title="文字颜色（先选中文字）"
              onchange="lebFormat('color',this.value)">
@@ -851,6 +861,41 @@ body.admin-open .floating-btn,body.admin-open .floating-btn-sm,body.admin-open .
 
 <script>
 function applyFontSize(section,val,suppress){var vars={Logo:'--font-logo',Title:'--font-title',Sub:'--font-sub',SectionTitle:'--font-section-title',CardTitle:'--font-card-title',CardTag:'--font-card-tag',CardDesc:'--font-card-desc',Footer:'--font-footer'};var varName=vars[section];if(!varName)return;var lp=document.getElementById('landingPage');if(lp)lp.style.setProperty(varName,val+'px');if(!suppress&&document.getElementById('editFontSize'+section))document.getElementById('editFontSize'+section).value=val;}
+/** 把一段 HTML 转成纯文本（<br> 保留为换行），后台文本输入框显示用 */
+function landingPlainText(html){
+  const s = String(html == null ? '' : html).replace(/<br\s*\/?>/gi, '\n');
+  const d = document.createElement('div');
+  d.innerHTML = s;
+  return d.textContent || '';
+}
+/** 取某个可编辑元素当前的 HTML（保留内联字号/加粗等格式） */
+function landingInnerHtml(sel){
+  const el = document.querySelector(sel);
+  return el ? (el.innerHTML || '').trim() : '';
+}
+/** 后台文本输入框：显示纯文本，但把原始 HTML 存在 dataset 里 */
+function landingHtmlFieldSet(id, html){
+  const el = document.getElementById(id);
+  if (!el) return;
+  const raw = html == null ? '' : String(html);
+  el.dataset.rawHtml = raw;
+  el.value = landingPlainText(raw);
+}
+/** 后台保存时：输入框没被改过就交回原始 HTML（保住编辑首页设的格式），改过则用输入框的纯文本 */
+function landingHtmlFieldGet(id, multiline){
+  const el = document.getElementById(id);
+  if (!el) return '';
+  const raw = el.dataset.rawHtml;
+  if (raw !== undefined && el.value === landingPlainText(raw)) return raw;
+  return multiline ? el.value.replace(/\n/g, '<br>') : el.value;
+}
+/** 卡片标题/描述的同一逻辑（dataset.rawHtml） */
+function landingCardFieldGet(el){
+  if (!el) return '';
+  const raw = el.dataset.rawHtml;
+  if (raw !== undefined && el.value === landingPlainText(raw)) return raw;
+  return el.value;
+}
 // 立即显示 landing 内容（兜底：即使后续初始化失败也能看到内容）
 document.querySelectorAll('.landing-hidden').forEach(el => el.classList.remove('landing-hidden'));
 const API = '/api';
@@ -1488,6 +1533,8 @@ function renderLandingFooter(c) {
   const fte = document.getElementById('landingFooterText');
   if (!fte) return;
   const text = (c && c.footerText) ? c.footerText : '星玥未眠 &copy; 2026 | 基于 Minecraft 服务';
+  // 编辑首页给页脚加过字号 / 颜色等格式时，保留 HTML 直接渲染
+  if (/<[a-z][^>]*>/i.test(text)) { fte.innerHTML = text; return; }
   const link1 = (c && c.footerLink1) ? c.footerLink1.trim() : '';
   const link2 = (c && c.footerLink2) ? c.footerLink2.trim() : '';
   const splitIdx = text.indexOf('|');
@@ -1617,10 +1664,10 @@ function startSubtitleTyping(rawHtml) {
 function applyLandingContent(c, skipBg) {
   window._landingConfig = c || {};
   const cfgTitle = (c && c.title && String(c.title).trim()) ? String(c.title).trim() : '';
-  document.getElementById('landingTitle').textContent = cfgTitle || DEFAULT_LANDING.title;
+  document.getElementById('landingTitle').innerHTML = cfgTitle || DEFAULT_LANDING.title;
   // 加载过渡页标题：读取左上角标题修改框（站点标题）的内容，未设置时显示「主页」
   var _ln = document.getElementById('loaderName');
-  if (_ln) _ln.textContent = cfgTitle || '主页';
+  if (_ln) _ln.textContent = cfgTitle ? landingPlainText(cfgTitle) : '主页';
   if (c.pageTitle) document.title = c.pageTitle;
   // 后台「网页描述 / 关键词（SEO）」：服务端 injectSeo 已注入，这里再同步一次，
   // 保证编辑器里改完立刻生效（也避免模板里的写死内容残留）
@@ -1635,8 +1682,8 @@ function applyLandingContent(c, skipBg) {
   document.getElementById('landingHeroTitle').innerHTML = c.heroTitle || DEFAULT_LANDING.heroTitle;
   renderLandingFooter(c);
   startSubtitleTyping(c.heroSub || DEFAULT_LANDING.heroSub);
-  document.getElementById('landingFeaturesTitle').textContent = c.featuresTitle || DEFAULT_LANDING.featuresTitle;
-  document.getElementById('landingHowToJoinTitle').textContent = c.howToJoinTitle || DEFAULT_LANDING.howToJoinTitle;
+  document.getElementById('landingFeaturesTitle').innerHTML = c.featuresTitle || DEFAULT_LANDING.featuresTitle;
+  document.getElementById('landingHowToJoinTitle').innerHTML = c.howToJoinTitle || DEFAULT_LANDING.howToJoinTitle;
   const ownerBtn = document.getElementById('ownerBtn');
   if (c.ownerLink) {
     ownerBtn.href = c.ownerLink;
@@ -1648,7 +1695,7 @@ function applyLandingContent(c, skipBg) {
   window._landingFeatures = features;
   const grid = document.getElementById('featureGrid');
   grid.innerHTML = features.map(f =>
-    '<div class="feature-card" style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:32px;text-align:center;transition:all .3s"><div class="card-tag" style="margin-bottom:10px">' + (f.icon || '🎮') + ' ' + (f.tag || f.title || '') + '</div><h3 style="margin:8px 0 6px;color:var(--text-card-title);font-size:18px">' + (f.title || '') + '</h3><p style="color:var(--text-card-desc);font-size:14px;line-height:1.6;margin:0">' + (f.desc || '') + '</p></div>'
+    '<div class="feature-card" style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:32px;text-align:center;transition:all .3s"><div class="card-tag" style="margin-bottom:10px">' + (f.icon || '🎮') + ' ' + (f.tag || f.title || '') + '</div><h3 style="margin:8px 0 6px;color:var(--text-card-title)">' + (f.title || '') + '</h3><p style="color:var(--text-card-desc);line-height:1.6;margin:0">' + (f.desc || '') + '</p></div>'
   ).join('');
 
   const downloads = (c.downloads && c.downloads.length) ? c.downloads : DEFAULT_LANDING.downloads;
@@ -1657,7 +1704,7 @@ function applyLandingContent(c, skipBg) {
   window._landingDownloads = downloads;
   window._landingHowToJoin = howToJoin;
   htGrid.innerHTML = howToJoin.map((h, i) => {
-    return '<div class="feature-card" data-ht-index="' + i + '" style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:24px;text-align:center;transition:all .3s"><div class="card-tag" style="margin-bottom:8px">' + (h.icon || '🔗') + ' ' + (h.tag || h.title || '') + '</div><h3 style="margin:8px 0 6px;color:var(--text-card-title);font-size:16px">' + (h.title || '') + '</h3><p style="color:var(--text-card-desc);font-size:13px;line-height:1.5;margin:0">' + (h.desc || '') + '</p></div>';
+    return '<div class="feature-card" data-ht-index="' + i + '" style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:24px;text-align:center;transition:all .3s"><div class="card-tag" style="margin-bottom:8px">' + (h.icon || '🔗') + ' ' + (h.tag || h.title || '') + '</div><h3 style="margin:8px 0 6px;color:var(--text-card-title)">' + (h.title || '') + '</h3><p style="color:var(--text-card-desc);line-height:1.5;margin:0">' + (h.desc || '') + '</p></div>';
   }).join('');
   syncLandingDomOrder();
   applyLandingLayout(c.layout);
@@ -1953,6 +2000,8 @@ function lebApply(prop, value) {
   if (range.collapsed) { toast('请先选中文字，再点格式按钮', 'error'); return; }
   const span = document.createElement('span');
   span.style[prop] = value;
+  // 渐变标题的父元素带 -webkit-text-fill-color:transparent，单独设 color 会被它盖掉
+  if (prop === 'color') span.style.webkitTextFillColor = value;
   try {
     range.surroundContents(span);
   } catch (e) {
@@ -2087,6 +2136,31 @@ function moveLandingCard(btn, dir) {
 
 function lebFormat(prop, value) { lebApply(prop, value); }
 
+/** 工具栏加粗 / 斜体 / 下划线：再点一次取消，而不是无限套 span */
+function lebToggle(prop) {
+  const range = landingSelectionRange();
+  if (!range) { toast('请先在页面上选中要修改的文字', 'error'); return; }
+  const node = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+  const cs = node ? getComputedStyle(node) : null;
+  if (prop === 'fontWeight') {
+    const cur = cs ? cs.fontWeight : '';
+    const bold = cur === 'bold' || parseInt(cur, 10) >= 600;
+    lebApply('fontWeight', bold ? '400' : '700');
+  } else if (prop === 'fontStyle') {
+    const italic = cs && cs.fontStyle === 'italic';
+    lebApply('fontStyle', italic ? 'normal' : 'italic');
+  } else if (prop === 'textDecoration') {
+    const cur = cs ? (cs.textDecorationLine || cs.textDecoration || '') : '';
+    lebApply('textDecoration', cur.indexOf('underline') >= 0 ? 'none' : 'underline');
+  }
+}
+
+/** 工具栏字体选择 */
+function lebSetFamily(v) {
+  if (!v) return;
+  lebApply('fontFamily', v);
+}
+
 function lebSetSize(v) {
   if (!v) return;
   lebApply('fontSize', v + 'px');
@@ -2149,7 +2223,8 @@ function toggleLandingEdit() {
     if (fte) {
       _lebOriginalFooter = fte.innerHTML;
       const raw = (window._landingConfig && window._landingConfig.footerText) || fte.textContent || '';
-      fte.textContent = raw;
+      // 页脚里如果带格式标签就整段渲染，否则沿用「纯文本 + | 分段」的编辑方式
+      if (/<[a-z][^>]*>/i.test(raw)) fte.innerHTML = raw; else fte.textContent = raw;
     }
     if (grid) grid.addEventListener('click', landingEditClickGuard, true);
     lebAttachMovers();
@@ -2220,15 +2295,15 @@ async function saveLandingContent() {
   const source = (base && typeof base === 'object') ? base : (window._landingConfig || {});
   const c = Object.assign({}, source);
 
-  c.title = txt('#landingTitle');
+  c.title = landingInnerHtml('#landingTitle');
   c.heroTitle = titleEl ? titleEl.innerHTML.trim() : '';
   c.heroSub = sub ? sub.innerHTML.replace(/<span class="type-cursor">[^<]*<\/span>/g, '') : '';
-  c.featuresTitle = txt('#landingFeaturesTitle');
-  c.howToJoinTitle = txt('#landingHowToJoinTitle');
+  c.featuresTitle = landingInnerHtml('#landingFeaturesTitle');
+  c.howToJoinTitle = landingInnerHtml('#landingHowToJoinTitle');
 
   const fte = document.getElementById('landingFooterText');
   if (fte) {
-    const raw = (fte.textContent || '').replace(/\s+/g, ' ').trim();
+    const raw = (fte.innerHTML || '').replace(/\s+/g, ' ').trim();
     if (raw) c.footerText = raw;
   }
 
@@ -2236,15 +2311,15 @@ async function saveLandingContent() {
   const storedFeatures = window._landingFeatures || [];
   c.features = Array.from(document.querySelectorAll('#featureGrid .feature-card')).map((card, i) =>
     Object.assign({}, storedFeatures[i] || {}, {
-      title: (card.querySelector('h3')?.textContent || '').trim(),
-      desc: (card.querySelector('p')?.textContent || '').trim()
+      title: (card.querySelector('h3')?.innerHTML || '').trim(),
+      desc: (card.querySelector('p')?.innerHTML || '').trim()
     })
   );
   const storedHt = window._landingHowToJoin || [];
   c.howToJoin = Array.from(document.querySelectorAll('#howToJoinGrid .feature-card')).map((card, i) =>
     Object.assign({}, storedHt[i] || {}, {
-      title: (card.querySelector('h3')?.textContent || '').trim(),
-      desc: (card.querySelector('p')?.textContent || '').trim()
+      title: (card.querySelector('h3')?.innerHTML || '').trim(),
+      desc: (card.querySelector('p')?.innerHTML || '').trim()
     })
   );
   // 卡片布局（列数 / 最小宽度 / 间距）
@@ -2378,12 +2453,12 @@ async function loadLandingEditor() {
   try {
     const data = await api('/landing');
     const c = typeof data === 'object' ? data : (tryParseJSON(data) || DEFAULT_LANDING);
-    document.getElementById('editLandingTitle').value = c.title || '';
+    landingHtmlFieldSet('editLandingTitle', c.title || '');
     document.getElementById('editPageTitle').value = c.pageTitle || '星玥未眠';
     document.getElementById('editMetaDescription').value = c.metaDescription || '';
     document.getElementById('editKeywords').value = c.keywords || '';
-    document.getElementById('editHeroTitle').value = c.heroTitle || '';
-    document.getElementById('editHeroSub').value = (c.heroSub || '').replace(/<br\s*\/?>/gi, '\n');
+    landingHtmlFieldSet('editHeroTitle', c.heroTitle || '');
+    landingHtmlFieldSet('editHeroSub', c.heroSub || '');
     document.getElementById('editServerIp').value = c.serverIp || '';
     document.getElementById('editOwnerLink').value = c.ownerLink || '';
     const cfg = await api('/config');
@@ -2403,8 +2478,8 @@ async function loadLandingEditor() {
     const _sslKey = document.getElementById('cfgSslKeyPem'); if (_sslKey) _sslKey.value = cfg.sslKeyPem || '';
     document.getElementById('editAdminTitle').value = c.adminTitle || '星玥未眠';
     document.getElementById('editTabTitle').value = c.tabTitle || c.pageTitle || '星玥未眠';
-    document.getElementById('editFeaturesTitle').value = c.featuresTitle || '服务器特色';
-    document.getElementById('editHowToJoinTitle').value = c.howToJoinTitle || '如何加入';
+    landingHtmlFieldSet('editFeaturesTitle', c.featuresTitle || '服务器特色');
+    landingHtmlFieldSet('editHowToJoinTitle', c.howToJoinTitle || '如何加入');
     // Load float button names from config
     const names = ['btnNameServer','btnNameMsg','btnNameQuick'];
     names.forEach(key => {
@@ -2429,7 +2504,7 @@ async function loadLandingEditor() {
     if (t.colorCardTitle) document.getElementById('editColorCardTitle').value = t.colorCardTitle;
     if (t.colorCardDesc) document.getElementById('editColorCardDesc').value = t.colorCardDesc;
     if (t.colorCardTag) document.getElementById('editColorCardTag').value = t.colorCardTag;
-    var fte=document.getElementById('editFooterText');if(c.footerText&&fte)fte.value=c.footerText;var fl1=document.getElementById('editFooterLink1');if(fl1)fl1.value=(c.footerLink1||'');var fl2=document.getElementById('editFooterLink2');if(fl2)fl2.value=(c.footerLink2||'');if (t.colorSectionTitle) document.getElementById('editColorSectionTitle').value = t.colorSectionTitle;if (t.colorSectionTitleOp) document.getElementById('editColorSectionTitleOp').value = t.colorSectionTitleOp;if (t.gradSectionTitle) document.getElementById('editGradSectionTitle').checked = t.gradSectionTitle;if (t.colorSectionTitleFrom) document.getElementById('editColorSectionTitleFrom').value = t.colorSectionTitleFrom;if (t.colorSectionTitleTo) document.getElementById('editColorSectionTitleTo').value = t.colorSectionTitleTo;if (t.colorFooter) document.getElementById('editColorFooter').value = t.colorFooter;
+    var fte=document.getElementById('editFooterText');if(c.footerText&&fte)landingHtmlFieldSet('editFooterText',c.footerText);var fl1=document.getElementById('editFooterLink1');if(fl1)fl1.value=(c.footerLink1||'');var fl2=document.getElementById('editFooterLink2');if(fl2)fl2.value=(c.footerLink2||'');if (t.colorSectionTitle) document.getElementById('editColorSectionTitle').value = t.colorSectionTitle;if (t.colorSectionTitleOp) document.getElementById('editColorSectionTitleOp').value = t.colorSectionTitleOp;if (t.gradSectionTitle) document.getElementById('editGradSectionTitle').checked = t.gradSectionTitle;if (t.colorSectionTitleFrom) document.getElementById('editColorSectionTitleFrom').value = t.colorSectionTitleFrom;if (t.colorSectionTitleTo) document.getElementById('editColorSectionTitleTo').value = t.colorSectionTitleTo;if (t.colorFooter) document.getElementById('editColorFooter').value = t.colorFooter;
     ['Logo','Title','Sub','SectionTitle','CardTitle','CardTag','CardDesc','Footer'].forEach(s => {
       const fromId = 'editColor' + s + 'From';
       const toId = 'editColor' + s + 'To';
@@ -2452,7 +2527,11 @@ async function loadLandingEditor() {
     // Load font sizes
     ['Logo','Title','Sub','SectionTitle','CardTitle','CardTag','CardDesc','Footer'].forEach(s => {
       const fsEl = document.getElementById('editFontSize' + s);
-      if (fsEl && t['fontSize' + s]) fsEl.value = t['fontSize' + s];
+      if (fsEl && t['fontSize' + s]) {
+        fsEl.value = t['fontSize' + s];
+        const lab = document.getElementById('fs' + s);
+        if (lab) lab.textContent = t['fontSize' + s] + 'px';
+      }
     });
     // Load opacity values
     ['Logo','Title','Sub','SectionTitle','CardTitle','CardTag','CardDesc','Footer'].forEach(s => {
@@ -2494,9 +2573,9 @@ function renderFeatureEditor(features) {
     '<div style="display:grid;grid-template-columns:60px 1fr 1fr;gap:8px;margin-bottom:8px">' +
     '<input id="featIcon' + i + '" value="' + (f.icon || '🎮') + '" style="text-align:center;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:16px">' +
     '<input id="featTag' + i + '" value="' + escapeAttr(f.tag || '') + '" placeholder="小标签" style="padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
-    '<input id="featTitle' + i + '" value="' + escapeAttr(f.title || '') + '" placeholder="标题" style="padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
+    '<input id="featTitle' + i + '" data-raw-html="' + escapeAttr(f.title || '') + '" value="' + escapeAttr(landingPlainText(f.title || '')) + '" placeholder="标题" style="padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
     '</div>' +
-    '<input id="featDesc' + i + '" value="' + escapeAttr(f.desc || '') + '" placeholder="描述" style="width:100%;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px;box-sizing:border-box">' +
+    '<input id="featDesc' + i + '" data-raw-html="' + escapeAttr(f.desc || '') + '" value="' + escapeAttr(landingPlainText(f.desc || '')) + '" placeholder="描述" style="width:100%;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px;box-sizing:border-box">' +
     '<button class="btn btn-danger btn-sm" onclick="removeFeatureCard(' + i + ')" style="margin-top:6px;padding:3px 10px;font-size:11px">删除</button>' +
     '</div>'
   ).join('');
@@ -2524,10 +2603,11 @@ function removeFeatureCard(index) {
   const list = document.getElementById('editFeaturesList');
   for (let i = 0; i < list.children.length; i++) {
     const div = list.children[i];
-    const inputs = div.querySelectorAll('input[id^="featIcon"], input[id^="featTitle"], input[id^="featDesc"]');
+    const inputs = div.querySelectorAll('input[id^="featIcon"], input[id^="featTag"], input[id^="featTitle"], input[id^="featDesc"]');
     inputs.forEach(inp => {
       const id = inp.id;
       if (id.startsWith('featIcon')) inp.id = 'featIcon' + i;
+      else if (id.startsWith('featTag')) inp.id = 'featTag' + i;
       else if (id.startsWith('featTitle')) inp.id = 'featTitle' + i;
       else if (id.startsWith('featDesc')) inp.id = 'featDesc' + i;
     });
@@ -2583,9 +2663,9 @@ function howToJoinCardHtml(h, i) {
     '<div style="display:grid;grid-template-columns:40px 1fr 1fr;gap:8px;margin-bottom:8px">' +
     '<input id="htIcon' + i + '" value="' + escapeAttr(h.icon || '🔗') + '" style="text-align:center;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:16px">' +
     '<input id="htTag' + i + '" value="' + escapeAttr(h.tag || '') + '" placeholder="小标签" style="padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
-    '<input id="htTitle' + i + '" value="' + escapeAttr(h.title || '') + '" placeholder="标题" style="padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
+    '<input id="htTitle' + i + '" data-raw-html="' + escapeAttr(h.title || '') + '" value="' + escapeAttr(landingPlainText(h.title || '')) + '" placeholder="标题" style="padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px">' +
     '</div>' +
-    '<input id="htDesc' + i + '" value="' + escapeAttr(h.desc || '') + '" placeholder="描述" style="width:100%;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px;box-sizing:border-box">' +
+    '<input id="htDesc' + i + '" data-raw-html="' + escapeAttr(h.desc || '') + '" value="' + escapeAttr(landingPlainText(h.desc || '')) + '" placeholder="描述" style="width:100%;padding:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:13px;box-sizing:border-box">' +
     '<div style="margin-top:8px;padding:8px;background:var(--bg-input);border:1px dashed var(--border);border-radius:6px">' +
     '<div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px">🔗 按钮链接（每张卡片单独设置点击行为：↗ 跳转＝新标签打开网址，📋 复制＝点击复制这段文字；1 个链接点击直接执行，多个链接弹窗选择）</div>' +
     '<div class="ht-links">' + links.map(htLinkRowHtml).join('') + '</div>' +
@@ -3077,7 +3157,7 @@ async function saveLandingFromEditor() {
     const title = document.getElementById('featTitle' + i);
     const desc = document.getElementById('featDesc' + i);
     if (icon && title) {
-      features.push({icon: icon.value, tag: tag ? tag.value : '', title: title.value, desc: desc ? desc.value : ''});
+      features.push({icon: icon.value, tag: tag ? tag.value : '', title: landingCardFieldGet(title), desc: landingCardFieldGet(desc)});
     }
   }
   const howToJoin = [];
@@ -3097,7 +3177,7 @@ async function saveLandingFromEditor() {
       if (url) links.push({name: nameEl ? nameEl.value.trim() : '', url: url, action: action});
     });
     if (icon && title) {
-      howToJoin.push({icon: icon.value, tag: tag ? tag.value : '', title: title.value, desc: desc ? desc.value : '', download: links.length > 0, links: links});
+      howToJoin.push({icon: icon.value, tag: tag ? tag.value : '', title: landingCardFieldGet(title), desc: landingCardFieldGet(desc), download: links.length > 0, links: links});
     }
   }
   // 兼容旧版页面：把所有卡片链接汇总成全局 downloads
@@ -3114,22 +3194,22 @@ async function saveLandingFromEditor() {
     if (label && url) headerBtns.push({label: label.value, url: url.value});
   }
   const c = {
-    title: document.getElementById('editLandingTitle').value,
+    title: landingHtmlFieldGet('editLandingTitle'),
     pageTitle: document.getElementById('editPageTitle').value,
     metaDescription: document.getElementById('editMetaDescription').value,
     keywords: document.getElementById('editKeywords').value,
     tabTitle: document.getElementById('editTabTitle').value,
-    heroTitle: document.getElementById('editHeroTitle').value,
-    heroSub: document.getElementById('editHeroSub').value.replace(/\n/g, '<br>'),
+    heroTitle: landingHtmlFieldGet('editHeroTitle'),
+    heroSub: landingHtmlFieldGet('editHeroSub', true),
     serverIp: document.getElementById('editServerIp').value,
     ownerLink: document.getElementById('editOwnerLink').value.trim(),
     downloads: downloads,
     howToJoin: howToJoin,
     headerButtons: headerBtns,
     navBtnLabel: document.getElementById('editNavBtnLabel')?.value || '🔗 快速链接',
-    footerText: document.getElementById('editFooterText').value,footerLink1: (document.getElementById('editFooterLink1')?.value||'').trim(),footerLink2: (document.getElementById('editFooterLink2')?.value||'').trim(),adminTitle: document.getElementById('editAdminTitle').value,
-    featuresTitle: document.getElementById('editFeaturesTitle').value,
-    howToJoinTitle: document.getElementById('editHowToJoinTitle').value,
+    footerText: landingHtmlFieldGet('editFooterText'),footerLink1: (document.getElementById('editFooterLink1')?.value||'').trim(),footerLink2: (document.getElementById('editFooterLink2')?.value||'').trim(),adminTitle: document.getElementById('editAdminTitle').value,
+    featuresTitle: landingHtmlFieldGet('editFeaturesTitle'),
+    howToJoinTitle: landingHtmlFieldGet('editHowToJoinTitle'),
     background: document.getElementById('editBgTheme').value,
     bgUrl: document.getElementById('editBgUrl').value.trim(),
     bgUrlM: document.getElementById('editBgUrlM').value.trim(),
