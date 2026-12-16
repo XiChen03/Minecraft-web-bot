@@ -1,0 +1,34 @@
+{
+  "version": "1.4.10",
+  "changelogFile": "changelog.en.md",
+  "versions": [
+    {
+      "key": "forge",
+      "jar": "mdk-forge-1.20.1/build/libs/xingyuebot-1.4.10-forge-1.20.1.jar",
+      "name": "XingyueBot 1.4.10 - Forge 1.20.1",
+      "version_number": "1.4.10-forge-1.20.1",
+      "game_versions": ["1.20.1"],
+      "loaders": ["forge"],
+      "version_type": "release",
+      "featured": true,
+      "status": "listed"
+    },
+    {
+      "key": "neoforge",
+      "jar": "mdk-neoforge-1.21.1/build/libs/xingyuebot-1.4.10-neoforge-1.21.1.jar",
+      "name": "XingyueBot 1.4.10 - NeoForge 1.21.1",
+      "version_number": "1.4.10-neoforge-1.21.1",
+      "game_versions": ["1.21.1"],
+      "loaders": ["neoforge"],
+      "version_type": "release",
+      "featured": true,
+      "status": "listed"
+    }
+  ],
+  "gallery": [],
+  "notes": [
+    "画廊已在 v1.4.7 上传过，本版留空避免重复上传",
+    "版本用 multipart：data(JSON, 纯ASCII) + file",
+    "项目正文由 modrinth-body.en.md 提供，PATCH 到项目 body"
+  ]
+}
