@@ -1,0 +1,20 @@
+{
+  "version": "1.4.9",
+  "releaseType": "release",
+  "changelogFile": "changelog.zh.md",
+  "changelogType": "markdown",
+  "files": [
+    {
+      "key": "forge",
+      "jar": "mdk-forge-1.20.1/build/libs/xingyuebot-1.4.9-forge-1.20.1.jar",
+      "displayName": "XingyueBot 1.4.9 - Forge 1.20.1",
+      "gameVersions": ["1.20.1", "forge", "server"]
+    },
+    {
+      "key": "neoforge",
+      "jar": "mdk-neoforge-1.21.1/build/libs/xingyuebot-1.4.9-neoforge-1.21.1.jar",
+      "displayName": "XingyueBot 1.4.9 - NeoForge 1.21.1",
+      "gameVersions": ["1.21.1", "neoforge", "server"]
+    }
+  ]
+}
