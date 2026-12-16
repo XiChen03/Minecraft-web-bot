@@ -1059,6 +1059,7 @@ async function showAdminPanel() {
   // Apply admin panel button visibility
   api('/config').then(cfg => { if (cfg) applyBtnVisibility(cfg, 'admin'); }).catch(() => {});
   if (location.pathname !== '/admin') history.pushState({page: 'admin'}, '', '/admin');
+  if (window.__syncAdminTheme) { try { window.__syncAdminTheme(); } catch (e) {} }
 }
 
 // 返回主页过渡页：直接复用页面加载过渡页本体（同一份 DOM/样式/标题），保证两处完全一致
@@ -1098,6 +1099,7 @@ function goToLanding() {
     try {
       // 返回主页时清除 URL 后缀
       if (location.pathname !== '/') history.pushState({page: 'home'}, '', '/');
+      if (window.__syncAdminTheme) { try { window.__syncAdminTheme(); } catch (e) {} }
       const stored = localStorage.getItem('xingyue_user');
       if (stored) {
         try {
@@ -1292,22 +1294,22 @@ function doLogout() {
   location.reload();
 }
 
-// ====== 后台主题切换（独立控制，跟随博客主题） ======
+// ====== 控制台主题切换（仅控制台页面使用 admin_theme；主页跟随博客主题） ======
 function toggleAdminTheme() {
   document.body.classList.toggle('theme-light');
   const btn = document.getElementById('themeToggleAdmin');
   const isLight = document.body.classList.contains('theme-light');
-  btn.textContent = isLight ? '☀️' : '🌙';
+  if (btn) btn.textContent = isLight ? '☀️' : '🌙';
   localStorage.setItem('admin_theme', isLight ? 'light' : 'dark');
+  if (window.__syncAdminTheme) { try { window.__syncAdminTheme(); } catch (e) {} }
 }
 (function() {
+  if (location.pathname !== '/admin') return;
   const saved = localStorage.getItem('admin_theme');
-  // 控制台默认亮色：未设置过时也按亮色
-  if (saved === null || saved === 'light') {
-    document.body.classList.add('theme-light');
-    const btn = document.getElementById('themeToggleAdmin');
-    if (btn) btn.textContent = '☀️';
-  }
+  // 控制台默认亮色：未设置过时也按亮色；显式 dark 时不加 theme-light
+  document.body.classList.toggle('theme-light', saved === null || saved === 'light');
+  const btn = document.getElementById('themeToggleAdmin');
+  if (btn) btn.textContent = (saved === null || saved === 'light') ? '☀️' : '🌙';
 })();
 
 function showDeleteAccountConfirm() {
@@ -4586,8 +4588,9 @@ function effectiveMotdTheme() {
     const ov = localStorage.getItem('motd_theme_override');
     if (ov === 'light' || ov === 'dark') return ov;
   } catch (e) {}
+  // 主页跟随博客主题（默认亮色）
   let th = 'light';
-  try { if (localStorage.getItem('admin_theme') === 'dark') th = 'dark'; } catch (e) {}
+  try { if (localStorage.getItem('blog_theme') === 'dark') th = 'dark'; } catch (e) {}
   return th;
 }
 
@@ -5568,18 +5571,11 @@ function escapeHtml(s) {
   return d.innerHTML;
 }
 
-// Sync theme: 后台(/admin)用 admin_theme，首页弹窗用 blog_theme
+// Sync theme: 后台(/admin)用 admin_theme，主页/博客用 blog_theme；未设置时默认亮色
 (function() {
   const isAdmin = location.pathname === '/admin';
-  if (isAdmin) {
-    const saved = localStorage.getItem('admin_theme');
-    // 控制台默认亮色
-    if (saved === null || saved === 'light') { document.body.classList.add('theme-light'); }
-  } else {
-    const saved = localStorage.getItem('blog_theme');
-    // 博客默认亮色
-    if (saved === 'light' || saved === null) { document.body.classList.add('theme-light'); }
-  }
+  const saved = localStorage.getItem(isAdmin ? 'admin_theme' : 'blog_theme');
+  document.body.classList.toggle('theme-light', saved === null || saved === 'light');
 })();
 // Init
 const _initialPath = location.pathname;

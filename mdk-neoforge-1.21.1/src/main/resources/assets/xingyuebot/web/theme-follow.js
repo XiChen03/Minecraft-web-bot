@@ -1,39 +1,46 @@
 /* 星玥未眠 · 主题跟随脚本
- * 1) 页面加载/返回主页过渡页：跟随「当前页面自身主题」（body.theme-light）
- * 2) 右上角账号下拉菜单：跟随控制台主题（localStorage.admin_theme）
- * 3) 账号按钮的展开/收起指示符号
+ * 1) 页面加载/返回主页过渡页：跟随当前页面主题（主页/博客 = blog_theme）
+ * 2) 悬浮按钮面板 / 账号下拉菜单：跟随当前页面主题（主页 = 博客主题），不再跟随控制台
+ * 3) 控制台页面(/admin)才使用 admin_theme
+ * 4) 未设置主题时一律默认亮色
  */
 (function () {
   if (window.__adminThemeSync) return;
   window.__adminThemeSync = true;
 
-  // ---------- 控制台主题（仅用于账号下拉菜单） ----------
-  var adminTheme = 'dark';
-  try { if (localStorage.getItem('admin_theme') === 'light') adminTheme = 'light'; } catch (e) {}
-  var root = document.documentElement;
-  root.classList.add('admin-theme-' + adminTheme);
+  // 当前页面是否使用亮色主题（与各页面自身的主题键保持一致）
+  // 主页/博客：blog_theme；图床/文件库：imagehost_theme；皮肤站：mcskin_theme；控制台：admin_theme
+  // 未设置时默认亮色。
+  function pageThemeLight(p) {
+    try {
+      if (p === '/' || p === '') return localStorage.getItem('blog_theme') !== 'dark';
+      if (p.indexOf('/blog') === 0) return localStorage.getItem('blog_theme') !== 'dark';
+      if (p.indexOf('/image-hosting') === 0 || p.indexOf('/image-host-settings') === 0) return localStorage.getItem('imagehost_theme') !== 'dark';
+      if (p.indexOf('/files') === 0 || p.indexOf('/file-library') === 0) return localStorage.getItem('imagehost_theme') !== 'dark';
+      if (p.indexOf('/mcskin') === 0) return localStorage.getItem('mcskin_theme') === 'light';
+      if (p === '/admin') { var a = localStorage.getItem('admin_theme'); return a === null || a === 'light'; }
+    } catch (e) {}
+    return true;
+  }
 
-  // ---------- 页面主题（用于过渡页；提前标记，避免闪烁） ----------
+  var root = document.documentElement;
   var path = location.pathname;
-  var pageLight = false;
-  try {
-    if (path === '/' || path === '') pageLight = localStorage.getItem('blog_theme') !== 'dark';        // 主页跟随博客主题（默认亮色）
-    else if (path.indexOf('/blog') === 0) pageLight = localStorage.getItem('blog_theme') !== 'dark';   // 博客默认亮色
-    else if (path.indexOf('/image-hosting') === 0 || path.indexOf('/image-host-settings') === 0) pageLight = localStorage.getItem('imagehost_theme') !== 'dark';
-    else if (path.indexOf('/files') === 0 || path.indexOf('/file-library') === 0) pageLight = localStorage.getItem('imagehost_theme') !== 'dark';
-    else if (path.indexOf('/mcskin') === 0) pageLight = localStorage.getItem('mcskin_theme') === 'light'; // 皮肤站默认深色
-  } catch (e) {}
+  var pageLight = pageThemeLight(path);
   if (pageLight) root.classList.add('page-light');
 
-  // 动态同步：控制台切换主题后（同一页面会话内）也能立即生效
+  // 面板/下拉菜单跟随当前页面主题：主页 = 博客主题；控制台才用 admin_theme
+  root.classList.add('admin-theme-' + (pageLight ? 'light' : 'dark'));
+
+  // 动态同步：主页/博客主题变化或控制台切换主题后立即生效
   function syncAdminTheme() {
-    var t = 'dark';
-    try { if (localStorage.getItem('admin_theme') === 'light') t = 'light'; } catch (e) {}
+    var light = pageThemeLight(location.pathname);
     root.classList.remove('admin-theme-light', 'admin-theme-dark');
-    root.classList.add('admin-theme-' + t);
+    root.classList.add('admin-theme-' + (light ? 'light' : 'dark'));
   }
   window.__syncAdminTheme = syncAdminTheme;
-  window.addEventListener('storage', function (e) { if (e.key === 'admin_theme') syncAdminTheme(); });
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'admin_theme' || e.key === 'blog_theme' || e.key === 'imagehost_theme' || e.key === 'mcskin_theme') syncAdminTheme();
+  });
 
   var css = [
     /* ===== 过渡页：浅色（跟随页面主题） ===== */
